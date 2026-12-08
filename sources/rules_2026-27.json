@@ -6,7 +6,8 @@
    "https://www.hoopsrumors.com/2026/08/players-who-cant-be-traded-until-january-15-10.html",
    "https://www.hoopsrumors.com/2026/11/special-trade-eligibility-dates-for-2026-27.html"
   ],
-  "hard_caps": "https://jjnba.com/cba/hard-cap/ (updated 2026-12-07); Hoops Rumors disagrees on CLE (1st), MIL and NOP (1st)"
+  "hard_caps": "https://jjnba.com/cba/hard-cap/ (updated 2026-12-07); Hoops Rumors disagrees on CLE (1st), MIL and NOP (1st)",
+  "repeaters": "https://www.hoopsrumors.com/2026/04/projected-nba-taxpayers-for-2025-26-2.html"
  },
  "hard_caps": {
   "ATL": "apron1",
@@ -860,5 +861,28 @@
    "kind": "noagg",
    "why": "recently traded: can't be aggregated"
   }
- ]
+ ],
+ "repeaters": [
+  "BOS",
+  "DEN",
+  "GSW",
+  "LAC",
+  "LAL",
+  "MIL",
+  "PHX"
+ ],
+ "tax": {
+  "bracket": 6064000,
+  "rates": [
+   1.5,
+   1.75,
+   2.5,
+   3.25,
+   3.75,
+   4.25
+  ],
+  "step": 0.5,
+  "repeater_add": 1.0,
+  "note": "2023 CBA schedule; $5M brackets grown with the cap since 2023-24 (164.961/136.021 x $5M). Repeaters: Hoops Rumors (Apr 2026) list of teams that pay repeater rates if taxpayers in 2026-27."
+ }
 }

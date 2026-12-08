@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 node tests/engine.test.js
 V=$(date +%Y%m%d%H%M%S)
 # coi-serviceworker.js is deliberately NOT versioned: a new SW URL would re-register on every deploy.
-perl -pi -e 's/(href|src)="(fonts\.css|styles\.css|data\.js|engine\.js|smt\.js|app\.js)(\?v=\d+)?"/$1="$2?v='"$V"'"/g' index.html
+perl -pi -e 's/(href|src)="(fonts\.css|styles\.css|data\.js|engine\.js|smt\.js|app\.js|tm-variants\.css|tm-variants\.js|solver-variants\.css|solver-variants\.js|rg-theme\.css|goals\.js|analytics\.js)(\?v=\d+)?"/$1="$2?v='"$V"'"/g' index.html tm-variants.html solver-variants.html
 perl -pi -e 's/window\.APP_V = "\d*"/window.APP_V = "'"$V"'"/' index.html
 git add -A
 git commit -q -m "${1:-deploy} (v$V)"

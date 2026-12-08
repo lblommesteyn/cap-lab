@@ -18,6 +18,7 @@ function showTab(name) {
   tabs.forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + name));
   if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+  window.capTrack && capTrack("tab_view", { tab: name });
   scrollTo(0, 0);
 }
 tabs.forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -114,6 +115,7 @@ function runExplorer() {
   const t0 = performance.now();
   const res = E.enumerateAcquire(acq, TARGETS, XOPT);
   const ms = (performance.now() - t0).toFixed(0);
+  window.capTrack && capTrack("explorer_run", { acq, targets: TARGETS.map((t) => t.player).join(", "), deals: res.trades ? res.trades.length : 0, blocked: !!res.blocked });
   if (res.error) { box.innerHTML = `<p class="note">${res.error}</p>`; return; }
   if (res.blocked) {
     const latest = res.blocked.map(b => b.until).sort().pop();
@@ -221,6 +223,7 @@ async function runBuilder(acq) {
     const res = await mod.buildDeal(args, step);
     const ms = ((performance.now() - t0) / 1000).toFixed(1);
     out.innerHTML = renderBuilt(res, ms);
+    window.capTrack && capTrack("z3_build", { acq, teams: res.model.K.join(","), status: res.status, proven: !!res.proven, secs: +ms, page: "app" });
   } catch (e) {
     out.innerHTML = `<div class="z3box err">${e.message === "not-isolated"
       ? "z3 needs cross-origin isolation. Reload the page once and retry (Chrome or Edge)."
@@ -243,8 +246,9 @@ function renderBuilt(res, secs) {
   }).join("");
   const proof = res.proven
     ? (res.bound === undefined ? `<span class="real ok">proven best</span> for you within your fairness limit`
-      : res.bound === 0 ? `<span class="real ok">perfectly even</span> no other team loses any wins`
-      : `<span class="real ok">proven fairest</span> no legal deal keeps every other team's loss under ${(res.floor / 100).toFixed(2)} wins; this one costs at most ${(res.bound / 100).toFixed(2)}`)
+      : res.bound === 0 ? `<span class="real ok">perfectly even</span> no team loses any wins`
+      : res.floor === 0 ? `<span class="real ok">balanced</span> no team loses more than ${(res.bound / 100).toFixed(2)} wins`
+      : `<span class="real ok">proven fairest</span> no legal deal keeps every team's loss under ${(res.floor / 100).toFixed(2)} wins; this one costs at most ${(res.bound / 100).toFixed(2)}`)
     : `<span class="real meh">best found in time</span> some solver steps timed out, so this isn't proven optimal`;
   return `<div class="built"><div class="built-h">${proof} · <span class="real ok">engine-verified legal</span> · ${secs}s</div><div class="bcols">${cols}</div></div>${smt}`;
 }
@@ -320,7 +324,7 @@ function incomingFor(abbr) { const players = []; Object.keys(SEND).forEach(k => 
 function runTrade() {
   const sides = TT.map(abbr => ({ abbr, outgoing: outgoingList(abbr), incomingTotal: incomingFor(abbr).total }));
   const box = $("#tradeVerdict");
-  if (!sides.some(s => s.outgoing.length || s.incomingTotal)) { box.innerHTML = `<p class="note">Click players to send them and choose who receives each. The verdict. A rule tree. Updates live.</p>`; return; }
+  if (!sides.some(s => s.outgoing.length || s.incomingTotal)) { box.innerHTML = `<p class="note">Click players to send them and choose who receives each. The verdict is a rule tree and updates live.</p>`; return; }
   const r = E.validateTrade(sides);
   box.innerHTML = ruleTree(sides, r);
 }

@@ -1,0 +1,10504 @@
+{
+ "source": "Basketball-Reference /contracts/ and /draft/ pages",
+ "fetched": "2026-12-08",
+ "seasons": [
+  "2026-27",
+  "2027-28",
+  "2028-29",
+  "2029-30",
+  "2030-31",
+  "2031-32"
+ ],
+ "teams": {
+  "ATL": [
+   {
+    "player": "Jalen Johnson",
+    "bbref": "johnsja05",
+    "age": 24,
+    "years": [
+     30000000.0,
+     30000000.0,
+     30000000.0,
+     30000000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Dyson Daniels",
+    "bbref": "daniedy01",
+    "age": 23,
+    "years": [
+     25000000.0,
+     25000000.0,
+     25000000.0,
+     25000000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "CJ McCollum",
+    "bbref": "mccolcj01",
+    "age": 35,
+    "years": [
+     21000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Luguentz Dort",
+    "bbref": "dortlu01",
+    "age": 27,
+    "years": [
+     18222222.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Onyeka Okongwu",
+    "bbref": "okongon01",
+    "age": 25,
+    "years": [
+     16120000.0,
+     16880000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nickeil Alexander-Walker",
+    "bbref": "alexani01",
+    "age": 28,
+    "years": [
+     14403710.0,
+     15161800.0,
+     15919890.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jock Landale",
+    "bbref": "landajo01",
+    "age": 31,
+    "years": [
+     14100000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Corey Kispert",
+    "bbref": "kispeco01",
+    "age": 27,
+    "years": [
+     13975000.0,
+     13050000.0,
+     13050000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Dorian Finney-Smith",
+    "bbref": "finnedo01",
+    "age": 33,
+    "years": [
+     13335000.0,
+     13335000.0,
+     13335000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Aaron Wiggins",
+    "bbref": "wiggiaa01",
+    "age": 27,
+    "years": [
+     9224300.0,
+     8345797.0,
+     8345797.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kingston Flemings",
+    "bbref": "flemiki01",
+    "age": 19,
+    "years": [
+     7348680.0,
+     7716120.0,
+     8083680.0,
+     10282441.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 8
+    }
+   },
+   {
+    "player": "Zuby Ejiofor",
+    "bbref": "ejiofzu01",
+    "age": 22,
+    "years": [
+     3453360.0,
+     3626160.0,
+     3798360.0,
+     6445818.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 23
+    }
+   },
+   {
+    "player": "Asa Newell",
+    "bbref": "newelas01",
+    "age": 21,
+    "years": [
+     3399480.0,
+     3560880.0,
+     6042814.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 23
+    }
+   },
+   {
+    "player": "Mouhamed Gueye",
+    "bbref": "gueyemo02",
+    "age": 24,
+    "years": [
+     2406205.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 39
+    }
+   },
+   {
+    "player": "Henri Veesaar",
+    "bbref": "veesahe01",
+    "age": 22,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     2918152.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 52
+    }
+   },
+   {
+    "player": "Devin Carter",
+    "bbref": "cartede02",
+    "age": 24,
+    "years": [
+     5158080.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 13
+    }
+   }
+  ],
+  "BOS": [
+   {
+    "player": "Jayson Tatum",
+    "bbref": "tatumja01",
+    "age": 28,
+    "years": [
+     58456566.0,
+     62786682.0,
+     67116798.0,
+     71446914.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Paul George",
+    "bbref": "georgpa01",
+    "age": 36,
+    "years": [
+     54126380.0,
+     56586670.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Derrick White",
+    "bbref": "whitede01",
+    "age": 32,
+    "years": [
+     30348000.0,
+     32596000.0,
+     34844000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Mitchell Robinson",
+    "bbref": "robinmi01",
+    "age": 28,
+    "years": [
+     15044000.0,
+     15796200.0,
+     16548400.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Sam Hauser",
+    "bbref": "hausesa01",
+    "age": 29,
+    "years": [
+     10848215.0,
+     11651785.0,
+     12455356.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Payton Pritchard",
+    "bbref": "pritcpa01",
+    "age": 28,
+    "years": [
+     7767857.0,
+     8303571.0,
+     21228200.0,
+     22926456.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ron Harper Jr.",
+    "bbref": "harpero02",
+    "age": 26,
+    "years": [
+     3150752.0,
+     3308290.0,
+     3465828.0,
+     3779359.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Chris Cenac Jr.",
+    "bbref": "cenacch01",
+    "age": 19,
+    "years": [
+     2988120.0,
+     3137640.0,
+     3287400.0,
+     5930470.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 27
+    }
+   },
+   {
+    "player": "Hugo González",
+    "bbref": "gonzahu01",
+    "age": 20,
+    "years": [
+     2923560.0,
+     3062640.0,
+     5528065.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 28
+    }
+   },
+   {
+    "player": "Luka Garza",
+    "bbref": "garzalu01",
+    "age": 27,
+    "years": [
+     2801346.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Baylor Scheierman",
+    "bbref": "scheiba01",
+    "age": 26,
+    "years": [
+     2744040.0,
+     4952993.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 30
+    }
+   },
+   {
+    "player": "Neemias Queta",
+    "bbref": "quetane01",
+    "age": 27,
+    "years": [
+     2667944.0,
+     12500000.0,
+     13500000.0,
+     14500000.0,
+     15500000.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Mike Conley",
+    "bbref": "conlemi01",
+    "age": 39,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jordan Walsh",
+    "bbref": "walshjo01",
+    "age": 22,
+    "years": [
+     2406205.0,
+     4629630.0,
+     5000000.0,
+     5370370.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 38
+    }
+   }
+  ],
+  "BKN": [
+   {
+    "player": "Michael Porter Jr.",
+    "bbref": "portemi01",
+    "age": 28,
+    "years": [
+     40806150.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Julius Randle",
+    "bbref": "randlju01",
+    "age": 32,
+    "years": [
+     33333334.0,
+     35802468.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Terance Mann",
+    "bbref": "mannte01",
+    "age": 30,
+    "years": [
+     15500000.0,
+     16000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Day'Ron Sharpe",
+    "bbref": "sharpda01",
+    "age": 25,
+    "years": [
+     10000000.0,
+     10000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Moritz Wagner",
+    "bbref": "wagnemo01",
+    "age": 29,
+    "years": [
+     9268293.0,
+     9731707.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Mikel Brown Jr.",
+    "bbref": "brownmi02",
+    "age": 20,
+    "years": [
+     8787000.0,
+     9226440.0,
+     9666000.0,
+     12256488.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 6
+    }
+   },
+   {
+    "player": "Keon Ellis",
+    "bbref": "elliske01",
+    "age": 26,
+    "years": [
+     8780488.0,
+     9219512.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Egor Dëmin",
+    "bbref": "demineg01",
+    "age": 20,
+    "years": [
+     7233720.0,
+     7578240.0,
+     9639522.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 8
+    }
+   },
+   {
+    "player": "Noah Clowney",
+    "bbref": "clownno01",
+    "age": 22,
+    "years": [
+     5414034.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 21
+    }
+   },
+   {
+    "player": "Josh Minott",
+    "bbref": "minotjo01",
+    "age": 24,
+    "years": [
+     4500000.0,
+     4500000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nolan Traoré",
+    "bbref": "traorno01",
+    "age": 20,
+    "years": [
+     4002000.0,
+     4193040.0,
+     6457282.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 19
+    }
+   },
+   {
+    "player": "Drake Powell",
+    "bbref": "poweldr01",
+    "age": 21,
+    "years": [
+     3540600.0,
+     3709320.0,
+     6101832.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 22
+    }
+   },
+   {
+    "player": "Ben Saraf",
+    "bbref": "sarafbe01",
+    "age": 20,
+    "years": [
+     3028560.0,
+     3172920.0,
+     5720776.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 26
+    }
+   },
+   {
+    "player": "Joshua Jefferson",
+    "bbref": "jeffejo01",
+    "age": 23,
+    "years": [
+     2969520.0,
+     3118560.0,
+     3266880.0,
+     5896718.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 28
+    }
+   },
+   {
+    "player": "Danny Wolf",
+    "bbref": "wolfda01",
+    "age": 22,
+    "years": [
+     2941440.0,
+     3081840.0,
+     5559640.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 27
+    }
+   }
+  ],
+  "CHA": [
+   {
+    "player": "Naz Reid",
+    "bbref": "reidna01",
+    "age": 27,
+    "years": [
+     23275862.0,
+     25000000.0,
+     26724138.0,
+     28448276.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Coby White",
+    "bbref": "whiteco01",
+    "age": 26,
+    "years": [
+     22839506.0,
+     24666667.0,
+     26493827.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Grayson Allen",
+    "bbref": "allengr01",
+    "age": 31,
+    "years": [
+     18125000.0,
+     19375000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Brandon Miller",
+    "bbref": "millebr02",
+    "age": 24,
+    "years": [
+     15104626.0,
+     36034483.0,
+     38917241.0,
+     41800000.0,
+     44682759.0,
+     47565517.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 2
+    }
+   },
+   {
+    "player": "Dennis Schröder",
+    "bbref": "schrode01",
+    "age": 33,
+    "years": [
+     14809200.0,
+     15514400.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Grant Williams",
+    "bbref": "willigr01",
+    "age": 28,
+    "years": [
+     14265750.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Royce O'Neale",
+    "bbref": "onealro01",
+    "age": 33,
+    "years": [
+     10875000.0,
+     11625000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kon Knueppel",
+    "bbref": "knuepko01",
+    "age": 21,
+    "years": [
+     10516560.0,
+     11017560.0,
+     13937214.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 4
+    }
+   },
+   {
+    "player": "Tidjane Salaün",
+    "bbref": "salauti01",
+    "age": 21,
+    "years": [
+     8237880.0,
+     10445633.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 6
+    }
+   },
+   {
+    "player": "Hannes Steinbach",
+    "bbref": "steinha02",
+    "age": 20,
+    "years": [
+     5227200.0,
+     5488560.0,
+     5750160.0,
+     8515987.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 14
+    }
+   },
+   {
+    "player": "Christian Anderson Jr.",
+    "bbref": "anderch02",
+    "age": 20,
+    "years": [
+     4257480.0,
+     4470000.0,
+     4683120.0,
+     7202639.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 18
+    }
+   },
+   {
+    "player": "Liam McNeeley",
+    "bbref": "mcneeli01",
+    "age": 21,
+    "years": [
+     2902080.0,
+     3040320.0,
+     5487778.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 29
+    }
+   },
+   {
+    "player": "Moussa Diabaté",
+    "bbref": "diabamo01",
+    "age": 24,
+    "years": [
+     2461462.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Sion James",
+    "bbref": "jamessi01",
+    "age": 24,
+    "years": [
+     2411090.0,
+     2525901.0,
+     2735698.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 33
+    }
+   },
+   {
+    "player": "Ryan Kalkbrenner",
+    "bbref": "kalkbry01",
+    "age": 24,
+    "years": [
+     2411090.0,
+     2525901.0,
+     2735698.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 34
+    }
+   },
+   {
+    "player": "Rob Dillingham",
+    "bbref": "dilliro01",
+    "age": 21,
+    "years": [
+     6889320.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 8
+    }
+   },
+   {
+    "player": "Pat Connaughton",
+    "bbref": "connapa01",
+    "age": 33,
+    "years": [
+     3815861.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ryan Nembhard",
+    "bbref": "nembhry01",
+    "age": 23,
+    "years": [
+     2150917.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "CHI": [
+   {
+    "player": "Josh Giddey",
+    "bbref": "giddejo01",
+    "age": 24,
+    "years": [
+     25000000.0,
+     25000000.0,
+     25000000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nic Claxton",
+    "bbref": "claxtni01",
+    "age": 27,
+    "years": [
+     23147727.0,
+     20943184.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Norman Powell",
+    "bbref": "powelno01",
+    "age": 33,
+    "years": [
+     21500000.0,
+     22575000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Patrick Williams",
+    "bbref": "willipa01",
+    "age": 25,
+    "years": [
+     18000000.0,
+     18000000.0,
+     18000000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Isaac Okoro",
+    "bbref": "okorois01",
+    "age": 25,
+    "years": [
+     11814814.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Caleb Wilson",
+    "bbref": "wilsoca01",
+    "age": 20,
+    "years": [
+     10683720.0,
+     11217960.0,
+     11752320.0,
+     14866685.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 4
+    }
+   },
+   {
+    "player": "Buddy Hield",
+    "bbref": "hieldbu01",
+    "age": 33,
+    "years": [
+     9658536.0,
+     10097560.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jalen Smith",
+    "bbref": "smithja04",
+    "age": 26,
+    "years": [
+     9428571.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Zach Collins",
+    "bbref": "colliza01",
+    "age": 29,
+    "years": [
+     8292683.0,
+     8707317.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tre Jones",
+    "bbref": "jonestr01",
+    "age": 26,
+    "years": [
+     8000000.0,
+     8000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Matas Buzelis",
+    "bbref": "buzelma01",
+    "age": 22,
+    "years": [
+     5715360.0,
+     7584283.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 11
+    }
+   },
+   {
+    "player": "Noa Essengue",
+    "bbref": "essenno01",
+    "age": 19,
+    "years": [
+     5701200.0,
+     5972760.0,
+     8230464.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 12
+    }
+   },
+   {
+    "player": "Dailyn Swain",
+    "bbref": "swainda01",
+    "age": 21,
+    "years": [
+     4965480.0,
+     5213760.0,
+     5461920.0,
+     8373124.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 15
+    }
+   },
+   {
+    "player": "Leonard Miller",
+    "bbref": "millele01",
+    "age": 23,
+    "years": [
+     2406205.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 33
+    }
+   }
+  ],
+  "CLE": [
+   {
+    "player": "Donovan Mitchell",
+    "bbref": "mitchdo01",
+    "age": 30,
+    "years": [
+     50105628.0,
+     60911900.0,
+     65784852.0,
+     70657804.0,
+     75530756.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     "player",
+     null
+    ]
+   },
+   {
+    "player": "Evan Mobley",
+    "bbref": "mobleev01",
+    "age": 25,
+    "years": [
+     50105628.0,
+     53817156.0,
+     57528684.0,
+     61240212.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "James Harden",
+    "bbref": "hardeja01",
+    "age": 37,
+    "years": [
+     30647619.0,
+     32180000.0,
+     33712381.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jarrett Allen",
+    "bbref": "allenja01",
+    "age": 28,
+    "years": [
+     28000000.0,
+     30240000.0,
+     32480000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Peyton Watson",
+    "bbref": "watsope01",
+    "age": 24,
+    "years": [
+     20465116.0,
+     21488372.0,
+     22511628.0,
+     23534884.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Sam Merrill",
+    "bbref": "merrisa01",
+    "age": 30,
+    "years": [
+     9160715.0,
+     9839285.0,
+     10517856.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jaylon Tyson",
+    "bbref": "tysonja01",
+    "age": 24,
+    "years": [
+     3658560.0,
+     5641500.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 20
+    }
+   },
+   {
+    "player": "Thomas Bryant",
+    "bbref": "bryanth01",
+    "age": 29,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Mario Hezonja",
+    "bbref": "hezonma01",
+    "age": 31,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nae'Qwan Tomlin",
+    "bbref": "tomlina01",
+    "age": 25,
+    "years": [
+     2411090.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Craig Porter Jr.",
+    "bbref": "portecr01",
+    "age": 26,
+    "years": [
+     2406205.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tyrese Proctor",
+    "bbref": "proctty01",
+    "age": 22,
+    "years": [
+     2150917.0,
+     2525901.0,
+     2735698.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 49
+    }
+   },
+   {
+    "player": "Khalifa Diop",
+    "bbref": "diopkh01",
+    "age": 24,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     2918152.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Meleek Thomas",
+    "bbref": "thomame01",
+    "age": 20,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     2918152.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 34
+    }
+   },
+   {
+    "player": "Cam Whitmore",
+    "bbref": "whitmca01",
+    "age": 22,
+    "years": [
+     1819437.0,
+     1819437.0,
+     1819437.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 20
+    }
+   },
+   {
+    "player": "Ricky Rubio",
+    "bbref": "rubiori01",
+    "age": 36,
+    "years": [
+     424672.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "DAL": [
+   {
+    "player": "Kyrie Irving",
+    "bbref": "irvinky01",
+    "age": 34,
+    "years": [
+     39491282.0,
+     42416562.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "P.J. Washington",
+    "bbref": "washipj01",
+    "age": 28,
+    "years": [
+     19813044.0,
+     21398088.0,
+     22983132.0,
+     24568176.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Daniel Gafford",
+    "bbref": "gaffoda01",
+    "age": 28,
+    "years": [
+     17263584.0,
+     18126763.0,
+     18989942.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Santi Aldama",
+    "bbref": "aldamsa01",
+    "age": 25,
+    "years": [
+     17007043.0,
+     17007043.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Cooper Flagg",
+    "bbref": "flaggco01",
+    "age": 19,
+    "years": [
+     14517480.0,
+     15208680.0,
+     19178146.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 1
+    }
+   },
+   {
+    "player": "Zaccharie Risacher",
+    "bbref": "risacza01",
+    "age": 21,
+    "years": [
+     13826040.0,
+     17434637.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 1
+    }
+   },
+   {
+    "player": "Caleb Martin",
+    "bbref": "martica02",
+    "age": 31,
+    "years": [
+     10001493.0,
+     9371351.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Naji Marshall",
+    "bbref": "marshna01",
+    "age": 28,
+    "years": [
+     9428571.0,
+     18195600.0,
+     17285820.0,
+     16376040.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Max Christie",
+    "bbref": "chrisma02",
+    "age": 23,
+    "years": [
+     8285714.0,
+     8857143.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Dereck Lively II",
+    "bbref": "livelde01",
+    "age": 22,
+    "years": [
+     7239131.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 12
+    }
+   },
+   {
+    "player": "Morez Johnson Jr.",
+    "bbref": "johnsmo01",
+    "age": 20,
+    "years": [
+     6754800.0,
+     7093080.0,
+     7430640.0,
+     9466636.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 9
+    }
+   },
+   {
+    "player": "Marcus Sasser",
+    "bbref": "sassema01",
+    "age": 26,
+    "years": [
+     5198983.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 25
+    }
+   },
+   {
+    "player": "Sergio de Larrea",
+    "bbref": "delarse01",
+    "age": 21,
+    "years": [
+     3182280.0,
+     3341280.0,
+     3500880.0,
+     6305086.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 25
+    }
+   },
+   {
+    "player": "Tarik Biberovic",
+    "bbref": "biberta01",
+    "age": 25,
+    "years": [
+     3000000.0,
+     3000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 56
+    }
+   },
+   {
+    "player": "Moussa Cissé",
+    "bbref": "cissemo01",
+    "age": 24,
+    "years": [
+     2185116.0,
+     2571895.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Klay Thompson",
+    "bbref": "thompkl01",
+    "age": 36,
+    "years": [
+     7660317.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "JaVale McGee",
+    "bbref": "mcgeeja01",
+    "age": 38,
+    "years": [
+     2208856.0,
+     2208856.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Olivier-Maxence Prosper",
+    "bbref": "prospol01",
+    "age": 24,
+    "years": [
+     1002360.0,
+     1002360.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 24
+    }
+   }
+  ],
+  "DEN": [
+   {
+    "player": "Nikola Jokić",
+    "bbref": "jokicni01",
+    "age": 31,
+    "years": [
+     59033114.0,
+     62841702.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jamal Murray",
+    "bbref": "murraja01",
+    "age": 29,
+    "years": [
+     50105628.0,
+     53817156.0,
+     57528684.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Aaron Gordon",
+    "bbref": "gordoaa01",
+    "age": 31,
+    "years": [
+     33658037.0,
+     36350680.0,
+     39043323.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Cameron Johnson",
+    "bbref": "johnsca02",
+    "age": 30,
+    "years": [
+     23062500.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Christian Braun",
+    "bbref": "braunch01",
+    "age": 25,
+    "years": [
+     21551726.0,
+     23275863.0,
+     25000000.0,
+     26724137.0,
+     28448274.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Zeke Nnaji",
+    "bbref": "nnajize01",
+    "age": 25,
+    "years": [
+     7466667.0,
+     7466667.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Spencer Jones",
+    "bbref": "jonessp01",
+    "age": 25,
+    "years": [
+     6000000.0,
+     5750000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Julian Strawther",
+    "bbref": "strawju01",
+    "age": 24,
+    "years": [
+     4826931.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 29
+    }
+   },
+   {
+    "player": "DaRon Holmes",
+    "bbref": "holmeda01",
+    "age": 24,
+    "years": [
+     3372120.0,
+     5547138.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 22
+    }
+   },
+   {
+    "player": "DeMar DeRozan",
+    "bbref": "derozde01",
+    "age": 37,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tyus Jones",
+    "bbref": "jonesty01",
+    "age": 30,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Marvin Bagley III",
+    "bbref": "baglema01",
+    "age": 27,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Alpha Diallo",
+    "bbref": "diallal01",
+    "age": 29,
+    "years": [
+     1357763.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Trevon Brazile",
+    "bbref": "brazitr01",
+    "age": 23,
+    "years": [
+     1357763.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 35
+    }
+   }
+  ],
+  "DET": [
+   {
+    "player": "Cade Cunningham",
+    "bbref": "cunnica01",
+    "age": 25,
+    "years": [
+     50105628.0,
+     53817156.0,
+     57528684.0,
+     61240212.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jalen Duren",
+    "bbref": "durenja01",
+    "age": 23,
+    "years": [
+     40160643.0,
+     36947792.0,
+     38955824.0,
+     40963856.0,
+     42971885.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "John Collins",
+    "bbref": "collijo01",
+    "age": 29,
+    "years": [
+     17000000.0,
+     17000000.0,
+     17000000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Duncan Robinson",
+    "bbref": "robindu01",
+    "age": 32,
+    "years": [
+     15992957.0,
+     15151222.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Isaiah Joe",
+    "bbref": "joeis01",
+    "age": 27,
+    "years": [
+     11323006.0,
+     11323006.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ausar Thompson",
+    "bbref": "thompau01",
+    "age": 23,
+    "years": [
+     11117925.0,
+     26724138.0,
+     28862069.0,
+     31000000.0,
+     33137931.0,
+     35275862.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 5
+    }
+   },
+   {
+    "player": "Ron Holland",
+    "bbref": "hollaro01",
+    "age": 21,
+    "years": [
+     9069600.0,
+     11491183.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 5
+    }
+   },
+   {
+    "player": "Kevin Huerter",
+    "bbref": "huertke01",
+    "age": 28,
+    "years": [
+     8333333.0,
+     9000000.0,
+     9666667.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Paul Reed",
+    "bbref": "reedpa01",
+    "age": 27,
+    "years": [
+     5602689.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ebuka Okorie",
+    "bbref": "okorieb01",
+    "age": 19,
+    "years": [
+     4481280.0,
+     4705440.0,
+     4929360.0,
+     7571497.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 17
+    }
+   },
+   {
+    "player": "Daniss Jenkins",
+    "bbref": "jenkida01",
+    "age": 25,
+    "years": [
+     4000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Javonte Green",
+    "bbref": "greenja02",
+    "age": 33,
+    "years": [
+     3943679.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Taurean Prince",
+    "bbref": "princta02",
+    "age": 32,
+    "years": [
+     3815861.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tolu Smith",
+    "bbref": "smithto05",
+    "age": 26,
+    "years": [
+     2411090.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Chaz Lanier",
+    "bbref": "laniech01",
+    "age": 24,
+    "years": [
+     2150917.0,
+     2525901.0,
+     2735698.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 37
+    }
+   },
+   {
+    "player": "Gary Harris",
+    "bbref": "harriga01",
+    "age": 32,
+    "years": [
+     3815861.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "GSW": [
+   {
+    "player": "Stephen Curry",
+    "bbref": "curryst01",
+    "age": 38,
+    "years": [
+     62587158.0,
+     55700000.0,
+     60156000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jimmy Butler",
+    "bbref": "butleji01",
+    "age": 37,
+    "years": [
+     56832773.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Draymond Green",
+    "bbref": "greendr01",
+    "age": 36,
+    "years": [
+     27678571.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kristaps Porziņģis",
+    "bbref": "porzikr01",
+    "age": 31,
+    "years": [
+     19512195.0,
+     20487805.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Moses Moody",
+    "bbref": "moodymo01",
+    "age": 24,
+    "years": [
+     12500000.0,
+     13425925.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Al Horford",
+    "bbref": "horfoal01",
+    "age": 40,
+    "years": [
+     6822000.0,
+     7163100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Yaxel Lendeborg",
+    "bbref": "lendeya01",
+    "age": 24,
+    "years": [
+     6096240.0,
+     6401280.0,
+     6706200.0,
+     8899128.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 11
+    }
+   },
+   {
+    "player": "Brandin Podziemski",
+    "bbref": "podzibr01",
+    "age": 23,
+    "years": [
+     5679459.0,
+     18965517.0,
+     20482759.0,
+     22000000.0,
+     23517241.0,
+     25034483.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     "player"
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 19
+    }
+   },
+   {
+    "player": "De'Anthony Melton",
+    "bbref": "meltode01",
+    "age": 28,
+    "years": [
+     5477000.0,
+     5750850.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Gui Santos",
+    "bbref": "santogu01",
+    "age": 24,
+    "years": [
+     4629630.0,
+     5000000.0,
+     5370370.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Charles Bassey",
+    "bbref": "bassech01",
+    "age": 26,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Georges Niang",
+    "bbref": "niangge01",
+    "age": 33,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Gary Payton II",
+    "bbref": "paytoga02",
+    "age": 34,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Brandon Williams",
+    "bbref": "willibr03",
+    "age": 27,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Will Richard",
+    "bbref": "richawi02",
+    "age": 23,
+    "years": [
+     2150917.0,
+     2525901.0,
+     2735698.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 56
+    }
+   }
+  ],
+  "HOU": [
+   {
+    "player": "Kevin Durant",
+    "bbref": "duranke01",
+    "age": 38,
+    "years": [
+     43902439.0,
+     46097561.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Alperen Şengün",
+    "bbref": "sengual01",
+    "age": 24,
+    "years": [
+     35642202.0,
+     37339450.0,
+     39036697.0,
+     39036697.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Fred VanVleet",
+    "bbref": "vanvlfr01",
+    "age": 32,
+    "years": [
+     25000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jabari Smith Jr.",
+    "bbref": "smithja05",
+    "age": 23,
+    "years": [
+     23643411.0,
+     21751940.0,
+     23643411.0,
+     25534883.0,
+     27426355.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tari Eason",
+    "bbref": "easonta01",
+    "age": 25,
+    "years": [
+     14051724.0,
+     15175862.0,
+     16300000.0,
+     17424138.0,
+     18548276.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     "player",
+     null
+    ]
+   },
+   {
+    "player": "Steven Adams",
+    "bbref": "adamsst01",
+    "age": 33,
+    "years": [
+     13000000.0,
+     11869566.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Amen Thompson",
+    "bbref": "thompam01",
+    "age": 23,
+    "years": [
+     12258609.0,
+     35862069.0,
+     38731034.0,
+     41600000.0,
+     44468966.0,
+     47337931.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 4
+    }
+   },
+   {
+    "player": "Reed Sheppard",
+    "bbref": "sheppre01",
+    "age": 22,
+    "years": [
+     11108880.0,
+     14041625.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 3
+    }
+   },
+   {
+    "player": "Clint Capela",
+    "bbref": "capelca01",
+    "age": 32,
+    "years": [
+     7035000.0,
+     7370000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Marcus Smart",
+    "bbref": "smartma01",
+    "age": 32,
+    "years": [
+     6064000.0,
+     6367200.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Isaiah Crawford",
+    "bbref": "crawfis01",
+    "age": 25,
+    "years": [
+     2449421.0,
+     2664401.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Bogdan Bogdanović",
+    "bbref": "bogdabo01",
+    "age": 34,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jae'Sean Tate",
+    "bbref": "tateja01",
+    "age": 31,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Bruce Thornton",
+    "bbref": "thornbr01",
+    "age": 23,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     2918152.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 31
+    }
+   }
+  ],
+  "IND": [
+   {
+    "player": "Tyrese Haliburton",
+    "bbref": "halibty01",
+    "age": 26,
+    "years": [
+     48924624.0,
+     52298736.0,
+     55672848.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Pascal Siakam",
+    "bbref": "siakapa01",
+    "age": 32,
+    "years": [
+     48924624.0,
+     52298736.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ivica Zubac",
+    "bbref": "zubaciv01",
+    "age": 29,
+    "years": [
+     20342140.0,
+     21790300.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Andrew Nembhard",
+    "bbref": "nembhan01",
+    "age": 26,
+    "years": [
+     19550160.0,
+     20998320.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Obi Toppin",
+    "bbref": "toppiob01",
+    "age": 28,
+    "years": [
+     15000000.0,
+     16025000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Aaron Nesmith",
+    "bbref": "nesmiaa01",
+    "age": 27,
+    "years": [
+     11000000.0,
+     19418000.0,
+     20971440.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "T.J. McConnell",
+    "bbref": "mccontj01",
+    "age": 34,
+    "years": [
+     11000000.0,
+     11800000.0,
+     11800000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jarace Walker",
+    "bbref": "walkeja02",
+    "age": 23,
+    "years": [
+     8478542.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 8
+    }
+   },
+   {
+    "player": "Kelly Oubre Jr.",
+    "bbref": "oubreke01",
+    "age": 30,
+    "years": [
+     8050000.0,
+     8450000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ben Sheppard",
+    "bbref": "sheppbe01",
+    "age": 25,
+    "years": [
+     5031669.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 26
+    }
+   },
+   {
+    "player": "Jay Huff",
+    "bbref": "huffja01",
+    "age": 28,
+    "years": [
+     2667944.0,
+     3005085.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Larry Nance Jr.",
+    "bbref": "nancela02",
+    "age": 33,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Johnny Furphy",
+    "bbref": "furphjo01",
+    "age": 22,
+    "years": [
+     2296271.0,
+     2486995.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 35
+    }
+   }
+  ],
+  "LAC": [
+   {
+    "player": "Darius Garland",
+    "bbref": "garlada01",
+    "age": 26,
+    "years": [
+     42166510.0,
+     44886930.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Brandon Ingram",
+    "bbref": "ingrabr01",
+    "age": 29,
+    "years": [
+     40000000.0,
+     41904762.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Max Strus",
+    "bbref": "strusma01",
+    "age": 30,
+    "years": [
+     16660836.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Rui Hachimura",
+    "bbref": "hachiru01",
+    "age": 28,
+    "years": [
+     14000000.0,
+     14000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Derrick Jones Jr.",
+    "bbref": "jonesde02",
+    "age": 29,
+    "years": [
+     10476190.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Keaton Wagler",
+    "bbref": "wagleke01",
+    "age": 19,
+    "years": [
+     9674760.0,
+     10158240.0,
+     10641960.0,
+     13483364.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 5
+    }
+   },
+   {
+    "player": "Brook Lopez",
+    "bbref": "lopezbr01",
+    "age": 38,
+    "years": [
+     9187500.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Gradey Dick",
+    "bbref": "dickgr01",
+    "age": 23,
+    "years": [
+     7131511.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 13
+    }
+   },
+   {
+    "player": "Isaiah Jackson",
+    "bbref": "jacksis01",
+    "age": 24,
+    "years": [
+     7000000.0,
+     6400000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Bradley Beal",
+    "bbref": "bealbr01",
+    "age": 33,
+    "years": [
+     6424800.0,
+     6746040.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nicolas Batum",
+    "bbref": "batumni01",
+    "age": 37,
+    "years": [
+     5881680.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kris Dunn",
+    "bbref": "dunnkr01",
+    "age": 32,
+    "years": [
+     5684800.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jordan Miller",
+    "bbref": "millejo02",
+    "age": 26,
+    "years": [
+     5300000.0,
+     5000000.0,
+     5000000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 48
+    }
+   },
+   {
+    "player": "Yanic Konan Niederhäuser",
+    "bbref": "konanya01",
+    "age": 23,
+    "years": [
+     2880960.0,
+     3018480.0,
+     5448356.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 30
+    }
+   },
+   {
+    "player": "Kobe Sanders",
+    "bbref": "sandeko01",
+    "age": 24,
+    "years": [
+     2622139.0,
+     2753246.0,
+     2884353.0,
+     3019474.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 50
+    }
+   },
+   {
+    "player": "Baba Miller",
+    "bbref": "milleba01",
+    "age": 22,
+    "years": [
+     1705630.0,
+     2294370.0,
+     2694363.0,
+     2918152.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 36
+    }
+   },
+   {
+    "player": "Johni Broome",
+    "bbref": "broomjo01",
+    "age": 24,
+    "years": [
+     2150917.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 35
+    }
+   }
+  ],
+  "LAL": [
+   {
+    "player": "Luka Dončić",
+    "bbref": "doncilu01",
+    "age": 27,
+    "years": [
+     49800000.0,
+     53784000.0,
+     57768000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Austin Reaves",
+    "bbref": "reaveau01",
+    "age": 28,
+    "years": [
+     41240250.0,
+     44539470.0,
+     47838690.0,
+     51137910.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Walker Kessler",
+    "bbref": "kesslwa01",
+    "age": 25,
+    "years": [
+     30232558.0,
+     31744186.0,
+     33255814.0,
+     34767442.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Quentin Grimes",
+    "bbref": "grimequ01",
+    "age": 26,
+    "years": [
+     13953489.0,
+     14651163.0,
+     15348837.0,
+     16046511.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Sandro Mamukelashvili",
+    "bbref": "mamuksa01",
+    "age": 27,
+    "years": [
+     13000000.0,
+     12350000.0,
+     13000000.0,
+     13650000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jarred Vanderbilt",
+    "bbref": "vandeja01",
+    "age": 27,
+    "years": [
+     12428571.0,
+     13285714.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Collin Sexton",
+    "bbref": "sextoco01",
+    "age": 27,
+    "years": [
+     9366000.0,
+     9834300.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jaden Hardy",
+    "bbref": "hardyja02",
+    "age": 24,
+    "years": [
+     6000000.0,
+     6000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jake LaRavia",
+    "bbref": "laravja01",
+    "age": 25,
+    "years": [
+     6000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Cameron Carr",
+    "bbref": "carrca01",
+    "age": 22,
+    "years": [
+     3315360.0,
+     3481080.0,
+     3646800.0,
+     6378253.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 24
+    }
+   },
+   {
+    "player": "Kevon Looney",
+    "bbref": "looneke01",
+    "age": 30,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ziaire Williams",
+    "bbref": "willizi02",
+    "age": 25,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Matisse Thybulle",
+    "bbref": "thybuma01",
+    "age": 29,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Bronny James",
+    "bbref": "jamesbr02",
+    "age": 22,
+    "years": [
+     2296271.0,
+     2486995.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 55
+    }
+   },
+   {
+    "player": "Adou Thiero",
+    "bbref": "thierad01",
+    "age": 22,
+    "years": [
+     2150917.0,
+     2525901.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 36
+    }
+   },
+   {
+    "player": "Dalton Knecht",
+    "bbref": "knechda01",
+    "age": 25,
+    "years": [
+     4201080.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 17
+    }
+   }
+  ],
+  "MEM": [
+   {
+    "player": "Jerami Grant",
+    "bbref": "grantje01",
+    "age": 32,
+    "years": [
+     34206898.0,
+     36413790.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Isaiah Stewart",
+    "bbref": "stewais01",
+    "age": 25,
+    "years": [
+     15000000.0,
+     15000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Cameron Boozer",
+    "bbref": "boozeca02",
+    "age": 19,
+    "years": [
+     11849760.0,
+     12441840.0,
+     13034880.0,
+     16476089.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 3
+    }
+   },
+   {
+    "player": "Ty Jerome",
+    "bbref": "jeromty01",
+    "age": 29,
+    "years": [
+     9220050.0,
+     9659100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Quinten Post",
+    "bbref": "postqu01",
+    "age": 26,
+    "years": [
+     8285714.0,
+     8700000.0,
+     9114286.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 52
+    }
+   },
+   {
+    "player": "Taylor Hendricks",
+    "bbref": "hendrta01",
+    "age": 23,
+    "years": [
+     7805900.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 9
+    }
+   },
+   {
+    "player": "Zach Edey",
+    "bbref": "edeyza01",
+    "age": 24,
+    "years": [
+     6332760.0,
+     8067937.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 9
+    }
+   },
+   {
+    "player": "Cedric Coward",
+    "bbref": "cowarce01",
+    "age": 23,
+    "years": [
+     6001080.0,
+     6286920.0,
+     8342743.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 11
+    }
+   },
+   {
+    "player": "Kris Murray",
+    "bbref": "murrakr01",
+    "age": 26,
+    "years": [
+     5315004.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 23
+    }
+   },
+   {
+    "player": "Karim López",
+    "bbref": "lopezka01",
+    "age": 19,
+    "years": [
+     3746760.0,
+     3934320.0,
+     4121760.0,
+     6565964.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 21
+    }
+   },
+   {
+    "player": "Olivier-Maxence Prosper",
+    "bbref": "prospol01",
+    "age": 24,
+    "years": [
+     2497812.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 24
+    }
+   },
+   {
+    "player": "Scotty Pippen Jr.",
+    "bbref": "pippesc02",
+    "age": 26,
+    "years": [
+     2461462.0,
+     2789215.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Cam Spencer",
+    "bbref": "spencca01",
+    "age": 26,
+    "years": [
+     2411090.0,
+     2616754.0,
+     2830685.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 53
+    }
+   },
+   {
+    "player": "GG Jackson II",
+    "bbref": "jacksgg01",
+    "age": 21,
+    "years": [
+     2406205.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 45
+    }
+   },
+   {
+    "player": "Jaylen Wells",
+    "bbref": "wellsja01",
+    "age": 23,
+    "years": [
+     2296271.0,
+     2486995.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 39
+    }
+   },
+   {
+    "player": "Kentavious Caldwell-Pope",
+    "bbref": "caldwke01",
+    "age": 33,
+    "years": [
+     17744971.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jordan Hawkins",
+    "bbref": "hawkijo01",
+    "age": 24,
+    "years": [
+     7021895.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 14
+    }
+   },
+   {
+    "player": "D'Angelo Russell",
+    "bbref": "russeda01",
+    "age": 30,
+    "years": [
+     5969250.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Walter Clayton",
+    "bbref": "claytwa01",
+    "age": 23,
+    "years": [
+     4190520.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 18
+    }
+   },
+   {
+    "player": "Cole Anthony",
+    "bbref": "anthoco01",
+    "age": 26,
+    "years": [
+     3700000.0,
+     3700000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Micah Peavy",
+    "bbref": "peavymi01",
+    "age": 25,
+    "years": [
+     2150917.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 40
+    }
+   },
+   {
+    "player": "Mamadi Diakite",
+    "bbref": "diakima01",
+    "age": 29,
+    "years": [
+     464050.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Lawson Lovering",
+    "bbref": "loverla01",
+    "age": 23,
+    "years": [
+     125581.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "MIA": [
+   {
+    "player": "Giannis Antetokounmpo",
+    "bbref": "antetgi01",
+    "age": 32,
+    "years": [
+     58456566.0,
+     62786682.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Bam Adebayo",
+    "bbref": "adebaba01",
+    "age": 29,
+    "years": [
+     49800000.0,
+     53784000.0,
+     57768000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Andrew Wiggins",
+    "bbref": "wiggian01",
+    "age": 31,
+    "years": [
+     30169644.0,
+     16346154.0,
+     17653846.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nikola Jović",
+    "bbref": "jovicni01",
+    "age": 23,
+    "years": [
+     16200000.0,
+     14904000.0,
+     15096000.0,
+     16200000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Bobby Portis",
+    "bbref": "portibo01",
+    "age": 31,
+    "years": [
+     14521414.0,
+     15597074.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Davion Mitchell",
+    "bbref": "mitchda01",
+    "age": 28,
+    "years": [
+     12400000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tim Hardaway Jr.",
+    "bbref": "hardati02",
+    "age": 34,
+    "years": [
+     6500000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Klay Thompson",
+    "bbref": "thompkl01",
+    "age": 36,
+    "years": [
+     5600000.0,
+     5880000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Dru Smith",
+    "bbref": "smithdr01",
+    "age": 28,
+    "years": [
+     2584539.0,
+     2934742.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Simone Fontecchio",
+    "bbref": "fontesi01",
+    "age": 30,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nick Richards",
+    "bbref": "richani01",
+    "age": 29,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Pelle Larsson",
+    "bbref": "larsspe01",
+    "age": 25,
+    "years": [
+     2296271.0,
+     13392857.0,
+     14464286.0,
+     15535714.0,
+     16607143.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 44
+    }
+   },
+   {
+    "player": "Myron Gardner",
+    "bbref": "gardnmy01",
+    "age": 25,
+    "years": [
+     2150917.0,
+     2525901.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ryan Conwell",
+    "bbref": "conwery01",
+    "age": 22,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 37
+    }
+   }
+  ],
+  "MIL": [
+   {
+    "player": "Tyler Herro",
+    "bbref": "herroty01",
+    "age": 26,
+    "years": [
+     33000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Myles Turner",
+    "bbref": "turnemy01",
+    "age": 30,
+    "years": [
+     26584164.0,
+     27850077.0,
+     29115990.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kyle Kuzma",
+    "bbref": "kuzmaky01",
+    "age": 31,
+    "years": [
+     20345152.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Gary Trent Jr.",
+    "bbref": "trentga02",
+    "age": 27,
+    "years": [
+     15200000.0,
+     16400000.0,
+     16400000.0,
+     16000000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Caris LeVert",
+    "bbref": "leverca01",
+    "age": 32,
+    "years": [
+     14809200.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "A.J. Green",
+    "bbref": "greenaj01",
+    "age": 27,
+    "years": [
+     10044644.0,
+     10848215.0,
+     11651786.0,
+     12455355.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Brayden Burries",
+    "bbref": "burribr01",
+    "age": 21,
+    "years": [
+     6417360.0,
+     6738000.0,
+     7058520.0,
+     8999614.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 10
+    }
+   },
+   {
+    "player": "Jaime Jaquez Jr.",
+    "bbref": "jaqueja01",
+    "age": 25,
+    "years": [
+     5939141.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 18
+    }
+   },
+   {
+    "player": "Ousmane Dieng",
+    "bbref": "diengou01",
+    "age": 23,
+    "years": [
+     5750000.0,
+     5750000.0,
+     5750000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nate Ament",
+    "bbref": "amentna01",
+    "age": 19,
+    "years": [
+     5502000.0,
+     5777280.0,
+     6052200.0,
+     8648594.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 13
+    }
+   },
+   {
+    "player": "Kel'el Ware",
+    "bbref": "wareke01",
+    "age": 22,
+    "years": [
+     4654920.0,
+     7135992.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 15
+    }
+   },
+   {
+    "player": "Ryan Rollins",
+    "bbref": "rolliry01",
+    "age": 24,
+    "years": [
+     4000000.0,
+     4000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kasparas Jakučionis",
+    "bbref": "jakucka01",
+    "age": 20,
+    "years": [
+     3841680.0,
+     4024440.0,
+     6205687.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 20
+    }
+   },
+   {
+    "player": "Jericho Sims",
+    "bbref": "simsje01",
+    "age": 28,
+    "years": [
+     2801346.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Pete Nance",
+    "bbref": "nancepe01",
+    "age": 26,
+    "years": [
+     2537526.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Bogoljub Markovic",
+    "bbref": "markobo01",
+    "age": 21,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     2918152.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 47
+    }
+   },
+   {
+    "player": "Damian Lillard",
+    "bbref": "lillada01",
+    "age": 36,
+    "years": [
+     22516603.0,
+     22516603.0,
+     22516603.0,
+     22516603.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kevin Porter Jr.",
+    "bbref": "porteke02",
+    "age": 26,
+    "years": [
+     5390700.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Vasilije Micić",
+    "bbref": "micicva01",
+    "age": 32,
+    "years": [
+     666667.0,
+     666667.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "MIN": [
+   {
+    "player": "Anthony Edwards",
+    "bbref": "edwaran01",
+    "age": 25,
+    "years": [
+     48924624.0,
+     52298736.0,
+     55672848.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "LaMelo Ball",
+    "bbref": "ballla01",
+    "age": 25,
+    "years": [
+     40770520.0,
+     43582280.0,
+     46394040.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Rudy Gobert",
+    "bbref": "goberru01",
+    "age": 34,
+    "years": [
+     36500000.0,
+     38000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jaden McDaniels",
+    "bbref": "mcdanja02",
+    "age": 26,
+    "years": [
+     26200001.0,
+     28006898.0,
+     29813790.0,
+     40000000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ayo Dosunmu",
+    "bbref": "dosunay01",
+    "age": 26,
+    "years": [
+     19310345.0,
+     20855173.0,
+     22400001.0,
+     23944829.0,
+     25489652.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     "player",
+     null
+    ]
+   },
+   {
+    "player": "Donte DiVincenzo",
+    "bbref": "divindo01",
+    "age": 29,
+    "years": [
+     12535000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jonathan Kuminga",
+    "bbref": "kuminjo01",
+    "age": 24,
+    "years": [
+     6064000.0,
+     6367200.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Cody Williams",
+    "bbref": "willico04",
+    "age": 22,
+    "years": [
+     6015600.0,
+     7669890.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 10
+    }
+   },
+   {
+    "player": "Joan Beringer",
+    "bbref": "berinjo01",
+    "age": 20,
+    "years": [
+     4411200.0,
+     4621200.0,
+     7098163.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 17
+    }
+   },
+   {
+    "player": "Jaylen Clark",
+    "bbref": "clarkja02",
+    "age": 25,
+    "years": [
+     3086420.0,
+     3333334.0,
+     3580246.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 53
+    }
+   },
+   {
+    "player": "Bones Hyland",
+    "bbref": "hylanbo01",
+    "age": 26,
+    "years": [
+     2845883.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Terrence Shannon Jr.",
+    "bbref": "shannte01",
+    "age": 26,
+    "years": [
+     2801640.0,
+     5054159.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 27
+    }
+   },
+   {
+    "player": "Trey Lyles",
+    "bbref": "lylestr01",
+    "age": 31,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Isaiah Evans",
+    "bbref": "evansis01",
+    "age": 21,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     2918152.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 33
+    }
+   },
+   {
+    "player": "John Konchar",
+    "bbref": "konchjo01",
+    "age": 30,
+    "years": [
+     2055000.0,
+     2055000.0,
+     2055000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "NOP": [
+   {
+    "player": "Zion Williamson",
+    "bbref": "willizi01",
+    "age": 26,
+    "years": [
+     42166510.0,
+     44886930.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jalen Green",
+    "bbref": "greenja05",
+    "age": 24,
+    "years": [
+     36251166.0,
+     36000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jordan Poole",
+    "bbref": "poolejo01",
+    "age": 27,
+    "years": [
+     34044642.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Trey Murphy III",
+    "bbref": "murphtr02",
+    "age": 26,
+    "years": [
+     27000000.0,
+     29000000.0,
+     31000000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Herbert Jones",
+    "bbref": "joneshe01",
+    "age": 28,
+    "years": [
+     14898786.0,
+     20858300.0,
+     22526964.0,
+     24195628.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jeremiah Fears",
+    "bbref": "fearsje01",
+    "age": 20,
+    "years": [
+     7896240.0,
+     8271960.0,
+     10505389.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 7
+    }
+   },
+   {
+    "player": "Bennedict Mathurin",
+    "bbref": "mathube01",
+    "age": 24,
+    "years": [
+     7804878.0,
+     8195122.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Saddiq Bey",
+    "bbref": "beysa01",
+    "age": 27,
+    "years": [
+     6440678.0,
+     17129630.0,
+     18500000.0,
+     19870370.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Derik Queen",
+    "bbref": "queende01",
+    "age": 21,
+    "years": [
+     5416080.0,
+     5673840.0,
+     8107918.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 13
+    }
+   },
+   {
+    "player": "DeAndre Jordan",
+    "bbref": "jordade01",
+    "age": 38,
+    "years": [
+     3876529.0,
+     4070355.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Yves Missi",
+    "bbref": "missiyv01",
+    "age": 22,
+    "years": [
+     3512760.0,
+     5595827.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 21
+    }
+   },
+   {
+    "player": "AJ Johnson",
+    "bbref": "johnsaj01",
+    "age": 22,
+    "years": [
+     3237120.0,
+     5493394.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 23
+    }
+   },
+   {
+    "player": "Bryce McGowens",
+    "bbref": "mcgowbr01",
+    "age": 24,
+    "years": [
+     2584539.0,
+     2934742.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Trendon Watford",
+    "bbref": "watfotr01",
+    "age": 26,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Karlo Matković",
+    "bbref": "matkoka01",
+    "age": 25,
+    "years": [
+     2296271.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Taj Gibson",
+    "bbref": "gibsota01",
+    "age": 41,
+    "years": [
+     148828.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "NYK": [
+   {
+    "player": "Karl-Anthony Towns",
+    "bbref": "townska01",
+    "age": 31,
+    "years": [
+     57078728.0,
+     61015192.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "OG Anunoby",
+    "bbref": "anunoog01",
+    "age": 29,
+    "years": [
+     42500000.0,
+     45431034.0,
+     48362068.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jalen Brunson",
+    "bbref": "brunsja01",
+    "age": 30,
+    "years": [
+     37739521.0,
+     40535041.0,
+     43330561.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Mikal Bridges",
+    "bbref": "bridgmi01",
+    "age": 30,
+    "years": [
+     33482145.0,
+     36160714.0,
+     38839285.0,
+     41517856.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Josh Hart",
+    "bbref": "hartjo01",
+    "age": 31,
+    "years": [
+     20923760.0,
+     22375280.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Landry Shamet",
+    "bbref": "shamela01",
+    "age": 29,
+    "years": [
+     5357143.0,
+     5785714.0,
+     6214286.0,
+     6642857.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jose Alvarado",
+    "bbref": "alvarjo01",
+    "age": 28,
+    "years": [
+     4500000.0,
+     4860000.0,
+     5220000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Miles McBride",
+    "bbref": "mcbrimi01",
+    "age": 26,
+    "years": [
+     3956523.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Pacôme Dadiet",
+    "bbref": "dadiepa01",
+    "age": 21,
+    "years": [
+     2983680.0,
+     5373608.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 25
+    }
+   },
+   {
+    "player": "James Wiseman",
+    "bbref": "wisemja01",
+    "age": 25,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Andre Drummond",
+    "bbref": "drumman01",
+    "age": 33,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jordan Clarkson",
+    "bbref": "clarkjo01",
+    "age": 34,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tyler Kolek",
+    "bbref": "kolekty01",
+    "age": 25,
+    "years": [
+     2296271.0,
+     2486995.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 34
+    }
+   },
+   {
+    "player": "Mohamed Diawara",
+    "bbref": "diawamo01",
+    "age": 21,
+    "years": [
+     2232143.0,
+     2410714.0,
+     2589286.0,
+     2767857.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 51
+    }
+   }
+  ],
+  "OKC": [
+   {
+    "player": "Jalen Williams",
+    "bbref": "willija06",
+    "age": 25,
+    "years": [
+     41500000.0,
+     44820000.0,
+     48140000.0,
+     51460000.0,
+     54780000.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Chet Holmgren",
+    "bbref": "holmgch01",
+    "age": 24,
+    "years": [
+     41500000.0,
+     44820000.0,
+     48140000.0,
+     51460000.0,
+     54780000.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Shai Gilgeous-Alexander",
+    "bbref": "gilgesh01",
+    "age": 28,
+    "years": [
+     40806150.0,
+     61005000.0,
+     65885400.0,
+     70765800.0,
+     75646200.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     "player",
+     null
+    ]
+   },
+   {
+    "player": "Isaiah Hartenstein",
+    "bbref": "harteis01",
+    "age": 28,
+    "years": [
+     23148148.0,
+     25000000.0,
+     26851852.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Alex Caruso",
+    "bbref": "carusal01",
+    "age": 32,
+    "years": [
+     19550160.0,
+     20998320.0,
+     22446480.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jaylin Williams",
+    "bbref": "willija07",
+    "age": 24,
+    "years": [
+     7774648.0,
+     7774648.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Cason Wallace",
+    "bbref": "wallaca01",
+    "age": 23,
+    "years": [
+     7420806.0,
+     23965517.0,
+     25882759.0,
+     27800000.0,
+     29717241.0,
+     31634483.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 10
+    }
+   },
+   {
+    "player": "Aday Mara",
+    "bbref": "maraad01",
+    "age": 21,
+    "years": [
+     5791680.0,
+     6081480.0,
+     6371160.0,
+     8779459.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 12
+    }
+   },
+   {
+    "player": "Nikola Topić",
+    "bbref": "topicni01",
+    "age": 21,
+    "years": [
+     5429760.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 12
+    }
+   },
+   {
+    "player": "Kenrich Williams",
+    "bbref": "willike04",
+    "age": 32,
+    "years": [
+     5000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Thomas Sorber",
+    "bbref": "sorbeth01",
+    "age": 20,
+    "years": [
+     4887720.0,
+     5120400.0,
+     7849573.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 15
+    }
+   },
+   {
+    "player": "Bennett Stirtz",
+    "bbref": "stirtbe01",
+    "age": 23,
+    "years": [
+     4717320.0,
+     4953240.0,
+     5189400.0,
+     7960540.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 16
+    }
+   },
+   {
+    "player": "Jared McCain",
+    "bbref": "mccaija01",
+    "age": 22,
+    "years": [
+     4422600.0,
+     6784268.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 16
+    }
+   },
+   {
+    "player": "Nique Clifford",
+    "bbref": "cliffni01",
+    "age": 24,
+    "years": [
+     3263400.0,
+     3418800.0,
+     5979481.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 24
+    }
+   },
+   {
+    "player": "Ajay Mitchell",
+    "bbref": "mitchaj01",
+    "age": 24,
+    "years": [
+     2850000.0,
+     2850000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 38
+    }
+   }
+  ],
+  "ORL": [
+   {
+    "player": "Franz Wagner",
+    "bbref": "wagnefr01",
+    "age": 25,
+    "years": [
+     41754690.0,
+     44847630.0,
+     47940570.0,
+     51033510.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Paolo Banchero",
+    "bbref": "banchpa01",
+    "age": 24,
+    "years": [
+     41500000.0,
+     44820000.0,
+     48140000.0,
+     51460000.0,
+     54780000.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     "player",
+     null
+    ]
+   },
+   {
+    "player": "Desmond Bane",
+    "bbref": "banede01",
+    "age": 28,
+    "years": [
+     39446090.0,
+     42166510.0,
+     44886930.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jalen Suggs",
+    "bbref": "suggsja01",
+    "age": 25,
+    "years": [
+     32400000.0,
+     29600000.0,
+     26800000.0,
+     26700000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Wendell Carter Jr.",
+    "bbref": "cartewe01",
+    "age": 27,
+    "years": [
+     18102000.0,
+     19550160.0,
+     20998320.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jonathan Isaac",
+    "bbref": "isaacjo01",
+    "age": 29,
+    "years": [
+     10449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Anthony Black",
+    "bbref": "blackan01",
+    "age": 22,
+    "years": [
+     10106316.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 6
+    }
+   },
+   {
+    "player": "Goga Bitadze",
+    "bbref": "bitadgo01",
+    "age": 27,
+    "years": [
+     7608696.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tristan Da Silva",
+    "bbref": "dasiltr01",
+    "age": 25,
+    "years": [
+     3991200.0,
+     6138466.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 18
+    }
+   },
+   {
+    "player": "Jase Richardson",
+    "bbref": "richaja02",
+    "age": 21,
+    "years": [
+     3132360.0,
+     3282000.0,
+     5910882.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 25
+    }
+   },
+   {
+    "player": "Jamal Cain",
+    "bbref": "cainja01",
+    "age": 27,
+    "years": [
+     2584539.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jevon Carter",
+    "bbref": "carteje01",
+    "age": 31,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nikola Vučević",
+    "bbref": "vucevni01",
+    "age": 36,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kevin Porter Jr.",
+    "bbref": "porteke02",
+    "age": 26,
+    "years": [
+     2431769.0,
+     3450720.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Noah Penda",
+    "bbref": "pendano01",
+    "age": 21,
+    "years": [
+     2150917.0,
+     2525901.0,
+     2735698.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 32
+    }
+   }
+  ],
+  "PHI": [
+   {
+    "player": "Joel Embiid",
+    "bbref": "embiijo01",
+    "age": 32,
+    "years": [
+     58100000.0,
+     62748000.0,
+     67396000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jaylen Brown",
+    "bbref": "brownja02",
+    "age": 30,
+    "years": [
+     57078728.0,
+     61015192.0,
+     64951656.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tyrese Maxey",
+    "bbref": "maxeyty01",
+    "age": 26,
+    "years": [
+     40770520.0,
+     43582280.0,
+     46394040.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "VJ Edgecombe",
+    "bbref": "edgecvj01",
+    "age": 21,
+    "years": [
+     11663880.0,
+     12219720.0,
+     15445727.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 3
+    }
+   },
+   {
+    "player": "Dean Wade",
+    "bbref": "wadede01",
+    "age": 30,
+    "years": [
+     9000000.0,
+     9450000.0,
+     9900000.0,
+     10350000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Anfernee Simons",
+    "bbref": "simonan01",
+    "age": 27,
+    "years": [
+     6000000.0,
+     6300000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "LeBron James",
+    "bbref": "jamesle01",
+    "age": 41,
+    "years": [
+     3876529.0,
+     4070355.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Labaron Philon Jr.",
+    "bbref": "philola01",
+    "age": 21,
+    "years": [
+     3597120.0,
+     3776760.0,
+     3956760.0,
+     6508871.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 22
+    }
+   },
+   {
+    "player": "Dominick Barlow",
+    "bbref": "barlodo01",
+    "age": 23,
+    "years": [
+     3415000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ariel Hukporti",
+    "bbref": "hukpoar01",
+    "age": 24,
+    "years": [
+     3400000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 58
+    }
+   },
+   {
+    "player": "Jabari Walker",
+    "bbref": "walkeja01",
+    "age": 24,
+    "years": [
+     2584539.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kentavious Caldwell-Pope",
+    "bbref": "caldwke01",
+    "age": 33,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Justin Edwards",
+    "bbref": "edwarju01",
+    "age": 22,
+    "years": [
+     2411090.0,
+     2616754.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Adem Bona",
+    "bbref": "bonaad01",
+    "age": 23,
+    "years": [
+     2296271.0,
+     2486995.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 41
+    }
+   }
+  ],
+  "PHX": [
+   {
+    "player": "Devin Booker",
+    "bbref": "bookede01",
+    "age": 30,
+    "years": [
+     57078728.0,
+     61015192.0,
+     64065952.0,
+     69191228.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Dejounte Murray",
+    "bbref": "murrade01",
+    "age": 30,
+    "years": [
+     32785071.0,
+     30751504.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Miles Bridges",
+    "bbref": "bridgmi02",
+    "age": 28,
+    "years": [
+     22826087.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Dillon Brooks",
+    "bbref": "brookdi01",
+    "age": 30,
+    "years": [
+     19992727.0,
+     22530864.0,
+     24333333.0,
+     26135802.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Mark Williams",
+    "bbref": "willima07",
+    "age": 24,
+    "years": [
+     11728395.0,
+     12666667.0,
+     13604938.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Collin Gillespie",
+    "bbref": "gilleco01",
+    "age": 27,
+    "years": [
+     10714286.0,
+     11571429.0,
+     12428571.0,
+     13285714.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Khaman Maluach",
+    "bbref": "maluakh01",
+    "age": 20,
+    "years": [
+     6316680.0,
+     6617160.0,
+     8436880.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 10
+    }
+   },
+   {
+    "player": "Luke Kennard",
+    "bbref": "kennalu01",
+    "age": 30,
+    "years": [
+     6064000.0,
+     6367200.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jordan Goodwin",
+    "bbref": "goodwjo01",
+    "age": 28,
+    "years": [
+     5864198.0,
+     6333333.0,
+     6802469.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Koa Peat",
+    "bbref": "peatko01",
+    "age": 19,
+    "years": [
+     2926800.0,
+     3073080.0,
+     3219840.0,
+     5811811.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 30
+    }
+   },
+   {
+    "player": "Ryan Dunn",
+    "bbref": "dunnry01",
+    "age": 23,
+    "years": [
+     2784240.0,
+     5025553.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 28
+    }
+   },
+   {
+    "player": "Jamaree Bouyea",
+    "bbref": "bouyeja01",
+    "age": 27,
+    "years": [
+     2584539.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Oso Ighodaro",
+    "bbref": "ighodos01",
+    "age": 24,
+    "years": [
+     2296271.0,
+     2486995.0,
+     8950617.0,
+     9666667.0,
+     10382716.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 40
+    }
+   },
+   {
+    "player": "Rasheer Fleming",
+    "bbref": "flemira01",
+    "age": 22,
+    "years": [
+     2150917.0,
+     2525901.0,
+     2735698.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 31
+    }
+   },
+   {
+    "player": "Bradley Beal",
+    "bbref": "bealbr01",
+    "age": 33,
+    "years": [
+     19383010.0,
+     19383010.0,
+     19383010.0,
+     19383010.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Nassir Little",
+    "bbref": "littlna01",
+    "age": 26,
+    "years": [
+     3107143.0,
+     3107143.0,
+     3107143.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Haywood Highsmith",
+    "bbref": "highsha01",
+    "age": 29,
+    "years": [
+     1000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "E.J. Liddell",
+    "bbref": "liddeej01",
+    "age": 25,
+    "years": [
+     706898.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "POR": [
+   {
+    "player": "Ja Morant",
+    "bbref": "moranja01",
+    "age": 27,
+    "years": [
+     42166510.0,
+     44886930.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jrue Holiday",
+    "bbref": "holidjr01",
+    "age": 36,
+    "years": [
+     34800000.0,
+     37200000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Shaedon Sharpe",
+    "bbref": "sharpsh01",
+    "age": 23,
+    "years": [
+     20089287.0,
+     21696429.0,
+     23303571.0,
+     24910713.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Toumani Camara",
+    "bbref": "camarto01",
+    "age": 26,
+    "years": [
+     18080358.0,
+     19526786.0,
+     20973214.0,
+     22419642.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 52
+    }
+   },
+   {
+    "player": "Robert Williams",
+    "bbref": "williro04",
+    "age": 29,
+    "years": [
+     13968254.0,
+     14666667.0,
+     15365079.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Scoot Henderson",
+    "bbref": "hendesc01",
+    "age": 22,
+    "years": [
+     13585523.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 3
+    }
+   },
+   {
+    "player": "Damian Lillard",
+    "bbref": "lillada01",
+    "age": 36,
+    "years": [
+     13398800.0,
+     14104000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Deni Avdija",
+    "bbref": "avdijde01",
+    "age": 25,
+    "years": [
+     13125000.0,
+     11875000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Donovan Clingan",
+    "bbref": "clingdo01",
+    "age": 22,
+    "years": [
+     7519920.0,
+     9550298.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 7
+    }
+   },
+   {
+    "player": "Yang Hansen",
+    "bbref": "yangha01",
+    "age": 21,
+    "years": [
+     4643520.0,
+     4864920.0,
+     7462788.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 16
+    }
+   },
+   {
+    "player": "Micah Potter",
+    "bbref": "pottemi01",
+    "age": 28,
+    "years": [
+     2801346.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Vít Krejčí",
+    "bbref": "krejcvi01",
+    "age": 26,
+    "years": [
+     2667944.0,
+     3005085.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Sidy Cissoko",
+    "bbref": "cissosi01",
+    "age": 22,
+    "years": [
+     2497812.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 44
+    }
+   },
+   {
+    "player": "Branden Carlson",
+    "bbref": "carlsbr01",
+    "age": 27,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Didi Louzada",
+    "bbref": "louzama01",
+    "age": 27,
+    "years": [
+     268032.0,
+     268032.0,
+     268032.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "SAC": [
+   {
+    "player": "Zach LaVine",
+    "bbref": "lavinza01",
+    "age": 31,
+    "years": [
+     48967380.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Domantas Sabonis",
+    "bbref": "sabondo01",
+    "age": 30,
+    "years": [
+     45472000.0,
+     48608000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "De'Andre Hunter",
+    "bbref": "huntede01",
+    "age": 29,
+    "years": [
+     24910714.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Keegan Murray",
+    "bbref": "murrake02",
+    "age": 26,
+    "years": [
+     24137936.0,
+     26068965.0,
+     27999999.0,
+     29931033.0,
+     31862067.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Malik Monk",
+    "bbref": "monkma01",
+    "age": 28,
+    "years": [
+     20190035.0,
+     21582451.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Darius Acuff Jr.",
+    "bbref": "acuffda01",
+    "age": 20,
+    "years": [
+     8021640.0,
+     8422920.0,
+     8823600.0,
+     11205972.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 7
+    }
+   },
+   {
+    "player": "Precious Achiuwa",
+    "bbref": "achiupr01",
+    "age": 27,
+    "years": [
+     5477000.0,
+     5750850.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Alex Karaban",
+    "bbref": "karabal01",
+    "age": 24,
+    "years": [
+     2948280.0,
+     3095640.0,
+     3243120.0,
+     5853832.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 29
+    }
+   },
+   {
+    "player": "Daeqwon Plowden",
+    "bbref": "plowdda01",
+    "age": 28,
+    "years": [
+     2449421.0,
+     2664401.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ben Simmons",
+    "bbref": "simmobe01",
+    "age": 30,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Maxime Raynaud",
+    "bbref": "raynama01",
+    "age": 23,
+    "years": [
+     2150917.0,
+     2525901.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 42
+    }
+   },
+   {
+    "player": "Mason Plumlee",
+    "bbref": "plumlma01",
+    "age": 36,
+    "years": [
+     2139724.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Gabe Vincent",
+    "bbref": "vincega01",
+    "age": 30,
+    "years": [
+     1970799.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Emanuel Sharp",
+    "bbref": "sharpem01",
+    "age": 22,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 45
+    }
+   }
+  ],
+  "SAS": [
+   {
+    "player": "De'Aaron Fox",
+    "bbref": "foxde01",
+    "age": 28,
+    "years": [
+     49800000.0,
+     53784000.0,
+     57768000.0,
+     61752000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Devin Vassell",
+    "bbref": "vassede01",
+    "age": 26,
+    "years": [
+     27000000.0,
+     24652174.0,
+     27000000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Keldon Johnson",
+    "bbref": "johnske04",
+    "age": 27,
+    "years": [
+     17500000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Victor Wembanyama",
+    "bbref": "wembavi01",
+    "age": 22,
+    "years": [
+     16868246.0,
+     43500000.0,
+     46980000.0,
+     50460000.0,
+     53940000.0,
+     57420000.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     "player"
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 1
+    }
+   },
+   {
+    "player": "Tobias Harris",
+    "bbref": "harrito02",
+    "age": 34,
+    "years": [
+     15044000.0,
+     15796200.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Julian Champagnie",
+    "bbref": "champju02",
+    "age": 25,
+    "years": [
+     13888889.0,
+     15000000.0,
+     16111111.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Dylan Harper",
+    "bbref": "harpedy01",
+    "age": 20,
+    "years": [
+     12989040.0,
+     13607760.0,
+     17172994.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 2
+    }
+   },
+   {
+    "player": "Luke Kornet",
+    "bbref": "kornelu01",
+    "age": 31,
+    "years": [
+     10450000.0,
+     9900000.0,
+     9350000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Stephon Castle",
+    "bbref": "castlst01",
+    "age": 22,
+    "years": [
+     10015920.0,
+     12670139.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 4
+    }
+   },
+   {
+    "player": "Harrison Barnes",
+    "bbref": "barneha02",
+    "age": 34,
+    "years": [
+     8000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Carter Bryant",
+    "bbref": "bryanca01",
+    "age": 21,
+    "years": [
+     5145360.0,
+     5390640.0,
+     7983539.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 14
+    }
+   },
+   {
+    "player": "Jayden Quaintance",
+    "bbref": "quainja01",
+    "age": 19,
+    "years": [
+     3902760.0,
+     4097880.0,
+     4292880.0,
+     6619621.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 20
+    }
+   },
+   {
+    "player": "Tarris Reed Jr.",
+    "bbref": "reedjta01",
+    "age": 23,
+    "years": [
+     3076920.0,
+     3230520.0,
+     3384480.0,
+     6102218.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 26
+    }
+   },
+   {
+    "player": "Jordan McLaughlin",
+    "bbref": "mclaujo01",
+    "age": 30,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "TOR": [
+   {
+    "player": "Kawhi Leonard",
+    "bbref": "leonaka01",
+    "age": 35,
+    "years": [
+     50300000.0,
+     56097561.0,
+     58902439.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "player",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Scottie Barnes",
+    "bbref": "barnesc01",
+    "age": 25,
+    "years": [
+     41754690.0,
+     44847630.0,
+     47940570.0,
+     51033510.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Immanuel Quickley",
+    "bbref": "quickim01",
+    "age": 27,
+    "years": [
+     32500000.0,
+     32500000.0,
+     32500000.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "RJ Barrett",
+    "bbref": "barrerj01",
+    "age": 26,
+    "years": [
+     29616071.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jakob Poeltl",
+    "bbref": "poeltja01",
+    "age": 31,
+    "years": [
+     19500000.0,
+     27300000.0,
+     29484000.0,
+     27300000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Collin Murray-Boyles",
+    "bbref": "murraco01",
+    "age": 21,
+    "years": [
+     6649560.0,
+     6966000.0,
+     8874684.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 9
+    }
+   },
+   {
+    "player": "Allen Graves",
+    "bbref": "graveal01",
+    "age": 20,
+    "years": [
+     4065720.0,
+     4268880.0,
+     4472640.0,
+     6887866.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 19
+    }
+   },
+   {
+    "player": "Ja'Kobe Walter",
+    "bbref": "walteja01",
+    "age": 22,
+    "years": [
+     3811800.0,
+     5870172.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 19
+    }
+   },
+   {
+    "player": "Kyle Anderson",
+    "bbref": "anderky01",
+    "age": 33,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Trayce Jackson-Davis",
+    "bbref": "jackstr02",
+    "age": 26,
+    "years": [
+     2406205.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 57
+    }
+   },
+   {
+    "player": "Jamison Battle",
+    "bbref": "battlja01",
+    "age": 25,
+    "years": [
+     2296271.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jamal Shead",
+    "bbref": "sheadja01",
+    "age": 24,
+    "years": [
+     2296271.0,
+     7407407.0,
+     8000000.0,
+     8592593.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 45
+    }
+   },
+   {
+    "player": "Alijah Martin",
+    "bbref": "martial01",
+    "age": 24,
+    "years": [
+     2185116.0,
+     2571895.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 39
+    }
+   },
+   {
+    "player": "Jaden Bradley",
+    "bbref": "bradlja02",
+    "age": 23,
+    "years": [
+     1357763.0,
+     2294370.0,
+     2694363.0,
+     2918152.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 50
+    }
+   }
+  ],
+  "UTA": [
+   {
+    "player": "Jaren Jackson Jr.",
+    "bbref": "jacksja02",
+    "age": 27,
+    "years": [
+     49000000.0,
+     50500000.0,
+     52000000.0,
+     53500000.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Lauri Markkanen",
+    "bbref": "markkla01",
+    "age": 29,
+    "years": [
+     46113154.0,
+     49824681.0,
+     53536209.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Josh Green",
+    "bbref": "greenjo02",
+    "age": 26,
+    "years": [
+     14679012.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Darryn Peterson",
+    "bbref": "peterda02",
+    "age": 19,
+    "years": [
+     13195320.0,
+     13855320.0,
+     14515320.0,
+     18318335.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 2
+    }
+   },
+   {
+    "player": "Jusuf Nurkić",
+    "bbref": "nurkiju01",
+    "age": 32,
+    "years": [
+     10576923.0,
+     11423077.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Ace Bailey",
+    "bbref": "baileac01",
+    "age": 20,
+    "years": [
+     9523080.0,
+     9976560.0,
+     12640302.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 5
+    }
+   },
+   {
+    "player": "Keyonte George",
+    "bbref": "georgke01",
+    "age": 23,
+    "years": [
+     6563925.0,
+     28700000.0,
+     29848000.0,
+     31041920.0,
+     32283597.0,
+     33574941.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 16
+    }
+   },
+   {
+    "player": "Josh Okogie",
+    "bbref": "okogijo01",
+    "age": 28,
+    "years": [
+     6000000.0,
+     6000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Jaxson Hayes",
+    "bbref": "hayesja02",
+    "age": 26,
+    "years": [
+     6000000.0,
+     6000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Brice Sensabaugh",
+    "bbref": "sensabr01",
+    "age": 23,
+    "years": [
+     4862237.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 28
+    }
+   },
+   {
+    "player": "Svi Mykhailiuk",
+    "bbref": "mykhasv01",
+    "age": 29,
+    "years": [
+     3850000.0,
+     4025000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Mo Bamba",
+    "bbref": "bambamo01",
+    "age": 28,
+    "years": [
+     3286399.0,
+     3681991.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Kyle Filipowski",
+    "bbref": "filipky01",
+    "age": 23,
+    "years": [
+     3000000.0,
+     3000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 32
+    }
+   },
+   {
+    "player": "Isaiah Collier",
+    "bbref": "colliis01",
+    "age": 22,
+    "years": [
+     2763960.0,
+     4988948.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 29
+    }
+   },
+   {
+    "player": "Cam Thomas",
+    "bbref": "thomaca02",
+    "age": 25,
+    "years": [
+     2175301.0,
+     3219451.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tony Bradley",
+    "bbref": "bradlto01",
+    "age": 28,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "WAS": [
+   {
+    "player": "Anthony Davis",
+    "bbref": "davisan02",
+    "age": 33,
+    "years": [
+     58456566.0,
+     62786682.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "player",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Trae Young",
+    "bbref": "youngtr01",
+    "age": 28,
+    "years": [
+     49488300.0,
+     50478066.0,
+     54437130.0,
+     58396194.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     "player",
+     null,
+     null
+    ]
+   },
+   {
+    "player": "AJ Dybantsa",
+    "bbref": "dybanaj01",
+    "age": 19,
+    "years": [
+     14748000.0,
+     15485760.0,
+     16223040.0,
+     20457254.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     "team",
+     "team",
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2026,
+     "pick": 1
+    }
+   },
+   {
+    "player": "Alex Sarr",
+    "bbref": "sarral01",
+    "age": 21,
+    "years": [
+     12370680.0,
+     15611798.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 2
+    }
+   },
+   {
+    "player": "Bilal Coulibaly",
+    "bbref": "coulibi01",
+    "age": 22,
+    "years": [
+     9240012.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2023,
+     "pick": 7
+    }
+   },
+   {
+    "player": "Tre Johnson",
+    "bbref": "johnstr03",
+    "age": 20,
+    "years": [
+     8649600.0,
+     9061680.0,
+     11490211.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 6
+    }
+   },
+   {
+    "player": "Deandre Ayton",
+    "bbref": "aytonde01",
+    "age": 28,
+    "years": [
+     8104000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "player",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Tre Mann",
+    "bbref": "manntr01",
+    "age": 25,
+    "years": [
+     8000000.0,
+     8000000.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Khris Middleton",
+    "bbref": "middlkh01",
+    "age": 35,
+    "years": [
+     5591122.0,
+     5870678.0,
+     6150234.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Bub Carrington",
+    "bbref": "carrica01",
+    "age": 21,
+    "years": [
+     4900560.0,
+     7257730.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 14
+    }
+   },
+   {
+    "player": "Will Riley",
+    "bbref": "rileywi01",
+    "age": 20,
+    "years": [
+     3688320.0,
+     3864000.0,
+     6155352.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     "team",
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2025,
+     "pick": 21
+    }
+   },
+   {
+    "player": "Kyshawn George",
+    "bbref": "georgky01",
+    "age": 22,
+    "years": [
+     3108000.0,
+     5435892.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     "team",
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "draft": {
+     "year": 2024,
+     "pick": 24
+    }
+   },
+   {
+    "player": "Justin Champagnie",
+    "bbref": "champju01",
+    "age": 25,
+    "years": [
+     2667944.0,
+     3005085.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "player": "Anthony Gill",
+    "bbref": "gillan01",
+    "age": 34,
+    "years": [
+     2449421.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ]
+ }
+}

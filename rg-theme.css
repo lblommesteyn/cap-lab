@@ -1,0 +1,177 @@
+/* Tone-not-lines theme for the variant pages.
+   Hierarchy comes from surface color (page → panel → well), never from outlines.
+   page #eceef2 · panel #fff · well #f4f5f8 · well-2 #e8eaef · ink #1b1f2b · accent #4c74f0 */
+body.tmv{
+  --bg:#eceef2; --panel:#fff; --well:#f4f5f8; --well2:#e8eaef; --ink:#1b1f2b;
+  --text:#1b1f2b; --mut:#6b7180; --mut2:#9ba1ad; --accent:#4c74f0; --accent-d:#3d63d9; --accent-weak:#edf1fe;
+  --line:transparent; --line2:transparent; --sh:none; --sh2:0 12px 32px rgba(27,31,43,.10);
+  background:var(--bg); color:var(--ink);
+}
+body.tmv *{border-color:transparent}
+body.tmv h1,body.tmv h2,body.tmv h3{font-weight:800;letter-spacing:-.025em}
+
+/* header: sits on the page, no bar */
+.tmv .vbar{background:var(--bg);border:0;padding:18px 32px 6px;position:sticky;top:0}
+.tmv .vbrand span{font-size:15px}.tmv .vbrand b{font-weight:800;letter-spacing:-.02em}
+.tmv .vtabs{background:var(--well2);padding:4px;border-radius:12px}
+.tmv .vtabs button{color:var(--mut);font-weight:600}
+.tmv .vtabs button i{background:transparent;color:var(--mut2);font-weight:700}
+.tmv .vtabs button.on{background:#fff;color:var(--ink);box-shadow:none}
+.tmv .vtabs button.on i{background:var(--ink);color:#fff}
+.tmv .vblurb{color:var(--mut);margin-top:10px;margin-bottom:18px}
+
+/* buttons, inputs, selects */
+.tmv .btn{background:#fff;border:0;border-radius:10px;font-weight:600;box-shadow:none;color:var(--ink)}
+.tmv .btn:hover{background:var(--well2);box-shadow:none}
+.tmv .btn.primary{background:var(--accent);color:#fff}
+.tmv .btn.primary:hover{background:var(--accent-d)}
+.tmv .btn.primary::after{content:" ›";font-weight:700}
+.tmv select{background-color:var(--well);border:0;border-radius:9px}
+.tmv select:focus,.tmv input:focus{outline:2px solid var(--accent-weak);outline-offset:0}
+.tmv input{border:0!important;background:var(--well)!important}
+.tmv .x{color:var(--mut2)}.tmv .x:hover{background:var(--well2)}
+.tmv .av{background:var(--well2)}
+.tmv .faces .av{border:2px solid #fff}
+
+/* shared chips & tags */
+.tmv .vtier{border-radius:6px;font-weight:600}
+.tmv .vr{background:#fff3dc;color:#94600e;border-radius:5px}
+.tmv .real{border-radius:6px;padding:3px 9px}
+.tmv .fxb{border:0;background:var(--accent-weak);color:var(--accent-d);border-radius:8px;padding:4px 10px}
+.tmv .fxb:hover{background:#dfe7fd}
+.tmv .vdw{font-weight:800}
+.tmv .note{color:var(--mut2)}
+
+/* status: a small pill, never a colored outline */
+.tmv .stat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:7px;padding:3px 9px;background:var(--well);color:var(--mut)}
+.tmv .stat.ok{background:#e6f6ee;color:#12784f}.tmv .stat.bad{background:#fdeceb;color:#b53528}
+
+/* ================= Trade Machine ================= */
+/* A. Ledger */
+.tmv .la{gap:14px}
+.tmv .la-col{background:var(--panel);border:0!important;border-radius:16px;box-shadow:none;padding:6px}
+.tmv .la-h{padding:12px 12px 4px}
+.tmv select.tsel.big{background-color:transparent;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tmv .la-stats{background:var(--well);border-radius:12px;margin:6px;padding:12px 14px;border:0}
+.tmv .la-stats b{font-size:15px;font-weight:800}
+.tmv .la-room{padding:12px 14px 4px}
+.tmv .meter{background:var(--well2);height:7px}
+.tmv .la-status{padding:8px 14px 12px}
+.tmv .la-t{border-collapse:separate;border-spacing:0 4px;padding:0 6px}
+.tmv .la-t th{background:transparent;border:0;padding:14px 8px 2px}
+.tmv .la-t td{border:0;background:var(--well)}
+.tmv .la-t td:first-child{border-radius:10px 0 0 10px}.tmv .la-t td:last-child{border-radius:0 10px 10px 0}
+.tmv .la-t tr[data-tog]:hover td{background:var(--well2)}
+.tmv .la-t tr.on td{background:var(--accent-weak)}
+.tmv .la-t tr.inc td{background:#eaf7f0}
+.tmv .la-t tr.inc.empty td{background:var(--well);border-radius:10px}
+.tmv .box{border:0;background:#fff}
+.tmv tr.on .box{background:var(--accent)}
+.tmv .la-add{border:0;background:rgba(255,255,255,.55);border-radius:16px}
+.tmv .la-add:hover{background:#fff}
+.tmv .la-foot{border-radius:12px}
+
+/* B. Deal sheet */
+.tmv .bsearch input{background:#fff!important;border-radius:14px;font-size:16px;box-shadow:none;padding:17px 20px}
+.tmv .bdrop{border:0;border-radius:14px;box-shadow:var(--sh2)}
+.tmv .bdrop button:hover{background:var(--well)}
+.tmv .bsheet{background:var(--panel);border:0;border-radius:16px;box-shadow:none;padding:6px;display:flex;flex-direction:column;gap:4px}
+.tmv .bline{background:var(--well);border:0;border-radius:12px}
+.tmv .bchip{background:#fff;border:0}
+.tmv .bline-add{text-align:left}
+.tmv .bpanel{background:var(--panel);border:0;border-radius:16px;box-shadow:none;padding:6px}
+.tmv .bp-v{border-radius:12px;font-size:20px;letter-spacing:-.02em}
+.tmv .bp-team{border:0;background:var(--well);border-radius:12px;margin-top:4px}
+
+/* C. Cap gauge */
+.tmv .crow{background:var(--panel);border:0!important;border-radius:16px;box-shadow:none;padding:18px 22px 20px}
+.tmv .cg{background:var(--well);border-radius:8px}
+.tmv .cg-l{border-left:1px solid #d3d7df}
+.tmv .cg-base{background:#cdd2dc;border-radius:8px 0 0 8px}
+.tmv .cg-out{background:repeating-linear-gradient(135deg,#f6cdc7 0 5px,#fbe7e4 5px 10px)}
+.tmv .cg-lim{border-left:2px solid var(--ink)}
+.tmv .cchip.out{background:#fdeeec}.tmv .cchip.in{background:var(--accent-weak)}
+.tmv .cadd{border:0;background:var(--well)}
+.tmv .cadd:hover{background:var(--well2)}
+.tmv .cpick{background:var(--well);border-radius:12px}
+.tmv .cpick button:hover{outline:0;background:var(--accent-weak)}
+.tmv .c-hc{background:#efedfd}
+.tmv .cadd-team{border:0;background:rgba(255,255,255,.55);border-radius:12px}
+.tmv .cerr{background:#fdf1f0;border-radius:10px;padding:10px 12px}
+
+/* D. Board */
+.tmv .dcol{background:rgba(255,255,255,.5);border-radius:18px;padding:8px}
+.tmv .dcol.hover{background:var(--accent-weak);box-shadow:none}
+.tmv .dcol-h select{background-color:transparent;font-size:20px;font-weight:800}
+.tmv .dzone{background:var(--well2);border:0;border-radius:12px}
+.tmv .dcard{box-shadow:none;border-radius:11px}
+.tmv .dcard.in{background:#fff;box-shadow:none}
+.tmv .dzone{background:var(--accent-weak)}
+.tmv .dcard.ghost{background:transparent}
+.tmv .dcol-add{border:0;background:rgba(255,255,255,.5);border-radius:18px}
+
+/* ================= Solver ================= */
+.tmv .ssearch input{background:var(--well)!important;border-radius:10px}
+.tmv .schip{background:var(--well);border:0}
+.tmv .sv-empty{border:0;border-radius:16px}
+.tmv .zb{border:0;border-radius:16px;box-shadow:none;padding:20px 22px}
+.tmv .zb-h b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.tmv .zb .tag{background:var(--ink)}
+.tmv .zcol{border:0;background:var(--well);border-radius:12px}
+
+/* A. Results list */
+.tmv .aq{border:0;border-radius:18px;box-shadow:none;padding:16px 20px}
+.tmv .aq-w{color:var(--mut2);font-weight:700}
+.tmv .aq .ssearch input{background:transparent!important}
+.tmv .aq .schip{background:var(--well)}
+.tmv .a-sum>div{border:0;border-radius:16px;padding:16px 20px}
+.tmv .a-sum .big{font-size:30px;font-weight:800}
+.tmv .a-filt button{border:0;background:transparent;font-weight:600}
+.tmv .a-filt button:hover{background:rgba(255,255,255,.6)}
+.tmv .a-filt button.on{background:#fff;color:var(--ink)}
+.tmv .a-filt .sep{background:var(--well2)}
+.tmv .a-t{border:0;border-radius:16px;border-collapse:separate;border-spacing:0 4px;padding:6px 8px;background:#fff}
+.tmv .a-t th{background:transparent;border:0;padding:8px 12px 4px}
+.tmv .a-t td{border:0;background:var(--well)}
+.tmv .a-t td:first-child{border-radius:10px 0 0 10px}.tmv .a-t td:last-child{border-radius:0 10px 10px 0}
+.tmv .a-t tr[data-i]:hover td{background:var(--well2)}
+.tmv .a-t tr.open td{background:var(--accent-weak)}
+.tmv .a-t tr.det td{background:#f8f9fc}
+
+/* B. Trade map */
+.tmv .bplot{border:0;border-radius:18px;box-shadow:none}
+.tmv .map .fair{fill:#eaf7f0}.tmv .map .grid{stroke:#eef0f3}
+.tmv .bcard{border:0;border-radius:18px;box-shadow:none}
+.tmv .bcard .zp{background:var(--well);border-radius:10px;padding:6px 10px;margin-top:4px}
+.tmv .bc-nav .btn{background:var(--well)}.tmv .bc-nav .btn:hover{background:var(--well2)}
+
+/* C. Inbox */
+.tmv .cgrid{border:0;border-radius:18px;box-shadow:none;background:transparent;gap:14px;grid-template-columns:380px 1fr}
+.tmv .clist{border:0;background:#fff;border-radius:18px;padding:6px}
+.tmv .c-q{border:0;background:var(--well);border-radius:12px}
+.tmv .c-q .ssearch input{background:#fff!important}
+.tmv .c-q .schip{background:#fff}
+.tmv .c-tabs{border:0;padding:10px 8px 6px}
+.tmv .c-tabs button{border:0;border-radius:8px}
+.tmv .c-tabs button.on{background:var(--well);border:0}
+.tmv .c-items{display:flex;flex-direction:column;gap:4px}
+.tmv .citem{border:0;border-radius:11px;background:var(--well)}
+.tmv .citem:hover{background:var(--well2)}.tmv .citem.on{background:var(--accent-weak)}
+.tmv .cdet{background:#fff;border-radius:18px;padding:24px 26px}
+.tmv .cd-team{border:0;background:var(--well);border-radius:14px}
+.tmv .cd-team .zp{background:#fff;border-radius:10px;padding:6px 10px;margin-top:4px}
+.tmv .cd-th b{font-size:20px;font-weight:800}
+.tmv .cd-why{border-radius:12px}
+
+/* D. Who can trade */
+.tmv .d-hero{border:0;border-radius:20px;box-shadow:none;padding:20px 22px}
+.tmv .d-pl{border:0;background:var(--well);border-radius:14px;padding:10px 14px 10px 10px}
+.tmv .d-pl b{font-size:22px;font-weight:800}
+.tmv .d-hero .ssearch input{border-style:none!important}
+.tmv .d-h{font-size:20px}
+.tmv .d-tile{border:0;background:#fff;border-radius:14px;padding:12px 14px}
+.tmv .d-tile:hover{background:var(--accent-weak)}
+.tmv .d-tile.on{outline:0;background:var(--ink);color:#fff}.tmv .d-tile.on small{color:#aab0bd}
+.tmv .d-tile.none,.tmv .d-tile.blk{opacity:1;background:rgba(255,255,255,.45);color:var(--mut2)}
+.tmv .d-card{border:0;border-radius:18px;box-shadow:none}
+.tmv .d-card .zp{background:var(--well);border-radius:10px;padding:6px 10px;margin-top:4px}

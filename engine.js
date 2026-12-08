@@ -316,6 +316,170 @@ function initials(name) {
 }
 
 // expose
+
+
+/* ---- would the team actually move him? ------------------------------------
+   Cap rules decide what's legal; these are the usual reasons a team says no.
+   level 2 = treated as off limits unless you ask for him by name. */
+const SEASON_START = 2026;
+function keepReason(team, p) {
+  if (!p) return null;
+  const roster = [...(window.ROSTERS[team] || [])].sort((a, b) => valOf(b) - valOf(a));
+  const rank = roster.findIndex((x) => x.player === p.player);
+  const why = []; let level = 0;
+  if (p.dr && p.dr[0] >= SEASON_START - 2 && p.dr[1] <= 10) { level = 2; why.push(`No. ${p.dr[1]} pick in ${p.dr[0]}`); }
+  if (rank === 0 && valOf(p) >= 2) { level = 2; why.push(`${team}'s most valuable player this season`); }
+  else if (rank === 1 && valOf(p) >= 4) { level = 2; why.push(`one of ${team}'s two best players this season`); }
+  if (!level && p.age != null && p.age <= 22 && p.dr && p.dr[1] <= 30) { level = 1; why.push(`${p.age}, on his rookie deal, No. ${p.dr[1]} pick in ${p.dr[0]}`); }
+  return level ? { level, text: why.join("; ") } : null;
+}
+const isCore = (team, p) => (keepReason(team, p)?.level || 0) >= 2;
+/* contract shape */
+const yearsLeft = (p) => (p.yrs ? p.yrs.length : 1);
+const owedTotal = (p) => (p.yrs ? p.yrs.reduce((a, y) => a + y, 0) : p.salary);
+function contractNote(p) {
+  const n = yearsLeft(p), last = SEASON_START + n;
+  const yr = (i) => `${SEASON_START + i}-${String(SEASON_START + i + 1).slice(2)}`;
+  const opts = p.opt ? [...p.opt].map((c, i) => [c, i]).filter(([c, i]) => i > 0 && (c === "P" || c === "T")) : [];
+  let o = "";
+  if (opts.length) {
+    const kind = opts[0][0] === "P" ? "player" : "team";
+    o = opts.length === 1 ? ` (${kind} option ${yr(opts[0][1])})` : ` (${kind} options from ${yr(opts[0][1])})`;
+  }
+  return (n === 1 ? "expiring" : `through ${last - 1}-${String(last).slice(2)}`) + o;
+}
+
+/* ---- luxury tax -------------------------------------------------------------
+   2023 CBA schedule: rates per $1 over the tax line, in brackets that grow with
+   the cap; repeaters pay $1 more in every bracket. An estimate on today's payroll
+   (the real bill uses the season-end figure). */
+const isRepeater = (team) => !!(window.RULES && (window.RULES.repeaters || []).includes(team));
+function taxBill(payroll, repeater) {
+  const T = (window.RULES && window.RULES.tax) || { bracket: 6064000, rates: [1.5, 1.75, 2.5, 3.25, 3.75, 4.25], step: 0.5, repeater_add: 1 };
+  let over = payroll - S.tax, bill = 0, i = 0;
+  while (over > 0) {
+    const rate = (i < T.rates.length ? T.rates[i] : T.rates[T.rates.length - 1] + T.step * (i - T.rates.length + 1)) + (repeater ? T.repeater_add : 0);
+    bill += Math.min(over, T.bracket) * rate; over -= T.bracket; i++;
+  }
+  return bill;
+}
+const teamTax = (team, payroll) => taxBill(payroll, isRepeater(team));
+const LINES = { cap: () => S.cap, tax: () => S.tax, apron1: () => S.apron1, apron2: () => S.apron2 };
+const LINE_LABEL = { cap: "the cap", tax: "the tax", apron1: "the 1st apron", apron2: "the 2nd apron" };
+
+const eligible = (team, protect, keep) => (window.ROSTERS[team] || []).filter((p) => !(protect && protect.has(p.player)) &&
+  !(keep && keep.has(team + "|" + p.player)) && restrictionFor(team, p.player)?.kind !== "ban");
+const partnerPool = (team, opts) => eligible(team, null, opts.keepSet).filter((p) => opts.allowCore || !isCore(team, p));
+const sumSal = (ps) => ps.reduce((a, p) => a + p.salary, 0);
+const sumVal = (ps) => ps.reduce((a, p) => a + valOf(p), 0);
+
+/* What can `team` get for `outgoing`? (also: salary dumps, with allowEmpty)
+   Searches every other team and every package of up to maxIn of its players
+   (0 players too when allowEmpty) where BOTH sides are legal. */
+function enumerateSell(team, outgoing, opts = {}) {
+  const maxIn = opts.maxIn ?? 2, allowEmpty = !!opts.allowEmpty, sort = opts.sort || "gain", tol = opts.tol ?? 0.5;
+  if (!outgoing.length) return { trades: [] };
+  const blocked = outgoing.map((p) => ({ p, r: restrictionFor(team, p.player) })).filter((x) => x.r && (x.r.kind === "ban" || outgoing.length > 1));
+  if (blocked.length) return { trades: [], blocked: blocked.map((x) => ({ player: x.p.player, until: x.r.until, why: x.r.why, kind: x.r.kind })) };
+  const outTot = sumSal(outgoing), outVal = sumVal(outgoing);
+  const before = teamSalary(team), trades = [];
+  let checked = 0;
+  opts.keepSet = new Set(opts.keep || []);
+  for (const B of Object.keys(window.ROSTERS)) {
+    if (B === team) continue;
+    const roster = partnerPool(B, opts);
+    for (const combo of combosUpTo(roster, maxIn)) {
+      if (!combo.length && !allowEmpty) continue;
+      checked++;
+      const incoming = combo.map((i) => roster[i]), inTot = sumSal(incoming);
+      if (!sideLegal(B, incoming, outTot)) continue;
+      if (!sideLegal(team, outgoing, inTot)) continue;
+      const inVal = sumVal(incoming), after = before - outTot + inTot;
+      if (outVal - inVal < -tol) continue;                  // partner would lose too much
+      trades.push({ partner: B, incoming, inTot, saved: outTot - inTot, after,
+        taxSaved: teamTax(team, before) - teamTax(team, after),
+        delta: { [team]: inVal - outVal, [B]: outVal - inVal }, fairness: Math.abs(inVal - outVal),
+        best: incoming.reduce((m, p) => Math.max(m, valOf(p)), 0) });
+    }
+  }
+  const by = {
+    gain: (a, b) => b.delta[team] - a.delta[team] || a.incoming.length - b.incoming.length,
+    fair: (a, b) => a.fairness - b.fairness || b.delta[team] - a.delta[team],
+    star: (a, b) => b.best - a.best || a.incoming.length - b.incoming.length,
+    saved: (a, b) => b.saved - a.saved || b.delta[team] - a.delta[team],
+  };
+  trades.sort(by[sort] || by.gain);
+  return { trades, outTot, outVal, before, checked };
+}
+
+/* Cheapest way, in wins, for `team` to finish at or under a line.
+   Almost nobody has cap room mid-season, so a partner must send salary back to
+   match, which caps what one partner can absorb (about $9M). The search therefore
+   also splits the outgoing salary between two partners (a three-team deal).
+   Per partner: up to maxOut players sent, up to maxIn taken back. */
+function enumerateUnder(team, line, opts = {}) {
+  const maxOut = opts.maxOut ?? 2, maxIn = opts.maxIn ?? 1, tol = opts.tol ?? 0.5, protect = new Set(opts.protect || []);
+  const L = LINES[line](), before = teamSalary(team), need = before - L;
+  if (need <= 0) return { trades: [], already: true, before, L, need };
+  const mine = eligible(team, protect).filter((p) => opts.allowOwnCore || !isCore(team, p));
+  opts.keepSet = new Set(opts.keep || []);
+  const partners = Object.keys(window.ROSTERS).filter((t) => t !== team).map((t) => ({ t, roster: partnerPool(t, opts) }));
+  // 1. every legal "leg": a subset of my players to one partner, ≤maxIn back
+  const subsets = [];
+  let checked = 0;
+  for (const oc of combosUpTo(mine, maxOut)) {
+    if (!oc.length) continue;
+    const out = oc.map((i) => mine[i]), outTot = sumSal(out), outVal = sumVal(out);
+    const opts2 = [];
+    for (const { t: B, roster } of partners) {
+      for (const ic of combosUpTo(roster, maxIn)) {
+        const inc = ic.map((i) => roster[i]), inTot = sumSal(inc);
+        if (inTot >= outTot) continue;                      // must shed salary
+        checked++;
+        if (!sideLegal(B, inc, outTot)) continue;
+        const gain = outVal - sumVal(inc);                  // partner's win change
+        if (gain < -tol) continue;
+        opts2.push({ partner: B, outgoing: out, incoming: inc, outTot, inTot, saved: outTot - inTot, cost: gain });
+      }
+    }
+    // Pareto frontier: more salary shed for fewer wins lost
+    opts2.sort((x, y) => x.cost - y.cost || y.saved - x.saved);
+    const front = []; let bestSaved = -1;
+    for (const o of opts2) if (o.saved > bestSaved + 1) { front.push(o); bestSaved = o.saved; }
+    if (front.length) subsets.push({ idx: new Set(oc), front: front.slice(-14) });
+  }
+  // 2. one leg or two legs (different partners, disjoint players) that reach the line
+  const found = [];
+  let closest = null;
+  const consider = (legs) => {
+    const saved = legs.reduce((a, l) => a + l.saved, 0);
+    if (!closest || saved > closest.saved) closest = { legs, saved };
+    if (saved < need) return;
+    const out = legs.flatMap((l) => l.outgoing), inTot = legs.reduce((a, l) => a + l.inTot, 0);
+    if (!sideLegal(team, out, inTot)) return;               // e.g. 2nd-apron aggregation
+    found.push(legs);
+  };
+  for (const S of subsets) for (const o of S.front) consider([o]);
+  for (let i = 0; i < subsets.length; i++) for (let j = i + 1; j < subsets.length; j++) {
+    const A = subsets[i], B = subsets[j];
+    if ([...A.idx].some((x) => B.idx.has(x))) continue;
+    const maxA = A.front[A.front.length - 1].saved, maxB = B.front[B.front.length - 1].saved;
+    if (maxA + maxB < need) { if (!closest || maxA + maxB > closest.saved) consider([A.front[A.front.length - 1], B.front[B.front.length - 1]].filter((x, k, arr) => k === 0 || x.partner !== arr[0].partner)); continue; }
+    for (const a of A.front) for (const b of B.front) if (a.partner !== b.partner && a.saved + b.saved >= need) consider([a, b]);
+  }
+  const shape = (legs) => {
+    const outTot = legs.reduce((a, l) => a + l.outTot, 0), inTot = legs.reduce((a, l) => a + l.inTot, 0), after = before - outTot + inTot;
+    const delta = { [team]: -legs.reduce((a, l) => a + l.cost, 0) };
+    legs.forEach((l) => (delta[l.partner] = l.cost));
+    return { legs, outTot, inTot, after, cost: -delta[team], delta, taxSaved: teamTax(team, before) - teamTax(team, after),
+      moves: legs.reduce((a, l) => a + l.outgoing.length + l.incoming.length, 0) };
+  };
+  const trades = found.map(shape).sort((a, b) => a.cost - b.cost || a.legs.length - b.legs.length || a.moves - b.moves).slice(0, 300);
+  return { trades, before, L, need, checked, closest: trades.length ? null : closest && shape(closest.legs) };
+}
+
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, maxTakeback, enumerateTwoTeam, enumerateAcquire,
-  sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo };
+  sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
+  taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
+  keepReason, isCore, yearsLeft, owedTotal, contractNote };

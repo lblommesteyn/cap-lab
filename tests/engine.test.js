@@ -84,5 +84,29 @@ const gain = E.enumerateAcquire("BKN", [jj], { sort: "gain" }).trades;
 check("gain sort: first is best for BKN", gain.length && gain.every((t) => t.delta.BKN <= gain[0].delta.BKN + 1e-9));
 check("protect works", E.enumerateAcquire("BKN", [jj], { protect: ["Michael Porter Jr."] }).trades.every((t) => t.outgoing.every((p) => p.player !== "Michael Porter Jr.")));
 
+// ---- goals: sell / dump / get under a line ----
+const T = (tm, n) => P(tm, n);
+check("tax: $10M over, non-repeater = $15.984M", Math.abs(E.taxBill(E.S.tax + 10e6, false) - 15.984e6) < 1e3);
+check("tax: repeaters pay $1 more per dollar", Math.abs(E.taxBill(E.S.tax + 10e6, true) - E.taxBill(E.S.tax + 10e6, false) - 10e6) < 1e3);
+check("tax: zero under the line", E.taxBill(E.S.tax - 1, true) === 0);
+const sell = E.enumerateSell("ATL", [jj], { maxIn: 2 });
+check("sell: every result legal on both sides", sell.trades.length > 0 && sell.trades.every((t) =>
+  E.validateTrade([{ abbr: "ATL", outgoing: [jj], incomingTotal: t.inTot }, { abbr: t.partner, outgoing: t.incoming, incomingTotal: jj.salary }]).legal));
+check("sell: partner never loses more than 0.5W", sell.trades.every((t) => t.delta[t.partner] >= -0.5 - 1e-9));
+check("sell: no other team's cornerstone comes back", sell.trades.every((t) => t.incoming.every((p) => !E.isCore(t.partner, p))));
+check("keepReason: Boozer (No. 3 pick 2026) is off limits", E.isCore("MEM", T("MEM", "Cameron Boozer")));
+const dump = E.enumerateSell("ATL", [T("ATL", "CJ McCollum")], { maxIn: 1, allowEmpty: true, sort: "saved" });
+check("dump: sorted by salary saved", dump.trades.every((t, i) => i === 0 || dump.trades[i - 1].saved >= t.saved));
+for (const tm of ["PHX", "MIN"]) {
+  const u = E.enumerateUnder(tm, "tax", {});
+  check(`under tax (${tm}): results exist, end under, verify legal`, u.trades.length > 0 && u.trades.every((t) => {
+    if (t.after > E.S.tax + 0.5) return false;
+    const sides = [{ abbr: tm, outgoing: t.legs.flatMap((l) => l.outgoing), incomingTotal: t.inTot },
+      ...t.legs.map((l) => ({ abbr: l.partner, outgoing: l.incoming, incomingTotal: l.outTot }))];
+    return E.validateTrade(sides).legal;
+  }));
+  check(`under tax (${tm}): own cornerstones kept`, u.trades.every((t) => t.legs.every((l) => l.outgoing.every((p) => !E.isCore(tm, p)))));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

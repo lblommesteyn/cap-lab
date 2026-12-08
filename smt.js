@@ -20,12 +20,12 @@
 (function (root) {
   const C = 100; // values in centi-wins (integers)
 
-  function buildDeal({ acq, targets, extraTeams = [], maxMoves = 8, protect = [], stepTimeoutMs = 4000 }) {
+  function buildDeal({ acq, targets, extraTeams = [], maxMoves = 8, protect = [], keep = [], stepTimeoutMs = 4000 }) {
     const E = root.ENG, R = root.ROSTERS, S = E.S;
     const sources = [...new Set(targets.map((t) => t.team))];
     const K = [acq, ...sources, ...extraTeams.filter((t) => t !== acq && !sources.includes(t))];
     const targetKeys = new Set(targets.map((t) => t.team + "|" + t.player));
-    const protectSet = new Set(protect);
+    const protectSet = new Set(protect), keepSet = new Set(keep);
 
     const P = [];
     K.forEach((team, j) => R[team].forEach((p) => {
@@ -33,7 +33,7 @@
       if (r && r.kind === "ban") return;                            // can't be traded today
       P.push({ i: P.length, team, own: j, player: p.player, s: Math.round(p.salary),
                v: Math.round(E.valOf(p) * C), noagg: !!(r && r.kind === "noagg"), ref: p,
-               target: targetKeys.has(team + "|" + p.player), protect: team === acq && protectSet.has(p.player) });
+               target: targetKeys.has(team + "|" + p.player), protect: (team === acq && protectSet.has(p.player)) || keepSet.has(team + "|" + p.player) });
     }));
 
     const L = [];
@@ -45,7 +45,7 @@
       L.push(`(declare-const d${p.i} Int) ; ${p.player}, ${p.team}, $${(p.s / 1e6).toFixed(1)}M, ${(p.v / C).toFixed(2)} wins`);
       L.push(`(assert (and (>= d${p.i} 0) (<= d${p.i} ${K.length - 1})))`);
       if (p.target) L.push(`(assert (= d${p.i} 0)) ; target → ${acq}`);
-      else if (p.protect) L.push(`(assert (= d${p.i} 0)) ; protected, stays`);
+      else if (p.protect) L.push(`(assert (= d${p.i} ${p.own})) ; kept by ${p.team}`);
     });
     const t = S.tiers;
     K.forEach((team, j) => {
@@ -73,6 +73,8 @@
     L.push(`(assert (<= moved ${maxMoves}))`);
     L.push(`(declare-const worst Int) (assert (>= worst 0))`);
     K.forEach((team, j) => { if (j) L.push(`(assert (>= worst (- dv${j}))) ; worst ≥ ${team}'s loss`); });
+    // fairest mode bounds every team, the acquirer included
+    L.push(`(declare-const worstAll Int) (assert (>= worstAll worst)) (assert (>= worstAll (- dv0)))`);
     const vars = P.map((p) => "d" + p.i).concat(K.map((_, j) => "dv" + j));
     return { base: L.join("\n"), vars, K, P };
   }
@@ -87,7 +89,8 @@
       .map((p) => ({ p, from: model.K[p.own], to: model.K[val["d" + p.i]] }));
     const dv = model.K.map((_, j) => val["dv" + j] || 0);
     const worst = Math.max(0, ...dv.slice(1).map((x) => -x));
-    return { status, moves, dv, worst };
+    const worstAll = Math.max(0, ...dv.map((x) => -x));
+    return { status, moves, dv, worst, worstAll };
   }
 
   /* run a deal search; evalFn(text) -> Promise<string> on ONE persistent z3 context */
@@ -108,16 +111,17 @@
     if ((args.mode || "fairest") === "fairest") {
       best = await ask("", "is any legal deal possible?");
       if (best.status !== "sat") return { model, log, status: best.status, proven: best.status === "unsat" };
-      let lo = 0, hi = best.worst;
+      let lo = 0, hi = best.worstAll;
       for (let step = 0; step < 8 && hi - lo > 10; step++) {          // ±0.1 wins
         const mid = Math.floor((lo + hi) / 2);
-        const r = await ask(`(assert (<= worst ${mid}))`, `can every other team lose ≤ ${(mid / C).toFixed(2)} wins?`);
-        if (r.status === "sat") { best = r; hi = r.worst; }
+        const r = await ask(`(assert (<= worstAll ${mid}))`, `can every team lose ≤ ${(mid / C).toFixed(2)} wins?`);
+        if (r.status === "sat") { best = r; hi = r.worstAll; }
         else { if (r.status !== "unsat") proven = false; lo = mid + 1; }
       }
-      const polish = await ask(`(assert (<= worst ${hi}))\n(maximize dv0)\n(minimize moved)`, "polish: best for you at that fairness");
+      const polish = await ask(`(assert (<= worstAll ${hi}))\n(maximize dv0)\n(minimize moved)`, "polish: best for you at that fairness");
       if (polish.status === "sat") best = polish;
-      return { model, log, status: "sat", proven, deal: best, bound: hi, floor: lo };
+      const alts = await alternatives(ask, model, best, `(assert (<= worstAll ${hi + 50}))`, args.alts ?? 3);
+      return { model, log, status: "sat", proven, deal: best, bound: hi, floor: lo, alts };
     }
     const tau = Math.round((args.tau ?? 1) * C);
     let r = await ask(`(assert (<= worst ${tau}))\n(maximize dv0)\n(minimize moved)`, `best for you with others losing ≤ ${(tau / C).toFixed(2)} wins`);
@@ -130,6 +134,26 @@
   }
 
   /* verify with the engine; returns {legal, findings, sides, delta} */
+
+  /* Different deals, not near-copies: each alternative keeps the most valuable
+     non-target player of every earlier deal where he is, then asks z3 again
+     within the same fairness (+0.5 wins of slack). */
+  async function alternatives(ask, model, first, bound, n) {
+    const E = window.ENG, alts = [], blocked = [];
+    let last = first;
+    for (let k = 0; k < n && last; k++) {
+      const key = last.moves.filter((m) => !m.p.target).sort((x, y) => E.valOf(y.p.ref) - E.valOf(x.p.ref))[0];
+      if (!key) break;
+      blocked.push(key.p);
+      const r = await ask(`${bound}\n${blocked.map((p) => `(assert (= d${p.i} ${p.own}))`).join("\n")}`,
+        `another deal without moving ${blocked.map((p) => p.player).join(", ")}?`);
+      if (r.status !== "sat") break;
+      alts.push({ deal: r, without: blocked.map((p) => p.player) });
+      last = r;
+    }
+    return alts;
+  }
+
   function verifyDeal(moves, K) {
     const E = root.ENG;
     const sides = K.map((team) => ({
