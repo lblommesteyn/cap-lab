@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cap Lab in Lean</title>
+<meta name="description" content="The NBA's 2026-27 trade rules formalised in Lean 4, with machine-checked proofs.">
+<meta property="og:title" content="Cap Lab in Lean">
+<meta property="og:description" content="The NBA's 2026-27 trade rules formalised in Lean 4, with machine-checked proofs.">
+<meta property="og:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
+<noscript><meta http-equiv="refresh" content="0; url=https://github.com/lblommesteyn/cap-lab-lean"></noscript>
+<style>body{font:600 15px Inter,system-ui,sans-serif;color:#5d6372;background:#eceef2;display:grid;place-items:center;height:100vh;margin:0}</style>
+<script src="analytics.js?v=20261208183220"></script>
+</head>
+<body>
+<p>Opening the Lean proofs… <a href="https://github.com/lblommesteyn/cap-lab-lean">continue</a></p>
+<script>
+// Count the click in PostHog (tagged site: cap-lab plus ?ref=), then go to the repo.
+(function () {
+  var REPO = "https://github.com/lblommesteyn/cap-lab-lean";
+  var ref = new URLSearchParams(location.search).get("ref") || "(none)";
+  var done = false;
+  function go() { if (!done) { done = true; location.replace(REPO); } }
+  var t0 = Date.now();
+  (function wait() {
+    var ph = window.posthog;
+    if (ph && ph.__loaded) {
+      ph.capture("lean_repo_click", { site: "cap-lab", ref: ref, referrer: document.referrer || "(direct)" }, { transport: "sendBeacon" });
+      setTimeout(go, 150);
+    } else if (Date.now() - t0 > 1500) go();
+    else setTimeout(wait, 50);
+  })();
+})();
+</script>
+</body>
+</html>

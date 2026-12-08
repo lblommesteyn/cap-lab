@@ -167,5 +167,6 @@
     `Hard caps: JJNBA hard-cap tracker (Dec 7, 2026)`,
     `Player value: Cap Lab APM from this season's play-by-play, plus <a href="https://www.basketball-reference.com/leagues/NBA_2027_advanced.html">Basketball-Reference BPM</a>${meta ? ` (built ${E.niceDate(meta.through)})` : ""}`,
     `Solver: <a href="https://github.com/Z3Prover/z3">z3</a> compiled to WebAssembly. Headshots: NBA.`,
+    `The rules are also formalised in Lean 4, with machine-checked proofs: <a href="lean.html?ref=how">github.com/lblommesteyn/cap-lab-lean</a>`,
   ].filter(Boolean).map((x) => `<li>${x}</li>`).join("");
 })();
