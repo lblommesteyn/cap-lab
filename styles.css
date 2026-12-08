@@ -97,6 +97,7 @@ button{font-family:inherit}
 .bar>i{display:block;height:100%;border-radius:4px}
 .t-under{background:var(--t-under)} .t-over{background:var(--t-over)} .t-tax{background:var(--t-tax)}
 .t-first_apron{background:var(--t-first_apron)} .t-second_apron{background:var(--t-second_apron)}
+.t-under_cap{background:var(--t-under)} .t-over_cap{background:var(--t-over)} .t-taxpayer{background:var(--t-tax)}
 .flag{display:inline-block;margin-left:8px;font-size:10.5px;color:#b06a1a;background:#fdf4e3;
   border:1px solid #f3e0b8;border-radius:5px;padding:1px 7px;font-weight:600}
 .roster{grid-column:1/-1;display:none;padding:2px 0 10px}

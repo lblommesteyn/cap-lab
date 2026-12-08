@@ -20,7 +20,7 @@ body{-webkit-tap-highlight-color:transparent}
 html.has-cl-nav .side{display:none}
 html.has-cl-nav .app{grid-template-columns:1fr;max-width:1464px;margin:0 auto}
 html.has-cl-nav body:not(.tmv){background:#eceef2}
-html.has-cl-nav .topbar{background:transparent;border:0}
+html.has-cl-nav .topbar{background:#eceef2;border:0;z-index:15}
 
 /* board: the per-card menu is the touch fallback for drag and drop */
 .dmove{display:none;width:auto!important;font-size:12px;padding:4px 6px;margin-left:auto}
@@ -139,7 +139,6 @@ html.has-cl-nav .topbar{background:transparent;border:0}
   /* ---------- League / How it works page ---------- */
   html.has-cl-nav .topbar{flex-wrap:nowrap;overflow-x:auto;height:auto;padding:10px 16px;gap:12px;white-space:nowrap;scrollbar-width:none}
   html.has-cl-nav .topbar::-webkit-scrollbar{display:none}
-  .content,.page{padding-left:14px!important;padding-right:14px!important}
   .how table{display:block;overflow-x:auto}
   .pipeline{flex-wrap:wrap}
   .phead h1{font-size:24px}
@@ -147,4 +146,24 @@ html.has-cl-nav .topbar{background:transparent;border:0}
 @media (max-width:380px){
   .a-sum small{display:none}
   .cl-tabs a{font-size:10px}
+}
+
+/* ===== one layout grid for every page =====
+   Nav, page header and content share the same max width and side gutter,
+   so the logo, page titles and content all start on the same left edge. */
+:root{--wrap:1240px;--gut:32px}
+.cl-nav,.tmv .vbar,.tmv .vblurb,#vroot,html.has-cl-nav .app,.how2{
+  box-sizing:border-box;width:100%;max-width:calc(var(--wrap) + 2 * var(--gut));
+  margin-left:auto;margin-right:auto;padding-left:var(--gut);padding-right:var(--gut)}
+html.has-cl-nav .app{padding-left:0;padding-right:0}
+html.has-cl-nav .topbar,html.has-cl-nav .content{padding-left:var(--gut);padding-right:var(--gut);max-width:none}
+.how2>*{max-width:860px}
+@media (max-width:760px){
+  :root{--gut:16px}
+  /* single-column grids must never grow past the screen */
+  .d-cards,.zcols,.bgrid,.tmv .cgrid,.bwrap,.h-cards,.legs,.leg-c,.bcols,.cd-teams{grid-template-columns:minmax(0,1fr)!important}
+  .d-card,.zcol,.ocard,.offer,.leg,.cdet,.clist,.bcard,.la-col,.crow,.dcol{min-width:0;max-width:100%}
+  /* edge-to-edge scrollers bleed exactly one gutter */
+  .goalbar,.a-filt{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));padding-left:var(--gut);padding-right:var(--gut)}
+  .tmv .la-t{padding:0}
 }
