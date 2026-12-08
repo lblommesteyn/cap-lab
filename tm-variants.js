@@ -219,12 +219,12 @@ function wireB(root) {
 const G0 = 120e6, G1 = 240e6, gx = (s) => Math.max(0, Math.min(100, ((s - G0) / (G1 - G0)) * 100));
 let cOpen = null;
 function viewC(A) {
-  const lines = [["cap", E.S.cap], ["tax", E.S.tax], ["1st apron", E.S.apron1], ["2nd apron", E.S.apron2]];
+  const lines = [["cap", E.S.cap, "cap"], ["tax", E.S.tax, "tax"], ["1st apron", E.S.apron1, "1A"], ["2nd apron", E.S.apron2, "2A"]];
   const rows = ST.teams.map((t, i) => {
     const x = A.team[t], base = x.before - x.outTot, limit = base + x.room;
     const hc = E.hardCapLine(t);
     const gauge = `<div class="cg">
-      ${lines.map(([n, s]) => `<span class="cg-l" style="left:${gx(s)}%"><em>${n}</em></span>`).join("")}
+      ${lines.map(([n, s, sh]) => `<span class="cg-l" style="left:${gx(s)}%"><em><span class="l-long">${n}</span><span class="l-short">${sh}</span></em></span>`).join("")}
       ${hc ? `<span class="cg-hc" style="left:${gx(hc)}%" title="hard cap"></span>` : ""}
       <span class="cg-base" style="width:${gx(base)}%"></span>
       <span class="cg-out" style="left:${gx(base)}%;width:${gx(x.before) - gx(base)}%"></span>
@@ -256,7 +256,8 @@ function viewD(A) {
   const cols = ST.teams.map((t, i) => {
     const x = A.team[t], sent = new Set(x.out.map((p) => p.player));
     const card = (p, team, ghost) => `<div class="dcard ${ghost ? "ghost" : ""} ${restr(team, p.player)?.kind === "ban" ? "ban" : ""}" draggable="${restr(team, p.player)?.kind === "ban" ? "false" : "true"}" data-drag="${esc(k(team, p.player))}">
-      ${av(p, 30)}<div class="dc-t"><b>${esc(p.player)}</b><small>${E.fmtM(p.salary)} · ${pW(p)}${ghost ? ` · to ${ST.send[k(team, p.player)]}` : ""}</small>${rbadge(team, p.player)}</div></div>`;
+      ${av(p, 30)}<div class="dc-t"><b>${esc(p.player)}</b><small>${E.fmtM(p.salary)} · ${pW(p)}${ghost ? ` · to ${ST.send[k(team, p.player)]}` : ""}</small>${rbadge(team, p.player)}</div>
+      ${restr(team, p.player)?.kind === "ban" ? "" : `<select class="dmove" data-k="${esc(k(team, p.player))}" aria-label="Send ${esc(p.player)} to"><option value="${team}">keep</option>${others(team).map((x) => `<option value="${x}" ${ST.send[k(team, p.player)] === x ? "selected" : ""}>→ ${x}</option>`).join("")}</select>`}</div>`;
     const incoming = x.inc.map((p) => `<div class="dcard in" draggable="true" data-drag="${esc(k(p.team, p.player))}">${av(p, 30)}<div class="dc-t"><b>${esc(p.player)}</b><small>${E.fmtM(p.salary)} · from ${p.team}</small></div></div>`).join("");
     return `<section class="dcol ${A.active ? (x.ok ? "ok" : "bad") : ""}" data-drop="${t}">
       <div class="dcol-h">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>
@@ -275,6 +276,7 @@ function wireD(root) {
     c.ondragend = () => { c.classList.remove("lift"); root.querySelectorAll(".dcol").forEach((d) => d.classList.remove("hover")); };
     c.ondblclick = () => { const [t, n] = c.dataset.drag.split("|"); toggleSend(t, n); };
   });
+  root.querySelectorAll(".dmove").forEach((s) => { s.onclick = (e) => e.stopPropagation(); s.onchange = () => { if (s.value === s.dataset.k.split("|")[0]) delete ST.send[s.dataset.k]; else ST.send[s.dataset.k] = s.value; changed(); }; });
   root.querySelectorAll("[data-drop]").forEach((col) => {
     col.ondragover = (e) => { e.preventDefault(); col.classList.add("hover"); };
     col.ondragleave = (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove("hover"); };
@@ -289,10 +291,10 @@ function wireD(root) {
 
 /* ---------------- shell ---------------- */
 const VIEWS = {
-  a: [viewA, null, "Ledger. Spreadsheet columns, every number on screen: payroll before and after, a meter for incoming salary against the legal limit, and the full roster to tick."],
-  b: [viewB, wireB, "Deal sheet. Search-first. Type any player; the deal reads as lines of who sends whom, and the verdict panel offers one-click fixes."],
-  c: [viewC, wireC, "Cap gauge. Each team is a salary bar against the cap, tax and aprons. The black line is the most it can take in; cross it and the bar turns red."],
-  d: [viewD, wireD, "Board. Drag a player onto another team's column to send him there, drag back to cancel. Double-click also toggles."],
+  a: [viewA, null, "Every number on screen: payroll before and after, how much salary each team may still take in, and the full roster to tick."],
+  b: [viewB, wireB, "Search any player to add him. The deal reads as lines of who sends whom, and the verdict offers one-tap fixes."],
+  c: [viewC, wireC, "Each team as a salary bar against the cap, tax and aprons. The black line is the most it can take in."],
+  d: [viewD, wireD, "Drag a player onto another team to send him there (on a phone, use the menu on each card)."],
 };
 let V = (location.hash.match(/v=([abcd])/) || [])[1] || "a";
 function changed() { save(); render(); }

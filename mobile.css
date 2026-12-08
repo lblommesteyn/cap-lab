@@ -1,0 +1,150 @@
+/* Shared nav + phone layouts for every page. Loaded last.
+   Phones (incl. the X/Twitter in-app browser): bottom tab bar, single column,
+   16px form controls (no iOS focus zoom), safe-area padding, no hover-only UI. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+.l-short{display:none}
+
+/* ---------- shared nav ---------- */
+.cl-nav{display:flex;align-items:center;gap:28px;max-width:1464px;margin:0 auto;padding:14px 32px 2px}
+.cl-brand{display:flex;align-items:center;gap:10px;color:#1b1f2b;font-weight:800;font-size:16px;letter-spacing:-.02em;text-decoration:none!important}
+.cl-tabs{display:flex;gap:4px}
+.cl-tabs a{display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;color:#6b7180;font-size:13.5px;font-weight:600;text-decoration:none!important}
+.cl-tabs a:hover{background:rgba(255,255,255,.6);color:#1b1f2b}
+.cl-tabs a.on{background:#fff;color:#1b1f2b}
+.cl-tabs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vtitle{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:0}
+.tmv .vbar{position:static}
+
+/* old page (League / How it works): the shared nav replaces its sidebar */
+html.has-cl-nav .side{display:none}
+html.has-cl-nav .app{grid-template-columns:1fr;max-width:1464px;margin:0 auto}
+html.has-cl-nav body:not(.tmv){background:#eceef2}
+html.has-cl-nav .topbar{background:transparent;border:0}
+
+/* board: the per-card menu is the touch fallback for drag and drop */
+.dmove{display:none;width:auto!important;font-size:12px;padding:4px 6px;margin-left:auto}
+@media (pointer:coarse){.dmove{display:block}}
+
+/* ================= phones ================= */
+@media (max-width:760px){
+  html.has-cl-nav body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .cl-nav{padding:calc(10px + env(safe-area-inset-top)) 16px 0;gap:0}
+  .cl-brand span{font-size:17px}
+  .cl-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(248,249,251,.86);
+    -webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
+    box-shadow:0 -8px 24px rgba(27,31,43,.06)}
+  .cl-tabs a{flex-direction:column;gap:3px;padding:6px 2px;font-size:10.5px;border-radius:12px;min-height:48px;justify-content:center}
+  .cl-tabs a.on{background:transparent;color:#1b1f2b}
+  .cl-tabs a.on svg{stroke:#4c74f0}
+  .cl-tabs svg{width:22px;height:22px}
+  .l-long{display:none}.l-short{display:inline}
+
+  /* no iOS zoom-on-focus; comfortable tap targets */
+  input,select,textarea{font-size:16px!important}
+  .btn{min-height:42px}
+  .tmv select{min-height:40px}
+
+  /* page toolbar */
+  .tmv .vbar{flex-wrap:wrap;gap:10px;padding:12px 16px 4px}
+  .tmv .vtabs{order:3;width:100%;margin:0;display:grid;grid-template-columns:repeat(4,1fr)}
+  .tmv .vtabs button{justify-content:center;padding:9px 4px;font-size:13px}
+  .tmv .vtools{margin-left:auto}.tmv .vtools .btn{padding:7px 11px;font-size:12.5px;min-height:36px}
+  .tmv .vblurb{padding:0 16px;margin:8px 0 12px;font-size:13px}
+  #vroot{padding:0 12px 40px}
+
+  /* ---------- solver ---------- */
+  .goalbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px}
+  .goalbar::-webkit-scrollbar{display:none}
+  .goalbar>span{display:none}
+  .goalbar button{white-space:nowrap;flex:0 0 auto;padding:10px 14px}
+  .keepbar{font-size:12px}.kb-core{margin-left:0;width:100%}
+  .kp .kpi{opacity:.75}
+  .aq{flex-direction:column;align-items:stretch;gap:8px;padding:14px}
+  .aq-w{font-size:13px}
+  .aq-t{min-width:0}
+  .aq select,.aq select.acq.big{width:100%}
+  .ssearch .bdrop{min-width:0;left:0;right:0}
+  .g-opts{flex-direction:column;align-items:stretch;gap:8px}
+  .g-opts span{flex-wrap:wrap}
+  .a-sum{grid-template-columns:repeat(3,1fr);gap:6px}
+  .a-sum>div{padding:10px 11px;border-radius:12px}
+  .tmv .a-sum .big{font-size:21px;display:block;margin:0}
+  .a-sum small{font-size:10.5px;line-height:1.35}
+  .a-filt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px}
+  .a-filt::-webkit-scrollbar{display:none}
+  .a-filt button{white-space:nowrap}
+  /* results table becomes cards */
+  .tmv .a-t,.tmv .a-t tbody{display:block;padding:0;background:transparent;border-spacing:0}
+  .tmv .a-t thead{display:none}
+  .tmv .a-t tr[data-i]{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;align-items:center;row-gap:8px;
+    background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:6px}
+  .tmv .a-t tr[data-i] td{background:none!important;padding:0;border-radius:0!important}
+  .tmv .a-t td.rk{display:none}
+  .tmv .a-t td.pk{grid-column:1/-1;align-items:flex-start}
+  .tmv .a-t td[data-l]::before{content:attr(data-l);display:block;font-size:10px;color:var(--mut2);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .tmv .a-t tr.open{background:var(--accent-weak)}
+  .tmv .a-t tr.det{display:block;margin:-4px 0 8px}.tmv .a-t tr.det td{display:block;padding:12px;border-radius:14px!important}
+  .tmv .a-t tr.det td:first-child{display:none}
+  .det-in{gap:8px;flex-direction:column;align-items:flex-start}.det-in .btn{margin-left:0}
+  .bq{flex-direction:column;align-items:stretch}.bq .aq-w{display:none}
+  .bgrid{grid-template-columns:1fr}.bcard{position:static}
+  .blg{gap:10px}
+  .tmv .cgrid{grid-template-columns:1fr}
+  .c-items{max-height:330px}
+  .cdet{padding:16px}
+  .d-hero{flex-direction:column;align-items:stretch;padding:14px}
+  .d-pl b{font-size:19px}
+  .d-h{flex-wrap:wrap;gap:6px;font-size:18px!important}
+  .d-key{flex-wrap:wrap;gap:8px 14px}
+  .d-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+  .tmv .d-tile{padding:10px}
+  .d-cards{grid-template-columns:1fr}
+  .zb{padding:16px}
+  .zb-row{flex-direction:column;align-items:stretch}
+  .zb-row select{width:100%}
+  .zcols{grid-template-columns:1fr!important}
+  .ocard{padding:14px}
+  .of-meta{gap:14px}
+  .leg-c{grid-template-columns:1fr}
+  .zp small{white-space:nowrap}
+  .even-note{font-size:12px}
+
+  /* ---------- trade machine ---------- */
+  .la{flex-direction:column}
+  .la-col{min-width:0;width:100%}
+  .la-add{min-height:52px;width:100%}
+  .la-stats{grid-template-columns:1fr 1fr 1fr}
+  .la-t td.nm span{font-size:12.5px}
+  .la-t td.vv,.la-t th:nth-child(2){display:none}
+  .la-t td.nm{min-width:0}
+  .la-t td.nm>span:not(.av){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .la-t .dsel{max-width:84px;padding:2px 4px}
+  .la-foot{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .bwrap{grid-template-columns:1fr}
+  .bline{grid-template-columns:1fr;gap:8px}
+  .bverb{display:none}
+  .bpanel{position:static}
+  .crow{padding:14px}
+  .crow-h{flex-wrap:wrap;gap:8px}
+  .cg-l em{font-size:10px}
+  .cg-lim em{font-size:10px}
+  .cpick{grid-template-columns:1fr}
+  .dboard{flex-direction:column}
+  .dcol{min-width:0;width:100%}
+  .dlist{max-height:380px}
+  .dcol-add{min-height:52px;width:100%}
+
+  /* ---------- League / How it works page ---------- */
+  html.has-cl-nav .topbar{flex-wrap:nowrap;overflow-x:auto;height:auto;padding:10px 16px;gap:12px;white-space:nowrap;scrollbar-width:none}
+  html.has-cl-nav .topbar::-webkit-scrollbar{display:none}
+  .content,.page{padding-left:14px!important;padding-right:14px!important}
+  .how table{display:block;overflow-x:auto}
+  .pipeline{flex-wrap:wrap}
+  .phead h1{font-size:24px}
+}
+@media (max-width:380px){
+  .a-sum small{display:none}
+  .cl-tabs a{font-size:10px}
+}

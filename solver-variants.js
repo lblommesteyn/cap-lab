@@ -141,7 +141,7 @@ function wireBuilder(root) {
         window.capTrack && capTrack("z3_build", { acq: Q.acq, teams: r.model.K.join(","), status: r.status, proven: !!r.proven, options: 1 + (r.alts || []).length, page: "solver" });
         wireKeep(out);
       } catch (e) {
-        out.innerHTML = `<div class="sv-empty">${e.message === "not-isolated" ? "z3 needs one page reload to start (Chrome or Edge)." : "Solver error: " + esc(e.message)}</div>`;
+        out.innerHTML = `<div class="sv-empty">${e.message === "not-isolated" ? (/Twitter|FBAN|FBAV|Instagram|LinkedInApp|Snapchat|; wv\)/.test(navigator.userAgent) ? "The multi-team solver can't run inside this app's browser. Tap ··· and choose <b>Open in browser</b>; everything else here works as is." : "The multi-team solver needs one page reload to start. Use Safari, Chrome or Edge.") : "Solver error: " + esc(e.message)}</div>`;
       }
       go.disabled = false; go.textContent = "Build deal";
     };
@@ -191,7 +191,7 @@ function viewA() {
   const trs = rows.slice(0, 60).map((t, i) => {
     const d = destOf(t), open = aOpen === i;
     return `<tr class="${open ? "open" : ""}" data-i="${i}"><td class="rk">${i + 1}</td><td class="pk">${faces(t.outgoing)}<span>${names(t.outgoing)}${t.multi ? `<small>${t.outgoing.map((p) => `${esc(p.player.split(" ").pop())} → ${d[p.player]}`).join(" · ")}</small>` : ""}</span></td>
-      <td class="num">${E.fmtM(t.outTot)}</td>${Object.keys(t.delta).map((k) => `<td class="num">${dW(t.delta[k])}</td>`).join("")}<td>${realTag(t.fairness)}</td></tr>
+      <td class="num" data-l="out">${E.fmtM(t.outTot)}</td>${Object.keys(t.delta).map((k) => `<td class="num" data-l="${k}">${dW(t.delta[k])}</td>`).join("")}<td>${realTag(t.fairness)}</td></tr>
       ${open ? `<tr class="det"><td></td><td colspan="${3 + Object.keys(t.delta).length}">${detail(t, res)}</td></tr>` : ""}`;
   }).join("");
   const teamsH = res.trades[0] ? Object.keys(res.trades[0].delta).map((k) => `<th class="num">${k}</th>`).join("") : "";
@@ -201,7 +201,7 @@ function viewA() {
 function detail(t, res) {
   const after = (tm) => E.teamSalary(tm) - (tm === Q.acq ? t.outTot : targets().filter((p) => p.team === tm).reduce((a, p) => a + p.salary, 0)) + (tm === Q.acq ? res.totalIn : t.routing[tm].reduce((a, p) => a + p.salary, 0));
   return `<div class="det-in">${Object.keys(t.delta).map((tm) => `<div><b>${tm}</b> payroll ${E.fmtM(E.teamSalary(tm))} → ${E.fmtM(after(tm))} <span class="vtier t-${E.tierOf(after(tm))}">${E.TIER_LABEL[E.tierOf(after(tm))]}</span></div>`).join("")}
-    <a class="btn" href="./#trade">Open in Trade Machine</a></div>
+    <a class="btn" href="machine.html">Open the Trade Machine</a></div>
     <div class="det-p">${t.outgoing.map((p) => prow(p, Q.acq, 24)).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}`;
 }
 function wireA(root) {
@@ -277,7 +277,7 @@ function viewC() {
     <section class="cdet">${det}</section></div>`;
 }
 function wireC(root) {
-  root.querySelectorAll(".citem").forEach((b) => (b.onclick = () => { cSel = +b.dataset.i; cTab = "deal"; render(); }));
+  root.querySelectorAll(".citem").forEach((b) => (b.onclick = () => { cSel = +b.dataset.i; cTab = "deal"; render(); if (matchMedia("(max-width:760px)").matches) $(".cdet")?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
   root.querySelectorAll(".c-tabs button").forEach((b) => (b.onclick = () => { cTab = b.dataset.tab; render(); }));
 }
 
@@ -296,7 +296,7 @@ function viewD() {
     const cls = r.blocked ? "blk" : !r.n ? "none" : real(r.fair)[0];
     return `<button class="d-tile ${cls} ${r.t === Q.acq ? "on" : ""}" data-t="${r.t}"><b>${r.t}</b>
       <span>${r.blocked ? "not yet" : r.n ? `${r.n} deal${r.n > 1 ? "s" : ""}` : "no deal"}</span><small>${r.n ? "most even ±" + r.fair.toFixed(1) + "W" : E.fmtM(E.teamSalary(r.t))}</small></button>`;
-  }).join("") : `<div class="muted" style="padding:30px">Checking all ${TEAMS.length - 1} teams…</div>`;
+  }).join("") : `<div class="muted d-prog" style="padding:30px">Checking all ${TEAMS.length - 1} teams…</div>`;
   let pick = "";
   if (dGrid.rows && !Q.targets.some((k) => k.startsWith(Q.acq + "|"))) {
     const res = solve();
@@ -307,31 +307,36 @@ function viewD() {
     }).join("") || `<div class="sv-empty">No legal two-team deal for ${Q.acq}.</div>`}</div>${res.trades.length > 3 ? `<p class="note">+ ${res.trades.length - 3} more legal deals.</p>` : ""}${builderBlock(res, true)}</div>`;
   }
   const keyTxt = `<div class="d-key"><span><i class="ok"></i>an even deal exists</span><span><i class="meh"></i>best is tilted</span><span><i class="bad"></i>only one-sided</span><span><i class="none"></i>no legal deal</span></div>`;
-  return hero + `<h3 class="d-h">Which teams can make a legal deal? <small>up to ${Q.maxOut} players out · ${maxSel()}</small></h3>${keyTxt}<div class="d-grid">${tiles}</div>` + pick;
+  return hero + `<h3 class="d-h">Which teams can make a legal deal? <small>${maxSel()}</small></h3>${keyTxt}<div class="d-grid">${tiles}</div>` + pick;
 }
 function computeGrid() {
-  const tg = targets(), src = new Set(tg.map((p) => p.team)), rows = [];
-  for (const t of TEAMS) {
-    if (src.has(t)) continue;
-    const r = E.enumerateAcquire(t, tg, { maxOut: Q.maxOut, sort: "fair" });
-    rows.push({ t, n: r.trades.length, fair: r.trades[0]?.fairness ?? 99, blocked: !!r.blocked });
-  }
-  rows.sort((a, b) => (b.n > 0) - (a.n > 0) || a.fair - b.fair || b.n - a.n);
-  if (dGrid) dGrid.rows = rows;
-  if (V === "d") render();
+  const tg = targets(), src = new Set(tg.map((p) => p.team)), todo = TEAMS.filter((t) => !src.has(t)), rows = [], key = dGrid && dGrid.key;
+  const step = () => {
+    if (!dGrid || dGrid.key !== key) return;                  // query changed, abandon
+    const t0 = performance.now();
+    while (todo.length && performance.now() - t0 < 30) {      // ~30ms slices keep phones responsive
+      const t = todo.shift(), r = E.enumerateAcquire(t, tg, { maxOut: Q.maxOut, sort: "fair" });
+      rows.push({ t, n: r.trades.length, fair: r.trades[0]?.fairness ?? 99, blocked: !!r.blocked });
+    }
+    if (todo.length) { dGrid.progress = rows.length; requestAnimationFrame(step); if (V === "d" && GOAL === "get" && rows.length % 6 === 0) { const p = document.querySelector(".d-prog"); if (p) p.textContent = `Checking all ${TEAMS.length - src.size} teams… ${rows.length}`; } return; }
+    rows.sort((a, b) => (b.n > 0) - (a.n > 0) || a.fair - b.fair || b.n - a.n);
+    dGrid.rows = rows;
+    if (V === "d" && GOAL === "get") render();
+  };
+  requestAnimationFrame(step);
 }
 function wireD(root) { root.querySelectorAll(".d-tile").forEach((b) => (b.onclick = () => { Q.acq = b.dataset.t; saveQ(); render(); $(".d-pick")?.scrollIntoView({ behavior: "smooth", block: "start" }); })); }
 
 /* ---------------- shell ---------------- */
 const VIEWS = {
-  a: [viewA, wireA, "Results list. Ask in one sentence, get a ranked, filterable table. Click a row for payroll details; z3 sits under the list for multi-team deals."],
-  b: [viewB, wireB, "Trade map. Every legal deal is a dot: left and right is who wins the trade, height is salary sent. The shaded band is balanced. Click a dot."],
-  c: [viewC, wireC, "Inbox. A compact list of deals on the left, one deal shown in full on the right: what each team gets, payroll after, and why it's legal."],
-  d: [viewD, wireD, "Who can trade? Start from the player. Every team gets a tile showing whether it can make a legal deal and how fair the best one is."],
+  a: [viewA, wireA, "Every legal package, ranked by how even it is. Filter by size or evenness; tap a row for details."],
+  b: [viewB, wireB, "Every legal deal as a dot: left to right is who wins the trade, height is the salary sent. Tap a dot."],
+  c: [viewC, wireC, "One deal at a time, in full: what each team gets, payroll after, and why it is legal."],
+  d: [viewD, wireD, "Pick a player. Every team gets a tile: can it make a legal deal for him, and how even is the best one?"],
 };
 let GOAL = (location.hash.match(/g=(get|sell|dump|under)/) || [])[1] || "get";
 const GOALS = [["get", "Get a player"], ["sell", "Sell a player"], ["dump", "Dump salary"], ["under", "Get under a line"]];
-let V = (location.hash.match(/v=([abcd])/) || [])[1] || "a";
+let V = (location.hash.match(/v=([abcd])/) || [])[1] || "d";
 function changed() { saveQ(); cache = null; aOpen = -1; bSel = 0; cSel = 0; render(); }
 function render() {
   const root = $("#vroot"), isGet = GOAL === "get";

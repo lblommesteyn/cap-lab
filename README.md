@@ -18,6 +18,14 @@ and let a real SMT solver build the multi-team deals nobody else can.
   aggregation, eligibility, hard cap) with concrete fixes when a side is illegal.
 - **How it works.** The model, the diagrams, and the limitations.
 
+## Pages
+
+- `index.html`: trade solver (goals: get a player, sell, dump salary, get under a line; views: Teams, List, Map, Detail). Logic in `solver-variants.js` + `goals.js`.
+- `machine.html`: Trade Machine (Ledger, Sheet, Gauge, Board). Logic in `tm-variants.js`.
+- `classic.html`: League cap sheet and How it works (`app.js`).
+- Shared: `nav.js` (top bar on desktop, bottom tab bar on phones), `rg-theme.css`, `mobile.css`, `analytics.js` (PostHog, every event tagged `site: cap-lab`; visit once with `?me=1` to mark your own devices).
+- `og.png` is the link preview, rendered from `tools/og.html` with headless Chrome.
+
 ## Data
 
 | What | Source | File |

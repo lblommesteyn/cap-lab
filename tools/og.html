@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{width:1200px;height:630px;background:#eceef2;font-family:Inter,system-ui,sans-serif;color:#1b1f2b;display:grid;grid-template-columns:520px 1fr;gap:36px;padding:56px 56px 52px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:24px;letter-spacing:-.02em}
+h1{font-size:62px;line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:44px 0 22px}
+p{font-size:21px;line-height:1.45;color:#5d6372;margin:0;max-width:470px}
+.foot{position:absolute;left:56px;bottom:48px;display:flex;gap:10px}
+.pill{background:#fff;border-radius:10px;padding:8px 13px;font-size:15px;font-weight:700;color:#3c4150}
+.card{background:#fff;border-radius:26px;padding:22px;align-self:center}
+.hero{display:flex;align-items:center;gap:14px;background:#f4f5f8;border-radius:16px;padding:10px 14px;margin-bottom:14px}
+.av{width:58px;height:58px;border-radius:50%;overflow:hidden;background:#e8eaef}.av img{width:100%;height:100%;object-fit:cover;object-position:top}
+.hero b{font-size:24px;letter-spacing:-.02em;display:block}.hero small{color:#6b7180;font-size:14px}
+.q{font-size:17px;font-weight:800;margin:4px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.t{background:#f4f5f8;border-radius:11px;padding:8px 9px;font-size:13px;font-weight:700}
+.t i{display:inline-block;font-style:normal;color:#fff;border-radius:5px;padding:1px 6px;font-size:12.5px;margin-bottom:3px}
+.t small{display:block;color:#9ba1ad;font-weight:600;font-size:11px}
+.ok i{background:#17a673}.meh i{background:#e0a209}.bad i{background:#e23b3b}.none i{background:#b9bec8}
+</style></head><body>
+<div><div class="brand"><svg viewBox="0 0 32 32" width="40" height="40"><rect width="32" height="32" rx="9" fill="#191c24"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ff7a33" stroke-width="1.8"/><path d="M7 16h18M16 7v18M9.6 9.6c3.6 3.6 3.6 9.2 0 12.8M22.4 9.6c-3.6 3.6-3.6 9.2 0 12.8" fill="none" stroke="#ff7a33" stroke-width="1.5"/></svg>Cap Lab</div>
+<h1>Every legal NBA trade, solved.</h1>
+<p>Pick a player and see which teams can legally trade for him, how even the best deal is, and why a team might say no.</p></div>
+<div class="card" id="card"></div>
+<div class="foot"><span class="pill">2026-27 CBA</span><span class="pill">aprons &amp; hard caps</span><span class="pill">z3 solver in your browser</span></div>
+<script>window.CAP_TODAY="2026-12-08";</script>
+<script src="../data.js"></script><script src="../engine.js"></script>
+<script>
+const E=window.ENG,R=window.ROSTERS,T="ATL",N="Jalen Johnson";
+const p={team:T,...R[T].find(x=>x.player===N)};
+const rows=Object.keys(R).filter(t=>t!==T).map(t=>{const r=E.enumerateAcquire(t,[p],{maxOut:3});return{t,n:r.trades.length,f:r.trades[0]?r.trades[0].fairness:99}})
+ .sort((a,b)=>(b.n>0)-(a.n>0)||a.f-b.f||b.n-a.n).slice(0,20);
+const cls=r=>!r.n?"none":r.f<=.5?"ok":r.f<=1.5?"meh":"bad";
+document.getElementById("card").innerHTML=`<div class="hero"><span class="av"><img src="og-headshot.png"></span><div><b>${N}</b><small>${T} · ${E.fmtM(p.salary)} · ${E.contractNote(p)}</small></div></div>
+<div class="q">Which teams can make a legal deal?</div><div class="grid">${rows.map(r=>`<div class="t ${cls(r)}"><i>${r.t}</i><br>${r.n?r.n+" deals":"no deal"}<small>${r.n?"±"+r.f.toFixed(1)+"W":"--"}</small></div>`).join("")}</div>`;
+</script></body></html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="coi-serviceworker.js"></script>
+<script>window.APP_V = "20261208164014";</script>
+<title>Cap Lab: league cap sheet and how it works</title>
+<meta name="description" content="Every NBA team's 2026-27 cap sheet, apron tier and hard cap, plus how Cap Lab models the CBA and solves for trades.">
+<meta name="theme-color" content="#eceef2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cap Lab">
+<meta property="og:title" content="Cap Lab: NBA cap sheet, aprons and how it works">
+<meta property="og:description" content="Every NBA team's 2026-27 cap sheet, apron tier and hard cap, plus how Cap Lab models the CBA and solves for trades.">
+<meta property="og:url" content="https://lblommesteyn.github.io/cap-lab/classic.html">
+<meta property="og:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cap Lab: NBA cap sheet, aprons and how it works">
+<meta name="twitter:description" content="Every NBA team's 2026-27 cap sheet, apron tier and hard cap, plus how Cap Lab models the CBA and solves for trades.">
+<meta name="twitter:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="stylesheet" href="fonts.css?v=20261208164014">
+<link rel="stylesheet" href="styles.css?v=20261208164014">
+<script src="analytics.js?v=20261208164014" defer></script>
+<link rel="stylesheet" href="rg-theme.css?v=20261208164014">
+<link rel="stylesheet" href="mobile.css?v=20261208164014">
+</head>
+<body class="tmv">
+<script src="nav.js?v=20261208164014"></script>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="side-brand">
+      <div class="logo">
+        <svg viewBox="0 0 32 32" aria-label="Cap Lab">
+          <rect width="32" height="32" rx="9" fill="#191c24"/>
+          <circle cx="16" cy="16" r="9" fill="none" stroke="#ff7a33" stroke-width="1.8"/>
+          <path d="M16 7v18 M7 16h18 M9.9 9.9c3.3 3.3 3.3 8.9 0 12.2 M22.1 9.9c-3.3 3.3 -3.3 8.9 0 12.2"
+                fill="none" stroke="#ff7a33" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div><div class="logo-name">Cap Lab</div><div class="logo-sub">NBA · 2026-27</div></div>
+    </div>
+    <nav class="side-nav" id="nav">
+      <button data-tab="explore" class="on">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span>Trade Explorer</span></button>
+      <button data-tab="league">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>League Cap Sheet</span></button>
+      <button data-tab="trade">
+        <svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+        <span>Trade Machine</span></button>
+      <button data-tab="how">
+        <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h9v18H6a2 2 0 01-2-2z"/><path d="M15 3h3a2 2 0 012 2v14a2 2 0 01-2 2h-3"/></svg>
+        <span>How it works</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="sf-row"><span>Rosters</span><b>Basketball-Reference</b></div>
+      <div class="sf-row"><span>Cap totals</span><b>Spotrac</b></div>
+      <div class="sf-row"><span>Solver</span><b>z3 · in-browser</b></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+
+      <!-- TRADE EXPLORER -->
+      <section id="tab-explore" class="tab on">
+        <div class="phead">
+          <h1>Trade Explorer</h1>
+          <p>The real question isn't “does this trade work?”. It's “<b>what are all the trades I could make?</b>” Pick a player and a team; we find every legal deal and lay them out.</p>
+        </div>
+        <div class="card explore-bar">
+          <div class="eb-field"><label>Target player</label><div id="xpWrap"></div></div>
+          <div class="eb-arrow">→</div>
+          <div class="eb-field"><label>Acquiring team</label><select id="xTeam"></select></div>
+          <button id="xRun" class="btn primary big">Find every trade</button>
+          <div class="xopts" id="xOpts"></div>
+        </div>
+        <div id="xResult"></div>
+      </section>
+
+      <!-- LEAGUE -->
+      <section id="tab-league" class="tab">
+        <div class="phead"><h1>League Cap Sheet</h1>
+          <p>Official cap salary. Dead money in, two-ways out. Click a team to see its roster.</p></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="pills" id="sortPills">
+          <button data-sort="salary" class="on">Cap salary</button>
+          <button data-sort="dead">Dead money</button>
+          <button data-sort="abbr">A–Z</button>
+          <button data-sort="space">Room to apron</button>
+        </div>
+        <div id="leagueTable"></div>
+        <p class="note" id="leagueNote"></p>
+      </section>
+
+      <!-- TRADE MACHINE -->
+      <section id="tab-trade" class="tab">
+        <div class="phead"><h1>Trade Machine</h1>
+          <p>Build a deal yourself. It re-checks live, and the verdict is a tree: every team, every rule, traced to the CBA.</p></div>
+        <div id="tradeTeams" class="trade-grid"></div>
+        <div class="trade-actions">
+          <button id="addTeam" class="btn ghost">+ Add team</button>
+          <button id="resetTrade" class="btn ghost">Reset</button>
+        </div>
+        <div id="tradeVerdict"></div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="tab-how" class="tab how"></section>
+    </div>
+  </div>
+</div>
+
+<script src="data.js?v=20261208164014"></script>
+<script src="smt.js?v=20261208164014"></script>
+<script src="engine.js?v=20261208164014"></script>
+<script src="app.js?v=20261208164014"></script>
+</body>
+</html>
