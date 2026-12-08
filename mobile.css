@@ -204,3 +204,6 @@ html.has-cl-nav .topbar,html.has-cl-nav .content{padding-left:var(--gut);padding
   .a-sum>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;padding:10px 12px}
   .tmv .a-sum .big{display:inline;font-size:19px}
 }
+
+/* fuzzy search: keyboard-highlighted suggestion */
+.bdrop button.active{background:var(--accent-weak,#edf1fe)!important}

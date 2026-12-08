@@ -186,24 +186,17 @@ function viewB(A) {
     </div>
     <aside class="bpanel"><div class="bp-v ${A.active ? (A.legal ? "ok" : "bad") : ""}">${!A.active ? "No trade yet" : A.legal ? "Legal trade" : "Not legal"}</div>${panel}</aside></div>`;
 }
-function searchPlayers(q) {
-  q = q.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const out = [];
-  for (const t of TEAMS) for (const p of R[t]) {
-    if (ST.send[k(t, p.player)]) continue;
-    const n = p.player.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    if (n.includes(q)) out.push({ team: t, ...p });
-  }
-  return out.sort((a, b) => b.salary - a.salary).slice(0, 8);
-}
+const ALL_PLAYERS = TEAMS.flatMap((t) => R[t].map((p) => ({ team: t, ...p })));
+function searchPlayers(q) { return window.FUZZ.search(q, ALL_PLAYERS, { limit: 8, exclude: new Set(Object.keys(ST.send)) }); }
 function drawDrop() {
   const box = $("#bdrop"); if (!box) return;
-  const res = bFocus && bQuery.length >= 2 ? searchPlayers(bQuery) : [];
+  const res = bFocus && bQuery.trim().length >= 1 ? searchPlayers(bQuery) : [];
   box.innerHTML = res.length ? `<div class="bdrop">${res.map((p) => `<button data-pick="${esc(k(p.team, p.player))}" ${restr(p.team, p.player)?.kind === "ban" ? "class=dim" : ""}>${av(p, 26)}<span>${esc(p.player)}</span><em>${p.team}</em><small>${E.fmtM(p.salary)} · ${pW(p)}</small>${rbadge(p.team, p.player)}</button>`).join("")}</div>` : "";
   box.querySelectorAll("[data-pick]").forEach((b) => (b.onmousedown = (e) => {
     e.preventDefault(); const [t, n] = b.dataset.pick.split("|");
     if (!ST.teams.includes(t)) { if (ST.teams.length >= 4) return; ST.teams.push(t); }
     bQuery = ""; bFocus = false; toggleSend(t, n);
+    setTimeout(() => $("#bq")?.focus(), 0);   // keep typing the next name
   }));
 }
 function wireB(root) {
@@ -211,6 +204,7 @@ function wireB(root) {
   q.oninput = () => { bQuery = q.value; bFocus = true; drawDrop(); };
   q.onfocus = () => { bFocus = true; drawDrop(); };
   q.onblur = () => { bFocus = false; drawDrop(); };
+  window.FUZZ.keys(q, () => $("#bdrop"), (b) => b.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
 }
 
 /* ======================= C. CAP GAUGE =======================

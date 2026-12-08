@@ -23,12 +23,13 @@ function wirePicker(root, listKey) {
   if (!q) return;
   const team = G[listKey][0]?.split("|")[0];
   const draw = () => {
-    let res = document.activeElement === q && q.value.length >= 2 ? searchPlayers(q.value, new Set(G[listKey])) : [];
+    let res = document.activeElement === q && q.value.trim().length >= 1 ? searchPlayers(q.value, new Set(G[listKey])) : [];
     if (team) res = res.filter((p) => p.team === team);   // a package comes from one team
     box.innerHTML = res.length ? `<div class="bdrop">${res.map((p) => `<button data-pick="${esc(p.team + "|" + p.player)}">${av(p, 26)}<span>${esc(p.player)}</span><em>${p.team}</em><small>${E.fmtM(p.salary)} · ${E.contractNote(p)}</small></button>`).join("")}</div>` : "";
-    box.querySelectorAll("[data-pick]").forEach((b) => (b.onmousedown = (e) => { e.preventDefault(); G[listKey].push(b.dataset.pick); gChanged(); }));
+    box.querySelectorAll("[data-pick]").forEach((b) => (b.onmousedown = (e) => { e.preventDefault(); G[listKey].push(b.dataset.pick); gChanged(); setTimeout(() => document.querySelector(".g-search input")?.focus(), 0); }));
   };
   q.oninput = draw; q.onfocus = draw; q.onblur = () => setTimeout(draw, 0);
+  window.FUZZ.keys(q, () => box, (b) => b.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
 }
 const sel = (key, opts) => `<select data-g="${key}">${opts.map(([v, l]) => `<option value="${v}" ${String(G[key]) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
 function wireSels(root) {

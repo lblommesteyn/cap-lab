@@ -70,27 +70,25 @@ const destOf = (t) => { const d = {}; Object.entries(t.routing).forEach(([tm, ps
 const otherWorst = (t) => Math.min(...Object.entries(t.delta).filter(([k]) => k !== Q.acq).map(([, v]) => v));
 
 /* ---------------- shared search box (any player in the league) ---------------- */
-function searchPlayers(q, exclude) {
-  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  q = norm(q); const out = [];
-  for (const t of TEAMS) for (const p of R[t]) if (!exclude.has(t + "|" + p.player) && norm(p.player).includes(q)) out.push({ team: t, ...p });
-  return out.sort((a, b) => b.salary - a.salary).slice(0, 8);
-}
+const ALL_PLAYERS = TEAMS.flatMap((t) => R[t].map((p) => ({ team: t, ...p })));
+function searchPlayers(q, exclude) { return window.FUZZ.search(q, ALL_PLAYERS, { limit: 8, exclude }); }
 function wireSearch(root, onPick) {
   const q = $(".ssearch input", root), box = $(".ssearch .sdrop", root);
   if (!q) return;
   const draw = () => {
-    const res = document.activeElement === q && q.value.length >= 2 ? searchPlayers(q.value, new Set(Q.targets)) : [];
+    const res = document.activeElement === q && q.value.trim().length >= 1 ? searchPlayers(q.value, new Set(Q.targets)) : [];
     box.innerHTML = res.length ? `<div class="bdrop">${res.map((p) => `<button data-pick="${esc(p.team + "|" + p.player)}">${av(p, 26)}<span>${esc(p.player)}</span><em>${p.team}</em><small>${E.fmtM(p.salary)} · ${pW(p)}</small>${restr(p.team, p.player) ? `<span class="vr">${restr(p.team, p.player).kind === "ban" ? "from " + E.niceDate(restr(p.team, p.player).until) : "alone"}</span>` : ""}</button>`).join("")}</div>` : "";
     box.querySelectorAll("[data-pick]").forEach((b) => (b.onmousedown = (e) => { e.preventDefault(); q.value = ""; onPick(b.dataset.pick); }));
   };
   q.oninput = draw; q.onfocus = draw; q.onblur = () => setTimeout(draw, 0);
+  window.FUZZ.keys(q, () => box, (b) => b.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
 }
 const searchBox = (ph) => `<div class="ssearch"><input placeholder="${ph}" autocomplete="off"><div class="sdrop"></div></div>`;
 function addTarget(key) {
   if (Q.targets.includes(key)) return;
   const [t] = key.split("|");
   if (t === Q.acq) Q.acq = TEAMS.find((x) => x !== t && !Q.targets.some((k) => k.startsWith(x + "|")));
+  setTimeout(() => document.querySelector(".ssearch input")?.focus(), 0);   // keep typing the next name
   Q.targets.push(key); window.capTrack && capTrack("target_added", { player: key, goal: GOAL }); changed();
 }
 const rmTarget = (key) => { Q.targets = Q.targets.filter((k) => k !== key); changed(); };
