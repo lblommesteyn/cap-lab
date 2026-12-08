@@ -167,3 +167,40 @@ html.has-cl-nav .topbar,html.has-cl-nav .content{padding-left:var(--gut);padding
   .goalbar,.a-filt{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));padding-left:var(--gut);padding-right:var(--gut)}
   .tmv .la-t{padding:0}
 }
+
+/* ===== tags: spaced by gap, never by left margins, so wrapped tags stay aligned ===== */
+.row .tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.row .tags .hcchip,.row .tags .flag{margin-left:0}
+@media (max-width:760px){
+  /* league row: rank | team, payroll ; tags on their own line under the team */
+  .row:not(.head){grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"rank abbr sal" "rank tags tags";column-gap:10px;row-gap:6px;align-items:center}
+  .row:not(.head)>.rank{grid-area:rank;align-self:start;padding-top:2px}
+  .row:not(.head)>.abbr{grid-area:abbr}
+  .row:not(.head)>.tags{grid-area:tags}
+  .row:not(.head)>.sal{grid-area:sal;text-align:right}
+  .row:not(.head)>.roster{grid-column:1/-1}
+  .row.head{grid-template-columns:22px minmax(0,1fr) auto;column-gap:10px}
+  .row.head .th:nth-child(3){display:none}
+  /* roster cards: two columns that always fit */
+  .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rcard{min-width:0}
+  .rc-n{max-width:100%;overflow-wrap:anywhere}
+  /* trade-date badges sit on their own line under a name instead of wrapping ragged */
+  .la-t td.nm .vr,.zp .vr,.bdrop .vr{display:block;width:fit-content;margin:3px 0 0}
+  .la-t td.nm>span:not(.av){white-space:normal}
+  .oc-h small{flex-basis:100%}
+}
+@media (max-width:760px){
+  .a-sum{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .a-sum>div{min-width:0}
+  /* player rows: line 1 photo, name, keep; line 2 salary and value under the name */
+  .zp{flex-wrap:wrap;row-gap:2px}
+  .zp>span:not(.av){flex:1 1 0}
+  .zp>.kpi{order:2}
+  .zp>small{order:3;flex-basis:100%;margin-left:0;padding-left:calc(var(--avw,30px) + 9px);text-align:left}
+}
+@media (max-width:360px){
+  .a-sum{grid-template-columns:minmax(0,1fr)}
+  .a-sum>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;padding:10px 12px}
+  .tmv .a-sum .big{display:inline;font-size:19px}
+}

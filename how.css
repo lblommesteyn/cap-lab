@@ -71,3 +71,8 @@
   .h-funnel{flex-direction:column}.h-funnel i{transform:rotate(90deg)}
   .h-tags{grid-template-columns:1fr}
 }
+@media (max-width:420px){
+  .h-slider{flex-wrap:wrap;gap:6px 10px}
+  .h-slider input{flex:1 1 140px;min-width:0}
+  .h-slider output{min-width:0}
+}

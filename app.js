@@ -274,7 +274,7 @@ function renderLeague() {
   const body = rows.map((r, i) => {
     const pct = Math.min(100, r.sal / E.S.apron2 * 100);
     const flag = isStale(r.a) ? `<span class="flag">live ${fmtM(E.rosterSum(r.a))}</span>` : "";
-    return `<div class="row" data-team="${r.a}"><div class="rank">${i + 1}</div><div class="abbr">${r.a}</div><div>${tierChip(r.tier)}${hcChip(r.a)}${flag}</div><div class="sal">${fmt(r.sal)}</div><div class="col-bar"><div class="bar"><i class="t-${r.tier}" style="width:${pct}%"></i></div></div><div class="td-mono col-dead">${r.dead ? fmt(r.dead) : "--"}</div><div class="roster"></div></div>`;
+    return `<div class="row" data-team="${r.a}"><div class="rank">${i + 1}</div><div class="abbr">${r.a}</div><div class="tags">${tierChip(r.tier)}${hcChip(r.a)}${flag}</div><div class="sal">${fmt(r.sal)}</div><div class="col-bar"><div class="bar"><i class="t-${r.tier}" style="width:${pct}%"></i></div></div><div class="td-mono col-dead">${r.dead ? fmt(r.dead) : "--"}</div><div class="roster"></div></div>`;
   }).join("");
   $("#leagueTable").innerHTML = `<div class="tbl">${head}${body}</div>`;
   document.querySelectorAll("#leagueTable .row[data-team]").forEach(row => row.onclick = () => toggleRoster(row));
