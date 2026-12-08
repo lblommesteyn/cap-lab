@@ -207,3 +207,26 @@ html.has-cl-nav .topbar,html.has-cl-nav .content{padding-left:var(--gut);padding
 
 /* fuzzy search: keyboard-highlighted suggestion */
 .bdrop button.active{background:var(--accent-weak,#edf1fe)!important}
+
+/* ===== phone polish ===== */
+@media (max-width:760px){
+  .tmv .vblurb{display:none}
+  .keepbar.empty .kb-l,.keepbar.empty .kb-none{display:none}
+  .keepbar.empty{margin-bottom:8px}
+  .keepbar.empty .kb-core{font-size:11.5px;color:var(--mut2)}
+  .goalbar{margin-bottom:6px}
+  .d-tile .me{display:none}
+  /* results list cards: numbers left, verdict tag pinned right */
+  .tmv .a-t tr[data-i]{grid-template-columns:auto auto auto 1fr;column-gap:16px}
+  .tmv .a-t tr[data-i] td:last-child{justify-self:end}
+  /* List view search card: team + package size side by side */
+  .sv-a .aq{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;grid-template-areas:"t t" "l1 l2" "s1 s2"}
+  .sv-a .aq>span.aq-w:nth-of-type(1){display:none}
+  .sv-a .aq>.aq-t{grid-area:t}
+  .sv-a .aq>span.aq-w:nth-of-type(2){grid-area:l1;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .sv-a .aq>span.aq-w:nth-of-type(3){grid-area:l2;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .sv-a .aq>select:nth-of-type(1){grid-area:s1}
+  .sv-a .aq>select:nth-of-type(2){grid-area:s2}
+  .la-t td{vertical-align:middle}
+  .la-t td.ck{padding-top:0;padding-bottom:0}
+}

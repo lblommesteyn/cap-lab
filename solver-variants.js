@@ -25,7 +25,7 @@ const keepKey = (team, p) => team + "|" + p.player;
 const prow = (p, team, size = 26, extra = "") => `<div class="zp kp" data-keep="${esc(keepKey(team, p))}" title="Click to keep ${esc(p.player)} with ${team}">${av(p, size)}<span>${esc(p.player)}${extra}<small class="cn">${E.contractNote(p)}${p.age ? " · age " + p.age : ""}</small></span><small>${E.fmtM(p.salary)} · ${pW(p)}</small><i class="kpi">keep</i></div>`;
 function keepBar() {
   const list = [...KEEP];
-  return `<div class="keepbar"><span class="kb-l">Off the table</span>${list.length ? list.map((k) => `<button class="kb-chip" data-keep="${esc(k)}">${esc(k.split("|")[1])} <em>${k.split("|")[0]}</em> ×</button>`).join("") : `<span class="kb-none">nobody yet. Click a player in any result</span>`}
+  return `<div class="keepbar ${list.length ? "" : "empty"}"><span class="kb-l">Off the table</span>${list.length ? list.map((k) => `<button class="kb-chip" data-keep="${esc(k)}">${esc(k.split("|")[1])} <em>${k.split("|")[0]}</em> ×</button>`).join("") : `<span class="kb-none">nobody yet. Click a player in any result</span>`}
     <label class="kb-core"><input type="checkbox" id="allowCore" ${ALLOW_CORE ? "checked" : ""}> allow cornerstones (top picks, best players)</label></div>`;
 }
 function wireKeep(root) {
@@ -217,7 +217,8 @@ function viewB() {
   const top = `<div class="bq">${tchips()}${searchBox("+ add a player")}<span class="aq-w">→</span>${acqSel()}${maxSel()}</div>`;
   if (res.blocked) return top + blockedMsg(res);
   if (!res.trades.length) return top + `<div class="sv-empty">No legal deals with these settings.</div>` + (Q.targets.length ? builderBlock(res) : "");
-  const W = 760, H = 420, pad = 60;
+  const pw = Math.min(760, Math.max(300, (document.querySelector("#vroot")?.clientWidth || 760) - (innerWidth < 760 ? 20 : 360)));
+  const W = pw, H = pw < 520 ? 300 : 420, pad = pw < 520 ? 46 : 60;
   const xs = res.trades.map((t) => t.delta[Q.acq]), ys = res.trades.map((t) => t.outTot);
   const xm = Math.max(1, ...xs.map(Math.abs)) * 1.12, y0 = 0, y1 = Math.max(...ys) * 1.08;
   const X = (v) => pad + ((v + xm) / (2 * xm)) * (W - 2 * pad), Y = (v) => H - pad - ((v - y0) / (y1 - y0)) * (H - 2 * pad);
@@ -293,7 +294,7 @@ function viewD() {
   const tiles = dGrid.rows ? dGrid.rows.map((r) => {
     const cls = r.blocked ? "blk" : !r.n ? "none" : real(r.fair)[0];
     return `<button class="d-tile ${cls} ${r.t === Q.acq ? "on" : ""}" data-t="${r.t}"><b>${r.t}</b>
-      <span>${r.blocked ? "not yet" : r.n ? `${r.n} deal${r.n > 1 ? "s" : ""}` : "no deal"}</span><small>${r.n ? "most even ±" + r.fair.toFixed(1) + "W" : E.fmtM(E.teamSalary(r.t))}</small></button>`;
+      <span>${r.blocked ? "not yet" : r.n ? `${r.n} deal${r.n > 1 ? "s" : ""}` : "no deal"}</span><small>${r.n ? `<span class="me">most even </span>±${r.fair.toFixed(1)}W` : E.fmtM(E.teamSalary(r.t))}</small></button>`;
   }).join("") : `<div class="muted d-prog" style="padding:30px">Checking all ${TEAMS.length - 1} teams…</div>`;
   let pick = "";
   if (dGrid.rows && !Q.targets.some((k) => k.startsWith(Q.acq + "|"))) {
