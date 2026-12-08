@@ -127,7 +127,7 @@ async function runZ3(acq, from, target, enumBest, enumCount) {
   const chip = (p) => `<span class="pchip">${avatar(p, 22)}<span>${p.player}</span><b>${fmtM(p.salary)}</b></span>`;
   const sum = (a) => a.reduce((x, p) => x + p.salary, 0);
   try {
-    const mod = await import("./trader.js");
+    const mod = await import("./trader.js?v=" + (window.APP_V || "0"));
     const t0 = performance.now();
     const opt = await mod.solveOptimal(acq, target, status);
     const ms = (performance.now() - t0).toFixed(0);
