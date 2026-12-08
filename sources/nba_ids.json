@@ -1,0 +1,2435 @@
+{
+"source": "NBA person ids for headshots (name, team, NBA id). No ratings.",
+"players": [
+{
+"pid": 1641705,
+"name": "Victor Wembanyama",
+"team": "SAS"
+},
+{
+"pid": 203999,
+"name": "Nikola Jokić",
+"team": "DEN"
+},
+{
+"pid": 1628983,
+"name": "Shai Gilgeous-Alexander",
+"team": "OKC"
+},
+{
+"pid": 1629029,
+"name": "Luka Dončić",
+"team": "LAL"
+},
+{
+"pid": 203507,
+"name": "Giannis Antetokounmpo",
+"team": "MIA"
+},
+{
+"pid": 1630700,
+"name": "Dyson Daniels",
+"team": "ATL"
+},
+{
+"pid": 1641709,
+"name": "Ausar Thompson",
+"team": "DET"
+},
+{
+"pid": 1630532,
+"name": "Franz Wagner",
+"team": "ORL"
+},
+{
+"pid": 1626157,
+"name": "Karl-Anthony Towns",
+"team": "NYK"
+},
+{
+"pid": 202695,
+"name": "Kawhi Leonard",
+"team": "TOR"
+},
+{
+"pid": 1628401,
+"name": "Derrick White",
+"team": "BOS"
+},
+{
+"pid": 203076,
+"name": "Anthony Davis",
+"team": "WAS"
+},
+{
+"pid": 1628389,
+"name": "Bam Adebayo",
+"team": "MIA"
+},
+{
+"pid": 1628378,
+"name": "Donovan Mitchell",
+"team": "CLE"
+},
+{
+"pid": 1627936,
+"name": "Alex Caruso",
+"team": "OKC"
+},
+{
+"pid": 201939,
+"name": "Stephen Curry",
+"team": "GSW"
+},
+{
+"pid": 1631096,
+"name": "Chet Holmgren",
+"team": "OKC"
+},
+{
+"pid": 202681,
+"name": "Kyrie Irving",
+"team": "DAL"
+},
+{
+"pid": 1642270,
+"name": "Donovan Clingan",
+"team": "POR"
+},
+{
+"pid": 1630169,
+"name": "Tyrese Haliburton",
+"team": "IND"
+},
+{
+"pid": 1628386,
+"name": "Jarrett Allen",
+"team": "CLE"
+},
+{
+"pid": 1628369,
+"name": "Jayson Tatum",
+"team": "BOS"
+},
+{
+"pid": 1642845,
+"name": "VJ Edgecombe",
+"team": "PHI"
+},
+{
+"pid": 1628384,
+"name": "OG Anunoby",
+"team": "NYK"
+},
+{
+"pid": 1641708,
+"name": "Amen Thompson",
+"team": "HOU"
+},
+{
+"pid": 1628368,
+"name": "De'Aaron Fox",
+"team": "SAS"
+},
+{
+"pid": 1630559,
+"name": "Austin Reaves",
+"team": "LAL"
+},
+{
+"pid": 1642844,
+"name": "Dylan Harper",
+"team": "SAS"
+},
+{
+"pid": 1642843,
+"name": "Cooper Flagg",
+"team": "DAL"
+},
+{
+"pid": 1630567,
+"name": "Scottie Barnes",
+"team": "TOR"
+},
+{
+"pid": 1629674,
+"name": "Neemias Queta",
+"team": "BOS"
+},
+{
+"pid": 203497,
+"name": "Rudy Gobert",
+"team": "MIN"
+},
+{
+"pid": 1630163,
+"name": "LaMelo Ball",
+"team": "MIN"
+},
+{
+"pid": 1627832,
+"name": "Fred VanVleet",
+"team": "HOU"
+},
+{
+"pid": 1631217,
+"name": "Moussa Diabaté",
+"team": "CHA"
+},
+{
+"pid": 1630217,
+"name": "Desmond Bane",
+"team": "ORL"
+},
+{
+"pid": 201950,
+"name": "Jrue Holiday",
+"team": "POR"
+},
+{
+"pid": 203081,
+"name": "Damian Lillard",
+"team": "POR"
+},
+{
+"pid": 1630595,
+"name": "Cade Cunningham",
+"team": "DET"
+},
+{
+"pid": 201142,
+"name": "Kevin Durant",
+"team": "HOU"
+},
+{
+"pid": 1642349,
+"name": "Ajay Mitchell",
+"team": "OKC"
+},
+{
+"pid": 1627783,
+"name": "Pascal Siakam",
+"team": "IND"
+},
+{
+"pid": 203954,
+"name": "Joel Embiid",
+"team": "PHI"
+},
+{
+"pid": 1641739,
+"name": "Toumani Camara",
+"team": "POR"
+},
+{
+"pid": 1629627,
+"name": "Zion Williamson",
+"team": "NOP"
+},
+{
+"pid": 1626164,
+"name": "Devin Booker",
+"team": "PHX"
+},
+{
+"pid": 1630549,
+"name": "Day'Ron Sharpe",
+"team": "BKN"
+},
+{
+"pid": 1630194,
+"name": "Paul Reed",
+"team": "DET"
+},
+{
+"pid": 202331,
+"name": "Paul George",
+"team": "BOS"
+},
+{
+"pid": 1627750,
+"name": "Jamal Murray",
+"team": "DEN"
+},
+{
+"pid": 1628392,
+"name": "Isaiah Hartenstein",
+"team": "OKC"
+},
+{
+"pid": 1630596,
+"name": "Evan Mobley",
+"team": "CLE"
+},
+{
+"pid": 1630558,
+"name": "Davion Mitchell",
+"team": "MIA"
+},
+{
+"pid": 1642907,
+"name": "Cedric Coward",
+"team": "MEM"
+},
+{
+"pid": 1628374,
+"name": "Lauri Markkanen",
+"team": "UTA"
+},
+{
+"pid": 1630188,
+"name": "Jalen Smith",
+"team": "CHI"
+},
+{
+"pid": 1630228,
+"name": "Jonathan Kuminga",
+"team": "MIN"
+},
+{
+"pid": 1631117,
+"name": "Walker Kessler",
+"team": "LAL"
+},
+{
+"pid": 1630529,
+"name": "Herbert Jones",
+"team": "NOP"
+},
+{
+"pid": 1629731,
+"name": "Dean Wade",
+"team": "PHI"
+},
+{
+"pid": 1631128,
+"name": "Christian Braun",
+"team": "DEN"
+},
+{
+"pid": 201935,
+"name": "James Harden",
+"team": "CLE"
+},
+{
+"pid": 1630193,
+"name": "Immanuel Quickley",
+"team": "TOR"
+},
+{
+"pid": 1641744,
+"name": "Zach Edey",
+"team": "MEM"
+},
+{
+"pid": 1630578,
+"name": "Alperen Sengun",
+"team": "HOU"
+},
+{
+"pid": 1641764,
+"name": "Brandin Podziemski",
+"team": "GSW"
+},
+{
+"pid": 1630183,
+"name": "Jaden McDaniels",
+"team": "MIN"
+},
+{
+"pid": 1629660,
+"name": "Ty Jerome",
+"team": "MEM"
+},
+{
+"pid": 1629661,
+"name": "Cameron Johnson",
+"team": "DEN"
+},
+{
+"pid": 1629008,
+"name": "Michael Porter Jr.",
+"team": "BKN"
+},
+{
+"pid": 1631221,
+"name": "Collin Gillespie",
+"team": "PHX"
+},
+{
+"pid": 1630577,
+"name": "Julian Champagnie",
+"team": "SAS"
+},
+{
+"pid": 1627734,
+"name": "Domantas Sabonis",
+"team": "SAC"
+},
+{
+"pid": 1629638,
+"name": "Nickeil Alexander-Walker",
+"team": "ATL"
+},
+{
+"pid": 1630166,
+"name": "Deni Avdija",
+"team": "POR"
+},
+{
+"pid": 2544,
+"name": "LeBron James",
+"team": "PHI"
+},
+{
+"pid": 203932,
+"name": "Aaron Gordon",
+"team": "DEN"
+},
+{
+"pid": 1630573,
+"name": "Sam Hauser",
+"team": "BOS"
+},
+{
+"pid": 1628976,
+"name": "Wendell Carter Jr.",
+"team": "ORL"
+},
+{
+"pid": 1628969,
+"name": "Mikal Bridges",
+"team": "NYK"
+},
+{
+"pid": 1629013,
+"name": "Landry Shamet",
+"team": "NYK"
+},
+{
+"pid": 1630178,
+"name": "Tyrese Maxey",
+"team": "PHI"
+},
+{
+"pid": 1628404,
+"name": "Josh Hart",
+"team": "NYK"
+},
+{
+"pid": 1628973,
+"name": "Jalen Brunson",
+"team": "NYK"
+},
+{
+"pid": 1630168,
+"name": "Onyeka Okongwu",
+"team": "ATL"
+},
+{
+"pid": 1627751,
+"name": "Jakob Poeltl",
+"team": "TOR"
+},
+{
+"pid": 1630162,
+"name": "Anthony Edwards",
+"team": "MIN"
+},
+{
+"pid": 1642867,
+"name": "Collin Murray-Boyles",
+"team": "TOR"
+},
+{
+"pid": 1630692,
+"name": "Jordan Goodwin",
+"team": "PHX"
+},
+{
+"pid": 1643512,
+"name": "Allen Graves",
+"team": "TOR"
+},
+{
+"pid": 1642285,
+"name": "Cam Spencer",
+"team": "MEM"
+},
+{
+"pid": 1642264,
+"name": "Stephon Castle",
+"team": "SAS"
+},
+{
+"pid": 1630202,
+"name": "Payton Pritchard",
+"team": "BOS"
+},
+{
+"pid": 1629750,
+"name": "Javonte Green",
+"team": "DET"
+},
+{
+"pid": 203935,
+"name": "Marcus Smart",
+"team": "HOU"
+},
+{
+"pid": 1630598,
+"name": "Aaron Wiggins",
+"team": "ATL"
+},
+{
+"pid": 1630530,
+"name": "Trey Murphy III",
+"team": "NOP"
+},
+{
+"pid": 1631106,
+"name": "Tari Eason",
+"team": "HOU"
+},
+{
+"pid": 1641706,
+"name": "Brandon Miller",
+"team": "CHA"
+},
+{
+"pid": 1629655,
+"name": "Daniel Gafford",
+"team": "DAL"
+},
+{
+"pid": 1627739,
+"name": "Kris Dunn",
+"team": "LAC"
+},
+{
+"pid": 1626181,
+"name": "Norman Powell",
+"team": "CHI"
+},
+{
+"pid": 1629680,
+"name": "Matisse Thybulle",
+"team": "LAL"
+},
+{
+"pid": 1627884,
+"name": "Derrick Jones Jr.",
+"team": "LAC"
+},
+{
+"pid": 1628989,
+"name": "Kevin Huerter",
+"team": "DET"
+},
+{
+"pid": 1642866,
+"name": "Joan Beringer",
+"team": "MIN"
+},
+{
+"pid": 1629027,
+"name": "Trae Young",
+"team": "WAS"
+},
+{
+"pid": 1629048,
+"name": "Goga Bitadze",
+"team": "ORL"
+},
+{
+"pid": 1631114,
+"name": "Jalen Williams",
+"team": "OKC"
+},
+{
+"pid": 1630241,
+"name": "Sam Merrill",
+"team": "CLE"
+},
+{
+"pid": 203944,
+"name": "Julius Randle",
+"team": "BKN"
+},
+{
+"pid": 1630198,
+"name": "Isaiah Joe",
+"team": "DET"
+},
+{
+"pid": 1628415,
+"name": "Dillon Brooks",
+"team": "PHX"
+},
+{
+"pid": 1641796,
+"name": "Pelle Larsson",
+"team": "MIA"
+},
+{
+"pid": 1630572,
+"name": "Sandro Mamukelashvili",
+"team": "LAL"
+},
+{
+"pid": 1641717,
+"name": "Cason Wallace",
+"team": "OKC"
+},
+{
+"pid": 1626168,
+"name": "Trey Lyles",
+"team": "MIN"
+},
+{
+"pid": 1629130,
+"name": "Duncan Robinson",
+"team": "DET"
+},
+{
+"pid": 1627826,
+"name": "Ivica Zubac",
+"team": "IND"
+},
+{
+"pid": 1630591,
+"name": "Jalen Suggs",
+"team": "ORL"
+},
+{
+"pid": 1631105,
+"name": "Jalen Duren",
+"team": "DET"
+},
+{
+"pid": 1629675,
+"name": "Naz Reid",
+"team": "CHA"
+},
+{
+"pid": 1631095,
+"name": "Jabari Smith Jr.",
+"team": "HOU"
+},
+{
+"pid": 1628960,
+"name": "Grayson Allen",
+"team": "CHA"
+},
+{
+"pid": 1630540,
+"name": "Miles McBride",
+"team": "NYK"
+},
+{
+"pid": 1631200,
+"name": "Kris Murray",
+"team": "MEM"
+},
+{
+"pid": 1643408,
+"name": "Darryn Peterson",
+"team": "UTA"
+},
+{
+"pid": 1629057,
+"name": "Robert Williams III",
+"team": "POR"
+},
+{
+"pid": 1628991,
+"name": "Jaren Jackson Jr.",
+"team": "UTA"
+},
+{
+"pid": 1630245,
+"name": "Ayo Dosunmu",
+"team": "MIN"
+},
+{
+"pid": 1629011,
+"name": "Mitchell Robinson",
+"team": "BOS"
+},
+{
+"pid": 1642276,
+"name": "Kel'el Ware",
+"team": "MIL"
+},
+{
+"pid": 1627780,
+"name": "Gary Payton II",
+"team": "GSW"
+},
+{
+"pid": 1642345,
+"name": "Oso Ighodaro",
+"team": "PHX"
+},
+{
+"pid": 203994,
+"name": "Jusuf Nurkić",
+"team": "UTA"
+},
+{
+"pid": 1629628,
+"name": "RJ Barrett",
+"team": "TOR"
+},
+{
+"pid": 1643415,
+"name": "Brayden Burries",
+"team": "MIL"
+},
+{
+"pid": 201572,
+"name": "Brook Lopez",
+"team": "LAC"
+},
+{
+"pid": 1630170,
+"name": "Devin Vassell",
+"team": "SAS"
+},
+{
+"pid": 1629632,
+"name": "Coby White",
+"team": "CHA"
+},
+{
+"pid": 1628970,
+"name": "Miles Bridges",
+"team": "PHX"
+},
+{
+"pid": 203500,
+"name": "Steven Adams",
+"team": "HOU"
+},
+{
+"pid": 1642377,
+"name": "Jaylen Wells",
+"team": "MEM"
+},
+{
+"pid": 1641783,
+"name": "Tristan da Silva",
+"team": "ORL"
+},
+{
+"pid": 1630611,
+"name": "Gui Santos",
+"team": "GSW"
+},
+{
+"pid": 1626167,
+"name": "Myles Turner",
+"team": "MIL"
+},
+{
+"pid": 1629001,
+"name": "De'Anthony Melton",
+"team": "GSW"
+},
+{
+"pid": 1628436,
+"name": "Luke Kornet",
+"team": "SAS"
+},
+{
+"pid": 1629023,
+"name": "P.J. Washington",
+"team": "DAL"
+},
+{
+"pid": 1630174,
+"name": "Aaron Nesmith",
+"team": "IND"
+},
+{
+"pid": 1631245,
+"name": "Quenton Jackson",
+"team": "IND"
+},
+{
+"pid": 1631222,
+"name": "Jake LaRavia",
+"team": "LAL"
+},
+{
+"pid": 1630200,
+"name": "Tre Jones",
+"team": "CHI"
+},
+{
+"pid": 203484,
+"name": "Kentavious Caldwell-Pope",
+"team": "PHI"
+},
+{
+"pid": 1643409,
+"name": "Cameron Boozer",
+"team": "MEM"
+},
+{
+"pid": 203991,
+"name": "Clint Capela",
+"team": "HOU"
+},
+{
+"pid": 1642347,
+"name": "Jamal Shead",
+"team": "TOR"
+},
+{
+"pid": 1643544,
+"name": "Zuby Ejiofor",
+"team": "ATL"
+},
+{
+"pid": 1630167,
+"name": "Obi Toppin",
+"team": "IND"
+},
+{
+"pid": 1629006,
+"name": "Josh Okogie",
+"team": "UTA"
+},
+{
+"pid": 1631157,
+"name": "Ryan Rollins",
+"team": "MIL"
+},
+{
+"pid": 1630551,
+"name": "Justin Champagnie",
+"team": "WAS"
+},
+{
+"pid": 1630568,
+"name": "Luka Garza",
+"team": "BOS"
+},
+{
+"pid": 1641740,
+"name": "Jaylen Clark",
+"team": "MIN"
+},
+{
+"pid": 1631165,
+"name": "Keon Ellis",
+"team": "BKN"
+},
+{
+"pid": 1629004,
+"name": "Svi Mykhailiuk",
+"team": "UTA"
+},
+{
+"pid": 1627759,
+"name": "Jaylen Brown",
+"team": "PHI"
+},
+{
+"pid": 1641771,
+"name": "Jalen Slawson",
+"team": "IND"
+},
+{
+"pid": 1630543,
+"name": "Isaiah Jackson",
+"team": "LAC"
+},
+{
+"pid": 1631260,
+"name": "AJ Green",
+"team": "MIL"
+},
+{
+"pid": 1629636,
+"name": "Darius Garland",
+"team": "LAC"
+},
+{
+"pid": 1642864,
+"name": "Hugo González",
+"team": "BOS"
+},
+{
+"pid": 1631099,
+"name": "Keegan Murray",
+"team": "SAC"
+},
+{
+"pid": 1642928,
+"name": "Dylan Cardwell",
+"team": "SAC"
+},
+{
+"pid": 1629639,
+"name": "Tyler Herro",
+"team": "MIL"
+},
+{
+"pid": 203468,
+"name": "CJ McCollum",
+"team": "ATL"
+},
+{
+"pid": 1643509,
+"name": "Meleek Thomas",
+"team": "CLE"
+},
+{
+"pid": 1630631,
+"name": "Jose Alvarado",
+"team": "NYK"
+},
+{
+"pid": 1642346,
+"name": "Ryan Dunn",
+"team": "PHX"
+},
+{
+"pid": 1629630,
+"name": "Ja Morant",
+"team": "POR"
+},
+{
+"pid": 1627749,
+"name": "Dejounte Murray",
+"team": "NOP"
+},
+{
+"pid": 1629637,
+"name": "Jaxson Hayes",
+"team": "UTA"
+},
+{
+"pid": 1630581,
+"name": "Josh Giddey",
+"team": "CHI"
+},
+{
+"pid": 1641707,
+"name": "Taylor Hendricks",
+"team": "MEM"
+},
+{
+"pid": 1630182,
+"name": "Josh Green",
+"team": "UTA"
+},
+{
+"pid": 1631248,
+"name": "Baylor Scheierman",
+"team": "BOS"
+},
+{
+"pid": 1631119,
+"name": "Jaylin Williams",
+"team": "OKC"
+},
+{
+"pid": 1641710,
+"name": "Anthony Black",
+"team": "ORL"
+},
+{
+"pid": 201143,
+"name": "Al Horford",
+"team": "GSW"
+},
+{
+"pid": 1629614,
+"name": "Andrew Nembhard",
+"team": "IND"
+},
+{
+"pid": 1629026,
+"name": "Kenrich Williams",
+"team": "OKC"
+},
+{
+"pid": 1643516,
+"name": "Morez Johnson Jr.",
+"team": "DAL"
+},
+{
+"pid": 1629684,
+"name": "Grant Williams",
+"team": "CHA"
+},
+{
+"pid": 1628964,
+"name": "Mo Bamba",
+"team": "UTA"
+},
+{
+"pid": 1630538,
+"name": "Bones Hyland",
+"team": "MIN"
+},
+{
+"pid": 1630552,
+"name": "Jalen Johnson",
+"team": "ATL"
+},
+{
+"pid": 1629622,
+"name": "Max Strus",
+"team": "LAC"
+},
+{
+"pid": 1631230,
+"name": "Dominick Barlow",
+"team": "PHI"
+},
+{
+"pid": 1642855,
+"name": "Noa Essengue",
+"team": "CHI"
+},
+{
+"pid": 1642066,
+"name": "Myron Gardner",
+"team": "MIA"
+},
+{
+"pid": 1642273,
+"name": "Kyshawn George",
+"team": "WAS"
+},
+{
+"pid": 1629652,
+"name": "Luguentz Dort",
+"team": "ATL"
+},
+{
+"pid": 1643552,
+"name": "Braden Smith",
+"team": "IND"
+},
+{
+"pid": 1641750,
+"name": "Ryan Kalkbrenner",
+"team": "CHA"
+},
+{
+"pid": 1642851,
+"name": "Kon Knueppel",
+"team": "CHA"
+},
+{
+"pid": 201144,
+"name": "Mike Conley",
+"team": "BOS"
+},
+{
+"pid": 203110,
+"name": "Draymond Green",
+"team": "GSW"
+},
+{
+"pid": 1642450,
+"name": "Daniss Jenkins",
+"team": "DET"
+},
+{
+"pid": 1642883,
+"name": "Sion James",
+"team": "CHA"
+},
+{
+"pid": 1641989,
+"name": "Elijah Harkless",
+"team": "DET"
+},
+{
+"pid": 1630590,
+"name": "Scotty Pippen Jr.",
+"team": "MEM"
+},
+{
+"pid": 1642874,
+"name": "Danny Wolf",
+"team": "BKN"
+},
+{
+"pid": 1628379,
+"name": "Luke Kennard",
+"team": "PHX"
+},
+{
+"pid": 1629646,
+"name": "Charles Bassey",
+"team": "GSW"
+},
+{
+"pid": 1642892,
+"name": "Bennett Stirtz",
+"team": "OKC"
+},
+{
+"pid": 1642914,
+"name": "Javon Small",
+"team": "MEM"
+},
+{
+"pid": 1643407,
+"name": "AJ Dybantsa",
+"team": "WAS"
+},
+{
+"pid": 1643637,
+"name": "Jaylin Sellers",
+"team": "CHI"
+},
+{
+"pid": 1630230,
+"name": "Naji Marshall",
+"team": "DAL"
+},
+{
+"pid": 1626162,
+"name": "Kelly Oubre Jr.",
+"team": "IND"
+},
+{
+"pid": 203903,
+"name": "Jordan Clarkson",
+"team": "NYK"
+},
+{
+"pid": 1629645,
+"name": "Kevin Porter Jr.",
+"team": "ORL"
+},
+{
+"pid": 1627742,
+"name": "Brandon Ingram",
+"team": "LAC"
+},
+{
+"pid": 1629640,
+"name": "Keldon Johnson",
+"team": "SAS"
+},
+{
+"pid": 1641842,
+"name": "Ronald Holland II",
+"team": "DET"
+},
+{
+"pid": 1626172,
+"name": "Kevon Looney",
+"team": "LAL"
+},
+{
+"pid": 1630180,
+"name": "Saddiq Bey",
+"team": "NOP"
+},
+{
+"pid": 1641737,
+"name": "Adem Bona",
+"team": "PHI"
+},
+{
+"pid": 1642857,
+"name": "Kasparas Jakučionis",
+"team": "MIL"
+},
+{
+"pid": 1629656,
+"name": "Quentin Grimes",
+"team": "LAL"
+},
+{
+"pid": 1630696,
+"name": "Dru Smith",
+"team": "MIA"
+},
+{
+"pid": 203992,
+"name": "Bogdan Bogdanović",
+"team": "HOU"
+},
+{
+"pid": 1631170,
+"name": "Jaime Jaquez Jr.",
+"team": "MIL"
+},
+{
+"pid": 1628381,
+"name": "John Collins",
+"team": "DET"
+},
+{
+"pid": 1630173,
+"name": "Precious Achiuwa",
+"team": "SAC"
+},
+{
+"pid": 1627741,
+"name": "Buddy Hield",
+"team": "CHI"
+},
+{
+"pid": 1642271,
+"name": "Kyle Filipowski",
+"team": "UTA"
+},
+{
+"pid": 1630583,
+"name": "Santi Aldama",
+"team": "DAL"
+},
+{
+"pid": 1641775,
+"name": "Jordan Walsh",
+"team": "BOS"
+},
+{
+"pid": 1642920,
+"name": "Kobe Sanders",
+"team": "LAC"
+},
+{
+"pid": 1628418,
+"name": "Thomas Bryant",
+"team": "CLE"
+},
+{
+"pid": 1630643,
+"name": "Jay Huff",
+"team": "IND"
+},
+{
+"pid": 1631094,
+"name": "Paolo Banchero",
+"team": "ORL"
+},
+{
+"pid": 1629020,
+"name": "Jarred Vanderbilt",
+"team": "LAL"
+},
+{
+"pid": 1627777,
+"name": "Georges Niang",
+"team": "GSW"
+},
+{
+"pid": 1628997,
+"name": "Caleb Martin",
+"team": "DAL"
+},
+{
+"pid": 1631255,
+"name": "Karlo Matković",
+"team": "NOP"
+},
+{
+"pid": 1642278,
+"name": "Tyler Kolek",
+"team": "NYK"
+},
+{
+"pid": 1641807,
+"name": "Norchad Omier",
+"team": "CLE"
+},
+{
+"pid": 1626171,
+"name": "Bobby Portis Jr.",
+"team": "MIA"
+},
+{
+"pid": 1629162,
+"name": "Jordan McLaughlin",
+"team": "SAS"
+},
+{
+"pid": 1629111,
+"name": "Jock Landale",
+"team": "ATL"
+},
+{
+"pid": 1631323,
+"name": "Simone Fontecchio",
+"team": "MIA"
+},
+{
+"pid": 1631159,
+"name": "Leonard Miller",
+"team": "CHI"
+},
+{
+"pid": 1643410,
+"name": "Caleb Wilson",
+"team": "CHI"
+},
+{
+"pid": 1643530,
+"name": "Aday Mara",
+"team": "OKC"
+},
+{
+"pid": 1641778,
+"name": "Leaky Black",
+"team": "SAC"
+},
+{
+"pid": 1626204,
+"name": "Larry Nance Jr.",
+"team": "IND"
+},
+{
+"pid": 1631133,
+"name": "Jabari Walker",
+"team": "PHI"
+},
+{
+"pid": 1641854,
+"name": "Craig Porter Jr.",
+"team": "CLE"
+},
+{
+"pid": 1627827,
+"name": "Dorian Finney-Smith",
+"team": "ATL"
+},
+{
+"pid": 202696,
+"name": "Nikola Vučević",
+"team": "ORL"
+},
+{
+"pid": 1631169,
+"name": "Josh Minott",
+"team": "BKN"
+},
+{
+"pid": 1643553,
+"name": "Ryan Conwell",
+"team": "MIA"
+},
+{
+"pid": 203083,
+"name": "Andre Drummond",
+"team": "NYK"
+},
+{
+"pid": 1642400,
+"name": "Tristan Enaruna",
+"team": "CLE"
+},
+{
+"pid": 204456,
+"name": "T.J. McConnell",
+"team": "IND"
+},
+{
+"pid": 1631218,
+"name": "Trayce Jackson-Davis",
+"team": "TOR"
+},
+{
+"pid": 1628370,
+"name": "Malik Monk",
+"team": "SAC"
+},
+{
+"pid": 1629060,
+"name": "Rui Hachimura",
+"team": "LAC"
+},
+{
+"pid": 1630619,
+"name": "Moussa Cisse",
+"team": "DAL"
+},
+{
+"pid": 1631131,
+"name": "Oscar Tshiebwe",
+"team": "HOU"
+},
+{
+"pid": 1642853,
+"name": "Rasheer Fleming",
+"team": "PHX"
+},
+{
+"pid": 1628396,
+"name": "Tony Bradley",
+"team": "UTA"
+},
+{
+"pid": 1630249,
+"name": "Vít Krejčí",
+"team": "POR"
+},
+{
+"pid": 1630557,
+"name": "Corey Kispert",
+"team": "ATL"
+},
+{
+"pid": 1628380,
+"name": "Zach Collins",
+"team": "CHI"
+},
+{
+"pid": 1641761,
+"name": "Grant Nelson",
+"team": "BKN"
+},
+{
+"pid": 1631250,
+"name": "Pete Nance",
+"team": "MIL"
+},
+{
+"pid": 1626220,
+"name": "Royce O'Neale",
+"team": "CHA"
+},
+{
+"pid": 1642269,
+"name": "Devin Carter",
+"team": "BOS"
+},
+{
+"pid": 1630533,
+"name": "Ziaire Williams",
+"team": "LAL"
+},
+{
+"pid": 1629012,
+"name": "Collin Sexton",
+"team": "LAL"
+},
+{
+"pid": 1642419,
+"name": "Jamison Battle",
+"team": "TOR"
+},
+{
+"pid": 1642863,
+"name": "Khaman Maluach",
+"team": "PHX"
+},
+{
+"pid": 203937,
+"name": "Kyle Anderson",
+"team": "TOR"
+},
+{
+"pid": 1642856,
+"name": "Egor Dëmin",
+"team": "BKN"
+},
+{
+"pid": 1643633,
+"name": "Graham Ike",
+"team": "GSW"
+},
+{
+"pid": 203897,
+"name": "Zach LaVine",
+"team": "SAC"
+},
+{
+"pid": 1629631,
+"name": "De'Andre Hunter",
+"team": "SAC"
+},
+{
+"pid": 1642877,
+"name": "Micah Peavy",
+"team": "OKC"
+},
+{
+"pid": 1643721,
+"name": "Carson Cooper",
+"team": "LAL"
+},
+{
+"pid": 203486,
+"name": "Mason Plumlee",
+"team": "SAC"
+},
+{
+"pid": 1642281,
+"name": "Jaylon Tyson",
+"team": "CLE"
+},
+{
+"pid": 1642352,
+"name": "Keshad Johnson",
+"team": "MIA"
+},
+{
+"pid": 1643591,
+"name": "Tobe Awaka",
+"team": "CHI"
+},
+{
+"pid": 1643520,
+"name": "Koa Peat",
+"team": "PHX"
+},
+{
+"pid": 203501,
+"name": "Tim Hardaway Jr.",
+"team": "MIA"
+},
+{
+"pid": 1629651,
+"name": "Nic Claxton",
+"team": "CHI"
+},
+{
+"pid": 1631207,
+"name": "Dalen Terry",
+"team": "OKC"
+},
+{
+"pid": 1642854,
+"name": "Asa Newell",
+"team": "ATL"
+},
+{
+"pid": 1643567,
+"name": "Emanuel Sharp",
+"team": "SAC"
+},
+{
+"pid": 1643588,
+"name": "Tobi Lawal",
+"team": "DAL"
+},
+{
+"pid": 1630171,
+"name": "Isaac Okoro",
+"team": "CHI"
+},
+{
+"pid": 1642846,
+"name": "Ace Bailey",
+"team": "UTA"
+},
+{
+"pid": 1642878,
+"name": "Tyrese Proctor",
+"team": "CLE"
+},
+{
+"pid": 1643536,
+"name": "Ebuka Okorie",
+"team": "DET"
+},
+{
+"pid": 1641767,
+"name": "Ben Sheppard",
+"team": "IND"
+},
+{
+"pid": 1628963,
+"name": "Marvin Bagley III",
+"team": "DEN"
+},
+{
+"pid": 1629618,
+"name": "Jalen Pickett",
+"team": "LAC"
+},
+{
+"pid": 1642881,
+"name": "Bogoljub Marković",
+"team": "MIL"
+},
+{
+"pid": 1642954,
+"name": "Will Richard",
+"team": "GSW"
+},
+{
+"pid": 1643548,
+"name": "Tyler Bilodeau",
+"team": "BKN"
+},
+{
+"pid": 1643590,
+"name": "Felix Okpara",
+"team": "WAS"
+},
+{
+"pid": 1627747,
+"name": "Caris LeVert",
+"team": "MIL"
+},
+{
+"pid": 1642911,
+"name": "Rocco Zikarsky",
+"team": "MIN"
+},
+{
+"pid": 1643257,
+"name": "Jayson Kent",
+"team": "POR"
+},
+{
+"pid": 1643265,
+"name": "Jonas Aidoo",
+"team": "UTA"
+},
+{
+"pid": 1643640,
+"name": "Ernest Udeh Jr.",
+"team": "CLE"
+},
+{
+"pid": 1630191,
+"name": "Isaiah Stewart",
+"team": "MEM"
+},
+{
+"pid": 1631212,
+"name": "Peyton Watson",
+"team": "CLE"
+},
+{
+"pid": 1631215,
+"name": "Khalifa Diop",
+"team": "CLE"
+},
+{
+"pid": 1643052,
+"name": "Chaney Johnson",
+"team": "BKN"
+},
+{
+"pid": 1641780,
+"name": "Johni Broome",
+"team": "MIN"
+},
+{
+"pid": 1642357,
+"name": "David Jones Garcia",
+"team": "SAS"
+},
+{
+"pid": 1642927,
+"name": "Nate Bittle",
+"team": "TOR"
+},
+{
+"pid": 1643510,
+"name": "Karim López",
+"team": "MEM"
+},
+{
+"pid": 1643538,
+"name": "Joshua Jefferson",
+"team": "BKN"
+},
+{
+"pid": 1643589,
+"name": "Tyler Nickel",
+"team": "NYK"
+},
+{
+"pid": 1643621,
+"name": "Tre Donaldson",
+"team": "MIA"
+},
+{
+"pid": 1641871,
+"name": "Duop Reath",
+"team": "PHX"
+},
+{
+"pid": 1642502,
+"name": "Malevy Leons",
+"team": "GSW"
+},
+{
+"pid": 1642912,
+"name": "Isaiah Evans",
+"team": "MIN"
+},
+{
+"pid": 1643113,
+"name": "Zack Austin",
+"team": "CLE"
+},
+{
+"pid": 1643418,
+"name": "Cameron Carr",
+"team": "LAL"
+},
+{
+"pid": 1643568,
+"name": "Nick Martinelli",
+"team": "LAC"
+},
+{
+"pid": 1630256,
+"name": "Jae'Sean Tate",
+"team": "HOU"
+},
+{
+"pid": 1631123,
+"name": "Jamaree Bouyea",
+"team": "PHX"
+},
+{
+"pid": 1642910,
+"name": "John Tonje",
+"team": "POR"
+},
+{
+"pid": 1643024,
+"name": "Chris Mañon",
+"team": "LAL"
+},
+{
+"pid": 1643547,
+"name": "Sergio de Larrea",
+"team": "DAL"
+},
+{
+"pid": 1627752,
+"name": "Taurean Prince",
+"team": "DET"
+},
+{
+"pid": 1641869,
+"name": "Malachi Smith",
+"team": "TOR"
+},
+{
+"pid": 203084,
+"name": "Harrison Barnes",
+"team": "SAS"
+},
+{
+"pid": 1629028,
+"name": "Deandre Ayton",
+"team": "WAS"
+},
+{
+"pid": 1630658,
+"name": "Colin Castleton",
+"team": "ORL"
+},
+{
+"pid": 1631121,
+"name": "Bryce McGowens",
+"team": "NOP"
+},
+{
+"pid": 1642885,
+"name": "Mohamed Diawara",
+"team": "NYK"
+},
+{
+"pid": 1643551,
+"name": "Ja'Kobi Gillespie",
+"team": "SAS"
+},
+{
+"pid": 1643558,
+"name": "Jaden Bradley",
+"team": "TOR"
+},
+{
+"pid": 1629021,
+"name": "Moritz Wagner",
+"team": "BKN"
+},
+{
+"pid": 1642394,
+"name": "Baba Miller",
+"team": "LAC"
+},
+{
+"pid": 1643738,
+"name": "Malik Dia",
+"team": "NOP"
+},
+{
+"pid": 1630264,
+"name": "Anthony Gill",
+"team": "WAS"
+},
+{
+"pid": 1630695,
+"name": "Micah Potter",
+"team": "POR"
+},
+{
+"pid": 1642484,
+"name": "RayJ Dennis",
+"team": "ATL"
+},
+{
+"pid": 1628975,
+"name": "Jevon Carter",
+"team": "ORL"
+},
+{
+"pid": 1630311,
+"name": "Pat Spencer",
+"team": "PHX"
+},
+{
+"pid": 1630545,
+"name": "Terrence Shannon Jr",
+"team": "MIN"
+},
+{
+"pid": 1641747,
+"name": "DaRon Holmes II",
+"team": "DEN"
+},
+{
+"pid": 1642350,
+"name": "Trevon Brazile",
+"team": "DEN"
+},
+{
+"pid": 1642363,
+"name": "Nique Clifford",
+"team": "OKC"
+},
+{
+"pid": 201942,
+"name": "DeMar DeRozan",
+"team": "DEN"
+},
+{
+"pid": 203114,
+"name": "Khris Middleton",
+"team": "WAS"
+},
+{
+"pid": 1642434,
+"name": "Riley Minix",
+"team": "CLE"
+},
+{
+"pid": 1642949,
+"name": "Yanic Konan Niederhäuser",
+"team": "LAC"
+},
+{
+"pid": 1630314,
+"name": "Brandon Williams",
+"team": "GSW"
+},
+{
+"pid": 1631204,
+"name": "Marcus Sasser",
+"team": "DAL"
+},
+{
+"pid": 1642882,
+"name": "Julian Reese",
+"team": "NOP"
+},
+{
+"pid": 1642918,
+"name": "Alijah Martin",
+"team": "TOR"
+},
+{
+"pid": 1643018,
+"name": "LJ Cryer",
+"team": "GSW"
+},
+{
+"pid": 1643555,
+"name": "Jaron Pierre Jr.",
+"team": "NOP"
+},
+{
+"pid": 1643717,
+"name": "Josh Dix",
+"team": "OKC"
+},
+{
+"pid": 1642862,
+"name": "Liam McNeeley",
+"team": "CHA"
+},
+{
+"pid": 1642959,
+"name": "Chris Youngblood",
+"team": "POR"
+},
+{
+"pid": 1643570,
+"name": "Bruce Thornton",
+"team": "HOU"
+},
+{
+"pid": 1629611,
+"name": "Terance Mann",
+"team": "BKN"
+},
+{
+"pid": 1642403,
+"name": "Isaac Jones",
+"team": "DET"
+},
+{
+"pid": 1642449,
+"name": "Tolu Smith",
+"team": "DET"
+},
+{
+"pid": 1630192,
+"name": "Zeke Nnaji",
+"team": "DEN"
+},
+{
+"pid": 1631199,
+"name": "Ron Harper Jr.",
+"team": "BOS"
+},
+{
+"pid": 1642384,
+"name": "Isaiah Crawford",
+"team": "HOU"
+},
+{
+"pid": 1642876,
+"name": "Adou Thiero",
+"team": "LAL"
+},
+{
+"pid": 1642355,
+"name": "Bronny James",
+"team": "LAL"
+},
+{
+"pid": 1642389,
+"name": "Zyon Pullin",
+"team": "MIN"
+},
+{
+"pid": 1631342,
+"name": "Daeqwon Plowden",
+"team": "SAC"
+},
+{
+"pid": 1642366,
+"name": "Quinten Post",
+"team": "MEM"
+},
+{
+"pid": 1629605,
+"name": "Tacko Fall",
+"team": "PHI"
+},
+{
+"pid": 1642259,
+"name": "Alex Sarr",
+"team": "WAS"
+},
+{
+"pid": 1643133,
+"name": "Lawson Lovering",
+"team": "MEM"
+},
+{
+"pid": 1641765,
+"name": "Olivier-Maxence Prosper",
+"team": "MEM"
+},
+{
+"pid": 1629014,
+"name": "Anfernee Simons",
+"team": "PHI"
+},
+{
+"pid": 1641724,
+"name": "Jett Howard",
+"team": "DAL"
+},
+{
+"pid": 1642404,
+"name": "Chaz Lanier",
+"team": "DET"
+},
+{
+"pid": 1631457,
+"name": "Alex Morales",
+"team": "ORL"
+},
+{
+"pid": 1642353,
+"name": "Cam Christie",
+"team": "LAC"
+},
+{
+"pid": 1641790,
+"name": "PJ Hall",
+"team": "CHA"
+},
+{
+"pid": 1642382,
+"name": "Branden Carlson",
+"team": "POR"
+},
+{
+"pid": 1641715,
+"name": "Cam Whitmore",
+"team": "DEN"
+},
+{
+"pid": 1643813,
+"name": "Alpha Diallo",
+"team": "DEN"
+},
+{
+"pid": 1630208,
+"name": "Nick Richards",
+"team": "MIA"
+},
+{
+"pid": 1642948,
+"name": "Ryan Nembhard",
+"team": "DEN"
+},
+{
+"pid": 1626209,
+"name": "Mario Hezonja",
+"team": "CLE"
+},
+{
+"pid": 202691,
+"name": "Klay Thompson",
+"team": "MIA"
+},
+{
+"pid": 1630702,
+"name": "Jaden Hardy",
+"team": "LAL"
+},
+{
+"pid": 201599,
+"name": "DeAndre Jordan",
+"team": "NOP"
+},
+{
+"pid": 1642348,
+"name": "Justin Edwards",
+"team": "PHI"
+},
+{
+"pid": 1642964,
+"name": "Brooks Barnhizer",
+"team": "OKC"
+},
+{
+"pid": 1631104,
+"name": "Blake Wesley",
+"team": "LAC"
+},
+{
+"pid": 1641824,
+"name": "Matas Buzelis",
+"team": "CHI"
+},
+{
+"pid": 1642261,
+"name": "Dalton Knecht",
+"team": "NYK"
+},
+{
+"pid": 1629216,
+"name": "Gabe Vincent",
+"team": "SAC"
+},
+{
+"pid": 1629673,
+"name": "Jordan Poole",
+"team": "NOP"
+},
+{
+"pid": 1642266,
+"name": "Ja'Kobe Walter",
+"team": "TOR"
+},
+{
+"pid": 1643542,
+"name": "Tarris Reed Jr.",
+"team": "SAS"
+},
+{
+"pid": 1643517,
+"name": "Dailyn Swain",
+"team": "CHI"
+},
+{
+"pid": 1631126,
+"name": "Caleb Love",
+"team": "PHI"
+},
+{
+"pid": 1642263,
+"name": "Reed Sheppard",
+"team": "HOU"
+},
+{
+"pid": 1642875,
+"name": "Maxime Raynaud",
+"team": "SAC"
+},
+{
+"pid": 1643515,
+"name": "Christian Anderson",
+"team": "CHA"
+},
+{
+"pid": 1642274,
+"name": "Yves Missi",
+"team": "NOP"
+},
+{
+"pid": 1642889,
+"name": "Labaron Philon Jr.",
+"team": "PHI"
+},
+{
+"pid": 1643419,
+"name": "Hannes Steinbach",
+"team": "CHA"
+},
+{
+"pid": 1631108,
+"name": "Max Christie",
+"team": "DAL"
+},
+{
+"pid": 1642852,
+"name": "Derik Queen",
+"team": "NOP"
+},
+{
+"pid": 1630544,
+"name": "Tre Mann",
+"team": "WAS"
+},
+{
+"pid": 1642461,
+"name": "Spencer Jones",
+"team": "DEN"
+},
+{
+"pid": 1631124,
+"name": "Julian Strawther",
+"team": "DEN"
+},
+{
+"pid": 1631107,
+"name": "Nikola Jović",
+"team": "MIA"
+},
+{
+"pid": 1642367,
+"name": "Jonathan Mogbo",
+"team": "SAC"
+},
+{
+"pid": 1643624,
+"name": "Bryce Hopkins",
+"team": "DEN"
+},
+{
+"pid": 1630570,
+"name": "Trendon Watford",
+"team": "NOP"
+},
+{
+"pid": 1642275,
+"name": "Tidjane Salaün",
+"team": "CHA"
+},
+{
+"pid": 203924,
+"name": "Jerami Grant",
+"team": "MEM"
+},
+{
+"pid": 1642879,
+"name": "Ben Saraf",
+"team": "BKN"
+},
+{
+"pid": 1642284,
+"name": "Alex Karaban",
+"team": "SAC"
+},
+{
+"pid": 1642942,
+"name": "Jahmai Mashack",
+"team": "MEM"
+},
+{
+"pid": 1643416,
+"name": "Chris Cenac Jr.",
+"team": "BOS"
+},
+{
+"pid": 1642358,
+"name": "AJ Johnson",
+"team": "NOP"
+},
+{
+"pid": 1642868,
+"name": "Carter Bryant",
+"team": "SAS"
+},
+{
+"pid": 1630172,
+"name": "Patrick Williams",
+"team": "CHI"
+},
+{
+"pid": 1630579,
+"name": "Jericho Sims",
+"team": "MIL"
+},
+{
+"pid": 1631288,
+"name": "Jamal Cain",
+"team": "ORL"
+},
+{
+"pid": 1642258,
+"name": "Zaccharie Risacher",
+"team": "DAL"
+},
+{
+"pid": 1626145,
+"name": "Tyus Jones",
+"team": "DEN"
+},
+{
+"pid": 1642262,
+"name": "Cody Williams",
+"team": "MIN"
+},
+{
+"pid": 1642359,
+"name": "Pacôme Dadiet",
+"team": "NYK"
+},
+{
+"pid": 1631321,
+"name": "Sidy Cissoko",
+"team": "POR"
+},
+{
+"pid": 1642905,
+"name": "Yang Hansen",
+"team": "POR"
+},
+{
+"pid": 1641711,
+"name": "Gradey Dick",
+"team": "LAC"
+},
+{
+"pid": 203952,
+"name": "Andrew Wiggins",
+"team": "MIA"
+},
+{
+"pid": 1643413,
+"name": "Keaton Wagler",
+"team": "LAC"
+},
+{
+"pid": 1641713,
+"name": "GG Jackson",
+"team": "MEM"
+},
+{
+"pid": 203471,
+"name": "Dennis Schröder",
+"team": "CHA"
+},
+{
+"pid": 1643412,
+"name": "Kingston Flemings",
+"team": "ATL"
+},
+{
+"pid": 1641738,
+"name": "Kobe Brown",
+"team": "IND"
+},
+{
+"pid": 1642859,
+"name": "Jase Richardson",
+"team": "ORL"
+},
+{
+"pid": 1642848,
+"name": "Tre Johnson",
+"team": "WAS"
+},
+{
+"pid": 1631097,
+"name": "Bennedict Mathurin",
+"team": "NOP"
+},
+{
+"pid": 1629018,
+"name": "Gary Trent Jr.",
+"team": "MIL"
+},
+{
+"pid": 1630164,
+"name": "James Wiseman",
+"team": "NYK"
+},
+{
+"pid": 1630224,
+"name": "Jalen Green",
+"team": "NOP"
+},
+{
+"pid": 1630560,
+"name": "Cam Thomas",
+"team": "UTA"
+},
+{
+"pid": 1642383,
+"name": "Walter Clayton Jr.",
+"team": "DAL"
+},
+{
+"pid": 1642962,
+"name": "Drake Powell",
+"team": "BKN"
+},
+{
+"pid": 1641712,
+"name": "Rayan Rupert",
+"team": "PHI"
+},
+{
+"pid": 1642260,
+"name": "Nikola Topić",
+"team": "OKC"
+},
+{
+"pid": 1641731,
+"name": "Bilal Coulibaly",
+"team": "WAS"
+},
+{
+"pid": 1643417,
+"name": "Nate Ament",
+"team": "MIL"
+},
+{
+"pid": 1631172,
+"name": "Ousmane Dieng",
+"team": "MIL"
+},
+{
+"pid": 1642860,
+"name": "Will Riley",
+"team": "WAS"
+},
+{
+"pid": 1643414,
+"name": "Mikel Brown Jr.",
+"team": "BKN"
+},
+{
+"pid": 1642849,
+"name": "Nolan Traore",
+"team": "BKN"
+},
+{
+"pid": 1642268,
+"name": "Isaiah Collier",
+"team": "UTA"
+},
+{
+"pid": 1641730,
+"name": "Noah Clowney",
+"team": "BKN"
+},
+{
+"pid": 1641718,
+"name": "Keyonte George",
+"team": "UTA"
+},
+{
+"pid": 1641729,
+"name": "Brice Sensabaugh",
+"team": "UTA"
+},
+{
+"pid": 1641716,
+"name": "Jarace Walker",
+"team": "IND"
+},
+{
+"pid": 1642267,
+"name": "Bub Carrington",
+"team": "WAS"
+},
+{
+"pid": 1630703,
+"name": "Scoot Henderson",
+"team": "POR"
+},
+{
+"pid": 1642272,
+"name": "Jared McCain",
+"team": "OKC"
+},
+{
+"pid": 1641722,
+"name": "Jordan Hawkins",
+"team": "CHI"
+},
+{
+"pid": 1642865,
+"name": "Yaxel Lendeborg",
+"team": "GSW"
+},
+{
+"pid": 1628398,
+"name": "Kyle Kuzma",
+"team": "MIL"
+},
+{
+"pid": 1642847,
+"name": "Jeremiah Fears",
+"team": "NOP"
+},
+{
+"pid": 1643411,
+"name": "Darius Acuff Jr.",
+"team": "SAC"
+}
+]
+}

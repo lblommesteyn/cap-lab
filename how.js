@@ -132,7 +132,11 @@
 
   /* ---------- value ---------- */
   const meta = window.DATA_META && window.DATA_META.value;
-  $("#hValue").innerHTML = `<p>Each player's value is <b>projected wins above a replacement-level player for the rest of this season</b>${meta ? `, from ${meta.model === "duncan-2" ? "DUNCAN, a player-impact model" : meta.model}, with ratings through ${E.niceDate(meta.through)}` : ""}. Below-replacement players count as zero, since a team can always play someone off the bench instead.</p>
+  const am = meta && meta.apm;
+  $("#hValue").innerHTML = `<p>Each player's value is <b>projected wins above a replacement-level player for the rest of this season</b>. It averages two ratings, both in points per 100 possessions:</p>
+    <ul class="h-rules"><li><b>Cap Lab APM</b> (adjusted plus-minus), built in-house from every possession this season${am ? `: ${am.games} games, ${am.stints.toLocaleString()} stretches with the same ten players on the floor` : ""}. It credits each player with how his team scored and allowed while he played, adjusting for teammates and opponents. Twenty games is a small sample, so ratings are pulled toward average (a ridge penalty chosen by testing on held-out games); it sharpens as the season goes on.</li>
+    <li><b>Box Plus/Minus</b> from <a href="https://www.basketball-reference.com/leagues/NBA_2027_advanced.html">Basketball-Reference</a>, which estimates the same thing from the box score. Players with few minutes are pulled toward average too.</li></ul>
+    <p>The average becomes wins with Basketball-Reference's own conversion: (rating + 2) × share of minutes × games left × 2.7. Below-replacement players count as zero, since a team can always play someone off the bench instead.</p>
     <div class="h-tags"><div><span class="real ok">even</span>no team gives up more than half a win</div><div><span class="real meh">tilted</span>one team gives up up to 1.5 wins</div><div><span class="real bad">one-sided</span>more than that</div></div>
     <p>Even only means even <i>this season</i>. It ignores age, contract length and draft picks, so a deal can be legal and even and still be one no team would make. Cap Lab flags the common reasons:</p>
     <ul class="h-rules"><li><b>Cornerstones stay put.</b> A top-10 pick from the last three drafts, or a team's best player, is never offered by another team unless you allow it.</li>
@@ -161,7 +165,7 @@
     `Official cap totals and dead money: Spotrac`,
     `Trade restrictions and repeat taxpayers: <a href="https://www.hoopsrumors.com/">Hoops Rumors</a>`,
     `Hard caps: JJNBA hard-cap tracker (Dec 7, 2026)`,
-    meta ? `Player value: ${meta.model} ratings through ${E.niceDate(meta.through)}` : "",
+    `Player value: Cap Lab APM from this season's play-by-play, plus <a href="https://www.basketball-reference.com/leagues/NBA_2027_advanced.html">Basketball-Reference BPM</a>${meta ? ` (built ${E.niceDate(meta.through)})` : ""}`,
     `Solver: <a href="https://github.com/Z3Prover/z3">z3</a> compiled to WebAssembly. Headshots: NBA.`,
   ].filter(Boolean).map((x) => `<li>${x}</li>`).join("");
 })();

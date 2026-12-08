@@ -7,7 +7,7 @@ and let a real SMT solver build the multi-team deals nobody else can.
 
 - **Trade Explorer.** Pick one or more players and your team. Cap Lab enumerates
   every legal package (up to 4 players out), excludes players who can't be traded
-  yet, and ranks the rest by value balance using DUNCAN wins. Protect players,
+  yet, and ranks the rest by value balance using rest-of-season wins (Cap Lab APM + BPM). Protect players,
   cap the package size, or preview the rules as of a later date.
 - **Deal builder (z3).** Lets players move in every direction between up to four
   teams and asks z3 for the fairest legal deal, or proves none exists. The SMT-LIB
@@ -32,7 +32,8 @@ and let a real SMT solver build the multi-team deals nobody else can.
 |---|---|---|
 | Rosters and salaries | Basketball-Reference | `sources/rosters_2026_27.json` |
 | Cap totals, dead money | Spotrac (via reedrosenbacher.com, 4 teams refreshed live) | `sources/cap_adjustments_2026_27.json` |
-| Player value | DUNCAN ratings from court-live | `sources/duncan_*.json` |
+| Player value | Cap Lab APM (ridge, from court-live play-by-play) averaged with Basketball-Reference BPM; built on the PC by `nba-cap-lint/data/value_build.py` | `sources/value_*.json` |
+| NBA person ids (headshots only) | NBA player list | `sources/nba_ids.json` |
 | Trade restrictions | Hoops Rumors (Dec 15, Jan 15, special dates) | `sources/rules_2026-27.json` |
 | Hard caps | JJNBA tracker (Dec 7, 2026) | `sources/rules_2026-27.json` |
 

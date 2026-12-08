@@ -5,7 +5,8 @@
 Inputs (sources/):
   rosters_2026_27.json        Basketball-Reference contracts (per-player salary)
   cap_adjustments_2026_27.json official cap salary + dead money (Spotrac)
-  duncan_*.json                DUNCAN player ratings from court-live (value: war_ros, ids)
+  nba_ids.json                 NBA person ids (name, team, id) for headshots
+  value_*.json                 player value: in-house APM (court-live play-by-play) + Basketball-Reference BPM
   nba_stats_2025-26.csv        fallback NBA person ids for headshots
   rules_2026-27.json           hard caps + per-player trade restrictions
 """
@@ -26,14 +27,30 @@ def norm(s):
 ros = json.load(open(os.path.join(SRC, "rosters_2026_27.json")))["teams"]
 adj = json.load(open(os.path.join(SRC, "cap_adjustments_2026_27.json")))["adjustments"]
 rules = json.load(open(os.path.join(SRC, "rules_2026-27.json")))
-duncan_file = sorted(glob.glob(os.path.join(SRC, "duncan_*.json")))[-1]
-dun = json.load(open(duncan_file))
+dun = json.load(open(os.path.join(SRC, "nba_ids.json")))     # NBA person ids only (headshots)
 
-# DUNCAN lookups: by (team, name) then name
+# NBA id lookups: by (team, name) then name
 by_team_name, by_name = {}, {}
 for p in dun["players"]:
     by_team_name[(p["team"], norm(p["name"]))] = p
     by_name.setdefault(norm(p["name"]), []).append(p)
+
+# player value: Cap Lab APM (ridge, from play-by-play) averaged with BPM, turned into
+# rest-of-season wins with Basketball-Reference's VORP conversion:
+#   rating = (BPM shrunk by minutes + APM) / 2
+#   wins = (rating + 2) * (minutes per game / 48) * (games left / 82) * 2.7
+val_file = sorted(glob.glob(os.path.join(SRC, "value_*.json")))[-1]
+val = json.load(open(val_file))
+apm_by_id = val["apm"]
+bpm_tn, bpm_n, team_gp = {}, {}, {}
+for r in val["bpm"]:
+    n = norm(r["name"])
+    if r["team"] in ("2TM", "3TM", "4TM"):
+        bpm_n[n] = r                                   # combined row wins for traded players
+    else:
+        bpm_tn[(r["team"], n)] = r
+        bpm_n.setdefault(n, r)
+        team_gp[r["team"]] = max(team_gp.get(r["team"], 0), r["g"])
 
 # fallback ids from the 2025-26 stats table
 ids = {}
@@ -60,9 +77,18 @@ for t, ps in ros.items():
         rec = {"player": p["player"], "salary": p["salary"]}
         pid = (d and d.get("pid")) or ids.get(n)
         if pid: rec["id"] = int(pid)
-        if d:
-            rec["v"] = round(d.get("war_ros", 0.0), 2)      # wins above replacement, rest of season
-            rec["r"] = round(d.get("duncan", 0.0), 2)       # per-100 impact rating
+        b = bpm_n.get(n) if n in bpm_n and bpm_n[n]["team"].endswith("TM") else (bpm_tn.get((t, n)) or bpm_n.get(n))
+        a = apm_by_id.get(str(pid)) if pid else None
+        if b and b["g"] > 0:
+            apm = a["apm"] if a else 0.0
+            bpm_s = b["bpm"] * b["mp"] / (b["mp"] + 300)        # small samples pulled toward average (300-minute prior)
+            rating = (bpm_s + apm) / 2
+            left = max(0, 82 - team_gp.get(t, max(team_gp.values())))
+            mpg = b["mp"] / b["g"]
+            rec["v"] = round((rating + 2) * (mpg / 48) * (left / 82) * 2.7, 2)   # wins above replacement, rest of season
+            rec["r"] = round(rating, 2)
+            rec["bpm"] = b["bpm"]
+            if a: rec["apm"] = a["apm"]
         else:
             no_value.append(f"{t} {p['player']}")
         c = con_by.get((t, n))
@@ -101,8 +127,8 @@ js += "window.RULES=%s;\n" % json.dumps({"hardCaps": rules["hard_caps"], "restri
                                           "repeaters": rules["repeaters"], "tax": rules["tax"]}, separators=(",", ":"))
 js += "window.DATA_META=%s;\n" % json.dumps({
     "season": "2026-27",
-    "value": {"model": dun.get("model_version"), "through": dun.get("ratings_through"),
-              "file": os.path.basename(duncan_file)}})
+    "value": {"model": "Cap Lab APM + BPM", "through": val["built"], "file": os.path.basename(val_file),
+              "apm": val["apm_meta"]}})
 open(OUT, "w").write(js)
 
 nplayers = sum(len(v) for v in teams.values())
@@ -111,5 +137,5 @@ print(f"players {nplayers} | with value {nplayers - len(no_value)} | with headsh
 print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in p)} | no contract row ({len(no_contract)}): {'; '.join(no_contract[:12])}")
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
-if no_value: print(f"no DUNCAN value ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
+if no_value: print(f"no value, no 2026-27 minutes ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
 print(f"wrote {OUT} ({os.path.getsize(OUT)} bytes)")

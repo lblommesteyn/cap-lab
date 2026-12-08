@@ -7,7 +7,7 @@
 
    Per-team constraints mirror engine.js: cap-room absorption, tiered / 100%
    matching, second-apron aggregation ban, hard-cap line, no-aggregation for
-   recently traded players. Value: DUNCAN wins (rest of season, floored at 0).
+   recently traded players. Value: rest-of-season wins from Cap Lab APM + BPM (floored at 0).
 
    Modes
      fairest. Binary-search the smallest W such that no other team loses more
