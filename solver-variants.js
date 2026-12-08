@@ -341,12 +341,14 @@ function render() {
   const root = $("#vroot"), isGet = GOAL === "get";
   const [view, wire, blurb] = isGet ? VIEWS[V] : GOAL_VIEWS[GOAL];
   root.className = "sv sv-" + (isGet ? V : GOAL);
-  $("#vtabs").style.visibility = isGet ? "" : "hidden";
-  const goalBar = `<div class="goalbar"><span>What are you trying to do?</span>${GOALS.map(([g, l]) => `<button class="${g === GOAL ? "on" : ""}" data-goal="${g}">${l}</button>`).join("")}</div>`;
+  $("#vtabs").style.display = "none";   // view tabs live under the goal bar now
+  const goalBar = `<div class="goalbar"><span>What are you trying to do?</span>${GOALS.map(([g, l]) => `<button class="${g === GOAL ? "on" : ""}" data-goal="${g}">${l}</button>`).join("")}</div>` +
+    (isGet ? `<nav class="vtabs vtabs-in" id="vtabsIn" aria-label="View">${[["d", "Teams"], ["a", "List"], ["b", "Map"], ["c", "Detail"]].map(([v, l]) => `<button data-v="${v}" class="${v === V ? "on" : ""}">${l}</button>`).join("")}</nav>` : "");
   root.innerHTML = goalBar + keepBar() + view() + EVEN_NOTE + (window.CAP_TODAY ? `<p class="note">Rules shown as of ${E.niceDate(window.CAP_TODAY)}. <a href="#" id="asToday">Back to today</a></p>` : "");
   $("#vblurb").textContent = blurb;
   root.querySelectorAll("[data-goal]").forEach((b) => (b.onclick = () => { GOAL = b.dataset.goal; gCache = null; gOpen = {}; window.capTrack && capTrack("goal_switch", { goal: GOAL }); history.replaceState(null, "", GOAL === "get" ? "#v=" + V : "#g=" + GOAL); render(); }));
   if (isGet) wireQuery(root);
+  root.querySelectorAll("#vtabsIn button").forEach((b) => (b.onclick = () => { V = b.dataset.v; window.capTrack && capTrack("variant_switch", { page: "solver", variant: V }); history.replaceState(null, "", "#v=" + V); render(); }));
   wireAsOf(root); wireBuilder(root); wireKeep(root); wire && wire(root);
   const at = $("#asToday"); if (at) at.onclick = (e) => { e.preventDefault(); window.CAP_TODAY = null; cache = null; dGrid = null; render(); };
   document.querySelectorAll("#vtabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === V));

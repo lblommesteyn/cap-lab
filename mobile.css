@@ -230,3 +230,7 @@ html.has-cl-nav .topbar,html.has-cl-nav .content{padding-left:var(--gut);padding
   .la-t td{vertical-align:middle}
   .la-t td.ck{padding-top:0;padding-bottom:0}
 }
+
+/* solver view tabs sit under the goal bar (they only apply to "Get a player") */
+.tmv .vtabs-in{display:inline-flex;margin:2px 0 14px}
+@media (max-width:760px){.tmv .vtabs-in{display:grid;grid-template-columns:repeat(4,1fr);width:100%;margin:0 0 10px}.tmv .vtabs-in button{justify-content:center}}
