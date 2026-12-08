@@ -1,12 +1,25 @@
 # Cap Lab
 
-An NBA salary-cap tool that **solves** for legal trades, not just checks them — the capability no other public trade machine has.
+Don't check one NBA trade — see **every** legal trade. A salary-cap tool that
+enumerates and visualizes the whole trade space, with a **real z3 SMT solver
+running in your browser**.
 
 **Live:** https://lblommesteyn.github.io/cap-lab/
 
-- **League** — every team's official 2026-27 cap salary (dead money + holds in, two-ways out), apron tier, and dead money.
-- **Trade Machine** — build a multi-team deal; it re-checks live and cites the CBA provision for every failing rule.
-- **Find a Trade** — state a goal and it *searches*: the cheapest legal package to acquire a player, or the largest salary a team could absorb.
-- **How it works** — the rules modeled, the validator-vs-solver distinction, and data provenance.
+- **Trade Explorer** — pick a target player and your team; it enumerates *every*
+  legal package (2-for-1, 3-for-1, …) as an expandable tree, with player photos.
+- **Deep search (z3)** — the actual z3 solver (WebAssembly, loaded on demand)
+  finds the *optimal* package by SMT optimization, and routes 3-team deals.
+- **League Cap Sheet** — official cap salary (dead money + holds in, two-ways out),
+  apron tiers, dead money; click a team for its roster.
+- **Trade Machine** — build a deal; the verdict is a rule tree, each check traced
+  to its CBA provision.
+- **How it works** — the rules, the solver, and honest data provenance.
 
-Static site, no backend: the engine (a JS port of the `nba-cap-lint` project) runs entirely in the browser. Rosters from Basketball-Reference; official cap totals and dead money from Spotrac. Accurate for apron classification and trade screening — not a dollar-exact cap sheet for a borderline ruling.
+Fully static — no backend. The cap engine (a JS port of the `nba-cap-lint`
+project) and z3 both run client-side. Rosters & salaries: Basketball-Reference;
+official cap totals & dead money: Spotrac; headshots: NBA. Accurate for apron
+classification and trade screening, not a to-the-dollar ruling on a borderline.
+
+z3's WASM needs cross-origin isolation, provided on GitHub Pages by
+`coi-serviceworker` (COEP credentialless, so NBA headshots still load). Chrome/Edge.

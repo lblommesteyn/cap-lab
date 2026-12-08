@@ -3,103 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cap Lab — NBA Salary Cap & Trade Solver (2026-27)</title>
-<meta name="description" content="An NBA salary-cap tool that doesn't just check trades — it solves for them. Apron-era rules, real 2026-27 rosters, every finding traced to the CBA.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="coi-serviceworker.js"></script>
+<title>Cap Lab — every NBA trade, solved</title>
+<meta name="description" content="Don't check one trade — see every legal trade. An NBA cap tool that enumerates and visualizes the whole trade space, with a real z3 solver in your browser.">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="hd">
-  <div class="hd-wrap">
-    <div class="brand">
-      <div class="mark">◗</div>
-      <div>
-        <div class="kicker">NBA SALARY CAP · 2026-27</div>
-        <h1>CAP&nbsp;LAB</h1>
-        <div class="sub">APRONS · TRADE MACHINE · <span class="hl">TRADE SOLVER</span></div>
-      </div>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="side-brand">
+      <div class="logo">◗</div>
+      <div><div class="logo-name">Cap Lab</div><div class="logo-sub">NBA · 2026-27</div></div>
     </div>
-    <div class="hd-meta" id="hdMeta"></div>
+    <nav class="side-nav" id="nav">
+      <button data-tab="explore" class="on">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span>Trade Explorer</span></button>
+      <button data-tab="league">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>League Cap Sheet</span></button>
+      <button data-tab="trade">
+        <svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+        <span>Trade Machine</span></button>
+      <button data-tab="how">
+        <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h9v18H6a2 2 0 01-2-2z"/><path d="M15 3h3a2 2 0 012 2v14a2 2 0 01-2 2h-3"/></svg>
+        <span>How it works</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="sf-row"><span>Rosters</span><b>Basketball-Reference</b></div>
+      <div class="sf-row"><span>Cap totals</span><b>Spotrac</b></div>
+      <div class="sf-row"><span>Solver</span><b>z3 · in-browser</b></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="content">
+
+      <!-- TRADE EXPLORER -->
+      <section id="tab-explore" class="tab on">
+        <div class="phead">
+          <h1>Trade Explorer</h1>
+          <p>The real question isn't “does this trade work?” — it's “<b>what are all the trades I could make?</b>” Pick a player and a team; we find every legal deal and lay them out.</p>
+        </div>
+        <div class="card explore-bar">
+          <div class="eb-field"><label>Target player</label><div id="xpWrap"></div></div>
+          <div class="eb-arrow">→</div>
+          <div class="eb-field"><label>Acquiring team</label><select id="xTeam"></select></div>
+          <button id="xRun" class="btn primary big">Find every trade</button>
+        </div>
+        <div id="xResult"></div>
+      </section>
+
+      <!-- LEAGUE -->
+      <section id="tab-league" class="tab">
+        <div class="phead"><h1>League Cap Sheet</h1>
+          <p>Official cap salary — dead money &amp; holds in, two-ways out. Click a team to see its roster.</p></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="pills" id="sortPills">
+          <button data-sort="salary" class="on">Cap salary</button>
+          <button data-sort="dead">Dead money</button>
+          <button data-sort="abbr">A–Z</button>
+          <button data-sort="space">Room to apron</button>
+        </div>
+        <div id="leagueTable"></div>
+        <p class="note" id="leagueNote"></p>
+      </section>
+
+      <!-- TRADE MACHINE -->
+      <section id="tab-trade" class="tab">
+        <div class="phead"><h1>Trade Machine</h1>
+          <p>Build a deal yourself. It re-checks live, and the verdict is a tree: every team, every rule, traced to the CBA.</p></div>
+        <div id="tradeTeams" class="trade-grid"></div>
+        <div class="trade-actions">
+          <button id="addTeam" class="btn ghost">+ Add team</button>
+          <button id="resetTrade" class="btn ghost">Reset</button>
+        </div>
+        <div id="tradeVerdict"></div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="tab-how" class="tab how"></section>
+    </div>
   </div>
-  <nav class="tabs" id="tabs">
-    <button data-tab="league" class="on">LEAGUE</button>
-    <button data-tab="trade">TRADE MACHINE</button>
-    <button data-tab="find">FIND A TRADE</button>
-    <button data-tab="how">HOW IT WORKS</button>
-  </nav>
-</header>
-
-<main>
-  <!-- LEAGUE -->
-  <section id="tab-league" class="tab on">
-    <div class="sec-head">
-      <div>
-        <h2>LEAGUE CAP SHEET</h2>
-        <div class="sec-sub" id="leagueSub">30 teams · official cap salary incl. dead money</div>
-      </div>
-      <div class="tiles" id="tiles"></div>
-    </div>
-    <div class="pills" id="sortPills">
-      <button data-sort="salary" class="on">Cap salary</button>
-      <button data-sort="dead">Dead money</button>
-      <button data-sort="abbr">A–Z</button>
-      <button data-sort="space">Room to 1st apron</button>
-    </div>
-    <div id="leagueTable"></div>
-    <p class="note" id="leagueNote"></p>
-  </section>
-
-  <!-- TRADE MACHINE -->
-  <section id="tab-trade" class="tab">
-    <div class="sec-head"><div>
-      <h2>TRADE MACHINE</h2>
-      <div class="sec-sub">Build a deal. It re-checks after every change, and every failing rule cites the CBA.</div>
-    </div></div>
-    <div id="tradeTeams" class="trade-grid"></div>
-    <div class="trade-actions">
-      <button id="addTeam" class="btn ghost">+ Add team</button>
-      <button id="resetTrade" class="btn ghost">Reset</button>
-    </div>
-    <div id="tradeVerdict"></div>
-  </section>
-
-  <!-- FIND A TRADE -->
-  <section id="tab-find" class="tab">
-    <div class="sec-head"><div>
-      <h2>FIND A TRADE <span class="tag">solver</span></h2>
-      <div class="sec-sub">The part no other public tool does: state the goal, and it <em>solves</em> for a legal deal.</div>
-    </div></div>
-
-    <div class="finder">
-      <div class="finder-card">
-        <div class="fc-title">① ACQUIRE A PLAYER</div>
-        <p class="fc-help">Pick a player to target and the team trying to get them. The solver finds the <b>cheapest legal outgoing package</b>.</p>
-        <div class="fc-row"><label>Target player</label><select id="acqPlayer"></select></div>
-        <div class="fc-row"><label>Acquiring team</label><select id="acqTeam"></select></div>
-        <button id="acqRun" class="btn">Solve</button>
-        <div id="acqOut" class="fc-out"></div>
-      </div>
-
-      <div class="finder-card">
-        <div class="fc-title">② MAX TAKE-BACK</div>
-        <p class="fc-help">The GM question: what's the <b>biggest single salary</b> a team could legally absorb (sending ≤3 players)?</p>
-        <div class="fc-row"><label>Team</label><select id="mtbTeam"></select></div>
-        <button id="mtbRun" class="btn">Solve</button>
-        <div id="mtbOut" class="fc-out"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section id="tab-how" class="tab how"></section>
-</main>
-
-<footer class="ft">
-  <div>CAP LAB · an NBA salary-cap <b>solver</b>, not just a checker · 2026-27</div>
-  <div id="ftMeta"></div>
-</footer>
+</div>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>

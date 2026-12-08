@@ -149,6 +149,39 @@ function maxTakeback(abbr, { maxOut = 3 } = {}) {
   return best;
 }
 
+/* Enumerate EVERY legal 2-team trade in which `acq` acquires `target`
+   (a {player,salary,id} on team `from`). Complete up to maxOut players sent. */
+function enumerateTwoTeam(acq, from, target, maxOut = 4) {
+  const roster = window.ROSTERS[acq] || [];
+  const out = [];
+  for (const combo of combosUpTo(roster, maxOut)) {
+    if (!combo.length) continue;
+    const outgoing = combo.map((i) => roster[i]);
+    const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
+    const sides = [
+      { abbr: acq, outgoing, incomingTotal: target.salary },
+      { abbr: from, outgoing: [target], incomingTotal: outTot },
+    ];
+    const r = validateTrade(sides);
+    if (!r.legal) continue;
+    out.push({
+      teams: 2, via: null, outgoing, outTot,
+      afterA: teamSalary(acq) - outTot + target.salary,
+      afterB: teamSalary(from) - target.salary + outTot,
+    });
+  }
+  out.sort((x, y) => x.outgoing.length - y.outgoing.length || x.outTot - y.outTot);
+  return out;
+}
+
+function headshot(id) {
+  return id ? `https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png` : null;
+}
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+}
+
 // expose
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
-  validateTrade, findAcquisition, maxTakeback };
+  validateTrade, findAcquisition, maxTakeback, enumerateTwoTeam, matchingCap,
+  headshot, initials, combosUpTo };
