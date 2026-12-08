@@ -117,7 +117,7 @@ function viewUnder() {
     <p class="caveat">Almost no team has cap room in December, so a partner has to send salary back to match, and one partner can only absorb about $9–10M. Bigger cuts need two partners: a three-team deal. ${G.team}'s cornerstones stay put unless you allow them.</p>`;
   if (!u.trades.length) {
     const c = u.closest;
-    return q + head + `<div class="sv-empty"><b>No legal deal gets ${G.team} under ${lineName} with these limits.</b> ${c ? `The closest sheds ${E.fmtM(c.outTot - c.inTot)} and leaves ${G.team} ${E.fmtM(c.after - u.L)} over:` : ""}</div>${c ? underCard(c, 0, u) : ""}`;
+    return q + head + `<div class="sv-empty"><b>No legal deal gets ${G.team} under ${lineName} with these limits.</b> ${!c ? "" : c.after <= u.L + 0.5 && c.why && c.why.length ? `The closest deal would get ${G.team} there on paper, but it isn't legal: ${esc(c.why[0].msg)}` : `The closest sheds ${E.fmtM(c.outTot - c.inTot)} and still leaves ${G.team} ${E.fmtM(c.after - u.L)} over:`}</div>${c ? underCard(c, 0, u) : ""}`;
   }
   return q + head + u.trades.slice(0, 25).map((t, i) => underCard(t, i, u)).join("") + (u.trades.length > 25 ? `<p class="note">Showing the 25 cheapest of ${u.trades.length}.</p>` : "");
 }
@@ -125,8 +125,9 @@ function underCard(t, i, u) {
   const legs = t.legs.map((l) => `<div class="leg"><div class="leg-h">to <b>${l.partner}</b>${dW(l.cost)}</div>
       <div class="leg-c"><div><div class="bc-l">${G.team} sends</div>${l.outgoing.map((p) => prow(p, G.team, 26)).join("")}</div>
       <div><div class="bc-l">${l.partner} sends back</div>${l.incoming.length ? l.incoming.map((p) => prow(p, l.partner, 26)).join("") : `<div class="of-none">nothing</div>`}</div></div></div>`).join("");
-  return `<div class="ocard"><div class="oc-h"><b>${t.legs.length > 1 ? "Three-team deal" : "Two-team deal"}</b><small>${G.team} ${dW(-t.cost)} · payroll ${E.fmtM(t.after)} · ${t.after > u.L + 0.5 ? E.fmtM(t.after - u.L) + " still over" : E.fmtM(u.L - t.after) + " under"}</small>
-      ${t.taxSaved > 1e5 ? `<span class="real ok">saves ~${E.fmtM(t.taxSaved)} in tax</span>` : ""}</div>
+  const notLegal = t.why && t.why.length ? `<span class="real bad">not legal for ${G.team}</span>` : "";
+  return `<div class="ocard"><div class="oc-h"><b>${t.legs.length > 1 ? "Three-team deal" : "Two-team deal"}</b>${notLegal}<small>${G.team} ${dW(-t.cost)} · payroll ${E.fmtM(t.after)} · ${t.after > u.L + 0.5 ? E.fmtM(t.after - u.L) + " still over" : E.fmtM(u.L - t.after) + " under"}</small>
+      ${t.taxSaved > 1e5 && !notLegal ? `<span class="real ok">saves ~${E.fmtM(t.taxSaved)} in tax</span>` : ""}</div>
     <div class="legs">${legs}</div>${futureNote(t.legs.flatMap((l) => l.outgoing), t.legs.flatMap((l) => l.incoming))}
     ${flagsFor(t.legs.map((l) => ({ team: l.partner, players: l.incoming, gets: l.outgoing })))}</div>`;
 }

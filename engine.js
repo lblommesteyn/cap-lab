@@ -475,7 +475,12 @@ function enumerateUnder(team, line, opts = {}) {
       moves: legs.reduce((a, l) => a + l.outgoing.length + l.incoming.length, 0) };
   };
   const trades = found.map(shape).sort((a, b) => a.cost - b.cost || a.legs.length - b.legs.length || a.moves - b.moves).slice(0, 300);
-  return { trades, before, L, need, checked, closest: trades.length ? null : closest && shape(closest.legs) };
+  // the closest attempt may reach the line on paper and still break a rule for this team (e.g. 2nd-apron aggregation)
+  const why = (legs) => {
+    const out = legs.flatMap((l) => l.outgoing), inTot = legs.reduce((a, l) => a + l.inTot, 0);
+    return validateTrade([{ abbr: team, outgoing: out, incomingTotal: inTot }]).findings.filter((f) => f.sev === "error");
+  };
+  return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
 
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
