@@ -1,0 +1,73 @@
+/* How it works page */
+.how2{max-width:860px;margin:0 auto;padding:10px 24px 80px}
+.how2 section{margin-top:44px}
+.how2 h2{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:0 0 10px}
+.how2 p{font-size:15.5px;line-height:1.65;color:#3c4150;margin:0 0 14px}
+.h-hero{padding:26px 0 0}
+.h-hero h1{font-size:44px;font-weight:800;letter-spacing:-.045em;line-height:1.05;margin:0 0 14px}
+.h-hero p{font-size:18px;color:#5d6372;max-width:680px}
+.h-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.h-card{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:16px 18px;color:#1b1f2b;text-decoration:none!important;transition:background .12s}
+.h-card:hover{background:#f7f8fb}
+.h-card b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.h-card span{font-size:14px;color:#5d6372;line-height:1.5}
+.h-card em{font-style:normal;font-size:13px;font-weight:600;color:#3d63d9;background:#edf1fe;border-radius:9px;padding:8px 10px;margin-top:auto;line-height:1.45}
+.h-panel{background:#fff;border-radius:18px;padding:18px 20px;margin:6px 0 16px}
+.h-slider{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;color:#6b7180}
+.h-slider input{flex:1;accent-color:#4c74f0;height:28px}
+.h-slider output{font-size:16px;font-weight:800;color:#1b1f2b;min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.h-read{font-size:15px;line-height:1.55;margin:10px 0 4px;color:#3c4150;min-height:46px}
+.h-read b{font-variant-numeric:tabular-nums}.h-read .c1{color:#3d63d9}.h-read .c2{color:#c4531c}
+.h-svg{width:100%;height:auto;display:block;font-family:Inter,system-ui,sans-serif;touch-action:pan-y}
+.h-svg .g{stroke:#eef0f3;stroke-width:1}
+.h-svg .ax{font-size:11px;fill:#9ba1ad}.h-svg .ax.t{fill:#6b7180;font-weight:600}
+.h-svg .ln{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.h-svg .dl{font-size:12px;font-weight:700;fill:#3c4150}
+.h-svg .cross{stroke:#1b1f2b;stroke-width:1;stroke-dasharray:3 3}
+.h-svg .dot{stroke:#fff;stroke-width:2}
+.h-svg .ref{stroke:#cfd3db;stroke-width:1;stroke-dasharray:3 4}
+.h-svg .td{fill:#1b1f2b;stroke:#fff;stroke-width:2}
+.h-svg .tdot{cursor:pointer;outline:none}.h-svg .tdot:hover .td,.h-svg .tdot:focus .td{fill:#4c74f0}
+.h-legend{display:flex;gap:18px;font-size:12.5px;color:#6b7180;margin-top:6px}
+.h-legend i{display:inline-block;width:14px;height:2.5px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.h-rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.h-rules li{background:#fff;border-radius:14px;padding:12px 16px;font-size:14.5px;line-height:1.55;color:#3c4150}
+.h-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.h-zones div{background:#fff;border-radius:14px;padding:12px}
+.h-zones b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em}
+.h-zones span{display:block;font-size:13px;font-weight:700;color:#1b1f2b}
+.h-zones small{font-size:12px;color:#8b91a0}
+.h-funnel{display:flex;align-items:stretch;gap:8px}
+.h-funnel div{flex:1;background:#fff;border-radius:16px;padding:16px}
+.h-funnel b{display:block;font-size:32px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.h-funnel span{font-size:13.5px;color:#5d6372;line-height:1.45}
+.h-funnel i{font-style:normal;align-self:center;color:#9ba1ad;font-size:20px}
+.h-ladder-h{font-weight:800;font-size:15px;margin-bottom:10px}.h-ladder-h small{font-weight:500;color:#9ba1ad;font-size:12px;margin-left:8px}
+.h-ladder ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.h-ladder li{display:flex;align-items:baseline;gap:10px;font-size:14.5px;background:#f4f5f8;border-radius:11px;padding:9px 12px;flex-wrap:wrap}
+.h-ladder li .real{min-width:38px;text-align:center}
+.h-ladder li em{font-style:normal;color:#6b7180;font-size:13px}
+.h-tags{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.h-tags div{background:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;color:#5d6372;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.h-tax{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:14px;font-variant-numeric:tabular-nums}
+.h-tax th{text-align:left;font-size:11px;color:#9ba1ad;text-transform:uppercase;letter-spacing:.04em;font-weight:700;padding:0 12px 4px}
+.h-tax td{background:#f4f5f8;padding:9px 12px}
+.h-tax td:first-child{border-radius:10px 0 0 10px}.h-tax td:last-child{border-radius:0 10px 10px 0}
+.h-note{font-size:14px!important}
+.h-limits,.h-data{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.h-limits li,.h-data li{background:#fff;border-radius:14px;padding:12px 16px;font-size:14.5px;line-height:1.55;color:#3c4150}
+.h-tip{position:fixed;display:none;z-index:80;background:#1b1f2b;color:#fff;border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.5;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.h-tip b{font-size:14px}
+.h-tip i{display:inline-block;width:12px;height:2.5px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media (max-width:760px){
+  .how2{padding:4px 16px 40px}
+  .how2 section{margin-top:34px}
+  .h-hero h1{font-size:32px}.h-hero p{font-size:16px}
+  .how2 h2{font-size:21px}
+  .h-cards{grid-template-columns:1fr}
+  .h-panel{padding:14px}
+  .h-zones{grid-template-columns:repeat(2,1fr)}
+  .h-zones div:first-child{grid-column:1/-1}
+  .h-funnel{flex-direction:column}.h-funnel i{transform:rotate(90deg)}
+  .h-tags{grid-template-columns:1fr}
+}

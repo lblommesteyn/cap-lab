@@ -12,7 +12,7 @@
     ["index.html", "", "Trade solver", "Solver", "solver"],
     ["machine.html", "", "Trade Machine", "Machine", "machine"],
     ["classic.html", "league", "League", "League", "league"],
-    ["classic.html", "how", "How it works", "How", "how"],
+    ["how.html", "", "How it works", "How", "how"],
   ];
   var page = location.pathname.split("/").pop() || "index.html";
   function isOn(it) {

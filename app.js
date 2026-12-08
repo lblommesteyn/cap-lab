@@ -481,4 +481,4 @@ $("#tab-how").innerHTML = `
 /* ---------- boot ---------- */
 buildExplorer(); buildTiles(); renderLeague(); renderTrade(); runTrade();
 const h = location.hash.slice(1);
-if (h && document.getElementById("tab-" + h)) showTab(h); else showTab("league");
+if (h === "how") location.replace("how.html"); else if (h && document.getElementById("tab-" + h)) showTab(h); else showTab("league");

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How Cap Lab works</title>
+<meta name="description" content="How Cap Lab turns the NBA's 2026-27 trade rules into math, searches every trade a team could make, and where it can be wrong.">
+<meta name="theme-color" content="#eceef2">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cap Lab">
+<meta property="og:title" content="How Cap Lab works">
+<meta property="og:description" content="The NBA's trade rules as math: salary matching, aprons, every legal package, and a z3 solver for multi-team deals.">
+<meta property="og:url" content="https://lblommesteyn.github.io/cap-lab/how.html">
+<meta property="og:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css?v=20261208164724">
+<link rel="stylesheet" href="styles.css?v=20261208164724">
+<link rel="stylesheet" href="rg-theme.css?v=20261208164724">
+<link rel="stylesheet" href="how.css?v=20261208164724">
+<link rel="stylesheet" href="mobile.css?v=20261208164724">
+<script src="analytics.js?v=20261208164724" defer></script>
+</head>
+<body class="tmv">
+<script src="nav.js?v=20261208164724"></script>
+<main class="how2">
+
+<header class="h-hero">
+  <h1>How Cap Lab works</h1>
+  <p>Cap Lab turns the NBA's trade rules into math, then checks every combination of players a team could send. This page covers what it checks, how it searches, and where it can be wrong.</p>
+</header>
+
+<section>
+  <h2>What it answers</h2>
+  <div class="h-cards" id="hAnswers"></div>
+</section>
+
+<section>
+  <h2>Is a trade legal? Salary matching</h2>
+  <p>A team over the cap can't just take on salary. What it may take back depends on what it sends, and the rule gets much stricter once a team is at the first apron.</p>
+  <div class="h-panel">
+    <div class="h-slider"><label for="hOut">Salary sent</label><input type="range" id="hOut" min="0" max="60" step="0.5" value="20"><output id="hOutV"></output></div>
+    <div class="h-read" id="hRead"></div>
+    <div class="h-chart" id="hMatch"></div>
+    <div class="h-legend"><span><i style="background:#4c74f0"></i>Under the 1st apron</span><span><i style="background:#f06a2b"></i>At or over the 1st apron</span></div>
+  </div>
+  <ul class="h-rules" id="hRules"></ul>
+</section>
+
+<section>
+  <h2>The lines that matter</h2>
+  <p>Every team's payroll today, against the four lines in the CBA. Each dot is a team; hover or tap for its number.</p>
+  <div class="h-panel"><div class="h-chart" id="hLines"></div></div>
+  <div class="h-zones" id="hZones"></div>
+</section>
+
+<section>
+  <h2>How it finds every trade</h2>
+  <p>For a target player, Cap Lab lists every package of up to four players the buying team could send, checks every team's side of each one with the same rules as above, then ranks the legal ones by how even they are. The <b>Teams</b> view does this for all 29 other teams at once.</p>
+  <div class="h-funnel" id="hFunnel"></div>
+</section>
+
+<section>
+  <h2>Multi-team deals: z3</h2>
+  <p>Enumeration only lets the buyer send players. To let players move in every direction between up to four teams, Cap Lab gives every player a destination and writes the whole problem as logic for <b>z3</b>, a constraint solver from Microsoft Research, compiled to run in your browser. With four teams that is about 4<sup>55</sup> possible deals, far too many to list.</p>
+  <div class="h-panel h-ladder">
+    <div class="h-ladder-h">How the search narrows down <small>illustrative: each real result shows its own steps</small></div>
+    <ol>
+      <li><span class="real ok">yes</span>Is there any legal deal at all?</li>
+      <li><span class="real ok">yes</span>Can every team lose at most 4 wins?</li>
+      <li><span class="real bad">no</span>At most 2 wins?</li>
+      <li><span class="real ok">yes</span>At most 3 wins?</li>
+      <li><span class="real bad">no</span>At most 2.5 wins? <em>z3 has proved no deal is that even</em></li>
+      <li><span class="real ok">yes</span>At most 2.75 wins? <em>best deal found, then 2 to 3 different alternatives</em></li>
+    </ol>
+  </div>
+  <p>Each step is a yes-or-no question. A <b>no</b> is a proof, not a guess: no legal deal exists under that limit. If a step runs out of time, the result says <i>best found</i> instead of claiming it's the most even. Every deal z3 returns is re-checked by the same rules engine before it's shown.</p>
+</section>
+
+<section>
+  <h2>Player value, and why a team might say no</h2>
+  <div id="hValue"></div>
+</section>
+
+<section>
+  <h2>The luxury tax</h2>
+  <p>Taxpayers pay a rate on every dollar over the tax line, rising in brackets. Repeat taxpayers pay $1 more per dollar in every bracket. Cap Lab uses this to show how much a trade saves.</p>
+  <div class="h-panel"><table class="h-tax" id="hTax"></table></div>
+  <p class="h-note" id="hRep"></p>
+</section>
+
+<section>
+  <h2>Where it can be wrong</h2>
+  <ul class="h-limits" id="hLimits"></ul>
+</section>
+
+<section>
+  <h2>Data</h2>
+  <ul class="h-data" id="hData"></ul>
+</section>
+</main>
+<div class="h-tip" id="hTip" role="tooltip"></div>
+<script src="data.js?v=20261208164724"></script>
+<script src="engine.js?v=20261208164724"></script>
+<script src="how.js?v=20261208164724"></script>
+</body>
+</html>
