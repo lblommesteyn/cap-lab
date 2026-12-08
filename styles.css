@@ -15,7 +15,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;font-weight:700}
 .num,.sal,.td-mono,.tnum{font-variant-numeric:tabular-nums}
 a{color:var(--accent-d);text-decoration:none} a:hover{text-decoration:underline}
 button{font-family:inherit}
-svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side-nav svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- app shell ---------- */
 .app{display:grid;grid-template-columns:244px 1fr;min-height:100vh}

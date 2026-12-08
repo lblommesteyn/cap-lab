@@ -176,7 +176,23 @@ function enumerateTwoTeam(acq, from, target, maxOut = 4) {
 
 /* Is one team's side of a trade legal? (outgoing salaries + a single incoming total) */
 function sideLegal(team, outgoingSalaries, incomingTotal) {
-  return validateTrade([{ abbr: team, outgoing: outgoingSalaries, incomingTotal }]).legal;
+  // validateTrade reads p.salary from each outgoing item — wrap the raw numbers
+  // (passing bare numbers made every comparison NaN and every trade "legal").
+  const outgoing = outgoingSalaries.map((s) => (typeof s === "number" ? { salary: s } : s));
+  return validateTrade([{ abbr: team, outgoing, incomingTotal }]).legal;
+}
+
+/* Full check of one package: legal for the acquirer AND every source team
+   (with routing). Returns the routing map, or null if any side is illegal. */
+function routePackage(acq, targets, outgoing) {
+  const sources = [...new Set(targets.map((t) => t.team))];
+  const totalIn = targets.reduce((a, t) => a + t.salary, 0);
+  const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
+  if (!sideLegal(acq, outgoing.map((p) => p.salary), totalIn)) return null;
+  const srcTargets = {};
+  sources.forEach((s) => srcTargets[s] = targets.filter((t) => t.team === s).map((t) => t.salary));
+  if (sources.length === 1) return sideLegal(sources[0], srcTargets[sources[0]], outTot) ? { [sources[0]]: outgoing } : null;
+  return assignToSources(outgoing, sources, srcTargets);
 }
 
 /* Smallest outgoing salary that legally matches `incoming` for a below-apron team. */
@@ -243,4 +259,4 @@ function initials(name) {
 // expose
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, maxTakeback, enumerateTwoTeam, enumerateAcquire,
-  sideLegal, minOutgoingFor, matchingCap, headshot, initials, combosUpTo };
+  sideLegal, routePackage, minOutgoingFor, matchingCap, headshot, initials, combosUpTo };

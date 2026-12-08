@@ -91,7 +91,7 @@ function runExplorer() {
     wireTree();
   }
   const synthTarget = { player: TARGETS.map(t => t.player).join(" + "), salary: res.totalIn, id: TARGETS[0].id };
-  $("#z3btn").onclick = () => runZ3(acq, res.sources[0], synthTarget);
+  $("#z3btn").onclick = () => runZ3(acq, res.sources[0], synthTarget, res.trades[0], res.trades.length);
 }
 
 /* trade tree: root = targets → groups by #players out → leaf packages (with routing) */
@@ -119,44 +119,60 @@ function wireTree() {
 }
 
 /* z3 deep search */
-async function runZ3(acq, from, target) {
+async function runZ3(acq, from, target, enumBest, enumCount) {
   const out = $("#z3out"); const btn = $("#z3btn");
   btn.disabled = true; btn.textContent = "solving…";
   out.innerHTML = `<div class="z3box"><div class="z3status" id="z3status">starting z3…</div></div>`;
   const status = (m) => { const s = $("#z3status"); if (s) s.textContent = m; };
   const chip = (p) => `<span class="pchip">${avatar(p, 22)}<span>${p.player}</span><b>${fmtM(p.salary)}</b></span>`;
+  const sum = (a) => a.reduce((x, p) => x + p.salary, 0);
   try {
     const mod = await import("./trader.js");
     const t0 = performance.now();
-    const opt = await mod.solveOptimal(acq, target, status);          // reliable: z3 optimization
+    const opt = await mod.solveOptimal(acq, target, status);
     const ms = (performance.now() - t0).toFixed(0);
     let html = "";
     if (opt.feasible) {
-      html += `<div class="tree z3tree"><div class="troot z3root">z3 · optimal package
-        <span class="tgcount" style="margin-left:8px">solved in ${ms} ms</span></div>
-        <div class="tleaves" style="display:flex;padding-top:12px">
-          <div class="tleaf"><div class="tl-head">${acq} sends the fewest players for ${target.player}</div>
-          <div class="tl-pkg">${opt.outgoing.map(chip).join("")}</div>
-          <div class="tl-meta">out ${fmt(opt.outTot)} · ${acq} → <span class="tchip t-${opt.tier}">${E.TIER_LABEL[opt.tier]}</span> · minimised by the SMT solver, not enumeration</div></div>
-        </div></div>`;
-    }
-    // best-effort 3-team (a z3-wasm quirk occasionally aborts this; degrade gracefully)
-    try {
-      const three = await mod.solve3Team(acq, from, target, status);
-      if (three.found) {
-        html += `<div class="tree z3tree"><div class="troot z3root">z3 · 3-team deal via ${three.via}</div>
-          <div class="tleaves" style="display:flex;padding-top:12px">
-            <div class="tleaf"><div class="tl-head">${acq} sends to ${from}</div><div class="tl-pkg">${three.toBList.map(chip).join("") || "<i>—</i>"}</div></div>
-            <div class="tleaf"><div class="tl-head">${acq} sends to ${three.via} (cap room absorbs it)</div><div class="tl-pkg">${three.toCList.map(chip).join("") || "<i>—</i>"}</div></div>
-            <div class="tleaf"><div class="tl-head">${acq} receives</div><div class="tl-pkg">${chip(target)}</div>
-            <div class="tl-meta">a legal three-team trade the two principals couldn't do alone · ${fmt(three.movedTotal)} moved</div></div>
-          </div></div>`;
+      // z3 models the acquiring side; re-verify every side with the same engine the tree uses
+      const route = E.routePackage(acq, TARGETS, opt.outgoing);
+      if (route) {
+        const k = opt.outgoing.length;
+        const vs = enumBest
+          ? (enumBest.outgoing.length === k ? `agrees with the enumerator's best (${k} player${k > 1 ? "s" : ""})` : `enumerator's best uses ${enumBest.outgoing.length}`)
+          : `no package of ≤4 players exists — z3 searched the full roster`;
+        html += `<div class="tree z3tree"><div class="troot z3root">z3 · smallest legal package
+          <span class="tgcount" style="margin-left:8px">${ms} ms</span></div>
+          <div class="tleaves" style="display:flex;padding-top:12px"><div class="tleaf">
+            <div class="tl-pkg">${opt.outgoing.map(chip).join("")}</div>
+            <div class="tl-meta">out ${fmt(opt.outTot)} · ${acq} → <span class="tchip t-${opt.tier}">${E.TIER_LABEL[opt.tier]}</span> · ${vs} · verified for every team</div>
+          </div></div></div>`;
+      } else {
+        html += `<div class="z3box">z3's smallest package for ${acq} (${opt.outgoing.map((p) => p.player).join(", ")}) works on ${acq}'s side but not for the team(s) sending the player — the solver here only models the acquiring side. ${enumBest ? "The first leaf in the tree above is the smallest package that is legal for every team." : ""}</div>`;
       }
-    } catch (_) { /* 3-team best-effort */ }
-    out.innerHTML = html || `<div class="z3box">z3 couldn't find a legal package for ${acq} to acquire ${target.player}.</div>`;
+    }
+    // 3-team search only when no 2-team deal exists (otherwise a facilitator isn't needed)
+    if (!enumCount && TARGETS.length === 1) {
+      try {
+        const three = await mod.solve3Team(acq, from, target, status);
+        if (three.found) {
+          const ok = E.validateTrade([
+            { abbr: acq, outgoing: three.toBList.concat(three.toCList), incomingTotal: target.salary },
+            { abbr: from, outgoing: [{ salary: target.salary }], incomingTotal: sum(three.toBList) },
+            { abbr: three.via, outgoing: [], incomingTotal: sum(three.toCList) }]).legal;
+          if (ok) html += `<div class="tree z3tree"><div class="troot z3root">z3 · 3-team deal via ${three.via}</div>
+            <div class="tleaves" style="display:flex;padding-top:12px">
+              <div class="tleaf"><div class="tl-head">${acq} sends to ${from}</div><div class="tl-pkg">${three.toBList.map(chip).join("") || "<i>—</i>"}</div></div>
+              <div class="tleaf"><div class="tl-head">${acq} sends to ${three.via} (cap room absorbs it)</div><div class="tl-pkg">${three.toCList.map(chip).join("") || "<i>—</i>"}</div></div>
+              <div class="tleaf"><div class="tl-head">${acq} receives</div><div class="tl-pkg">${chip(target)}</div>
+              <div class="tl-meta">no two-team package works; this three-team route does · verified for all three teams</div></div>
+            </div></div>`;
+        }
+      } catch (_) { /* 3-team search is best-effort */ }
+    }
+    out.innerHTML = html || `<div class="z3box">z3 found no legal package for ${acq}.</div>`;
   } catch (e) {
     out.innerHTML = `<div class="z3box err">${e.message === "not-isolated"
-      ? "z3 needs cross-origin isolation (reload once, then retry — works in Chrome/Edge)."
+      ? "z3 needs cross-origin isolation (reload once, then retry — Chrome/Edge)."
       : "z3 error: " + e.message}</div>`;
   }
   btn.disabled = false; btn.textContent = "⚙ Deep search with z3 →";
@@ -300,7 +316,7 @@ $("#tab-how").innerHTML = `
 
 <h3>The cap model</h3>
 <p>Each team is reduced to one number — its <b>cap salary</b> for apron purposes:</p>
-<p style="text-align:center"><code class="k">cap&nbsp;salary = Σ active contracts + dead money + cap holds − two-ways</code></p>
+<p style="text-align:center"><code class="k">cap&nbsp;salary = Σ active contracts + dead money &nbsp;(two-ways excluded)</code></p>
 <p>That's why a waived player still on the books counts, and why the apron picture matches reality. The five tiers are thresholds on this number: under cap · luxury tax ($200.4M) · 1st apron ($209.0M) · 2nd apron ($221.7M).</p>
 
 <h3>Trade legality as constraints</h3>
@@ -323,7 +339,7 @@ $("#tab-how").innerHTML = `
   <text x="400" y="83" fill="#9aa0ad" font-size="11">yes</text><text x="300" y="120" fill="#9aa0ad" font-size="11">no</text>
   <text x="400" y="141" fill="#9aa0ad" font-size="11">yes</text><text x="300" y="178" fill="#9aa0ad" font-size="11">no</text>
 </svg>
-<div class="dcap">The tiered bound: 200%+$250K up to $9.1M out · outgoing+$9.1M to $35.2M · 125%+$250K above. Hard caps and the 90% salary floor layer on top.</div>
+<div class="dcap">The tiered bound: 200%+$250K up to $9.1M out · outgoing+$9.1M to $35.2M · 125%+$250K above. Hard caps, roster limits and trade restrictions are <b>not</b> modeled yet — see Limitations.</div>
 </div>
 <p>When a check fails, Cap Lab inverts it: the shortfall <code>in − allowed</code> tells you exactly how much less to take in, how much more to send, or how much a third team must absorb — that's the “how to make it legal” box in the Trade Machine.</p>
 
@@ -337,7 +353,7 @@ $("#tab-how").innerHTML = `
 </div><div class="dcap">Bounded subset search — complete up to 4 players out, which covers essentially all real trades. ~30ms for a single target.</div></div>
 
 <h3>The solver: z3, in WebAssembly</h3>
-<p><b>Deep search</b> builds the same constraints as a satisfiability-modulo-theories problem and hands it to <b>z3</b> — the solver used in program verification — compiled to WebAssembly (v5.5). It <code>minimize()</code>s the number of players sent, so you get the <em>provably smallest</em> package, not a heuristic.</p>
+<p><b>Deep search</b> builds the same constraints as a satisfiability-modulo-theories problem and hands it to <b>z3</b> — the solver used in program verification — compiled to WebAssembly (v5.5). It <code>minimize()</code>s the number of players sent across your <em>whole</em> roster (the enumerator stops at 4), and every result is re-checked against every team before it's shown. In practice it usually agrees with the first leaf of the tree; its real value is searching past 4 players and — when no two-team deal exists — routing a three-team one.</p>
 <div class="diagram"><div class="pipeline">
   <div class="pbox"><div class="pt">booleans</div><div class="pd">send player i?</div></div><div class="parrow">→</div>
   <div class="pbox"><div class="pt">real-arith constraints</div><div class="pd">matching · aprons · aggregation</div></div><div class="parrow">→</div>
@@ -354,8 +370,18 @@ $("#tab-how").innerHTML = `
 <tr><td><b>Real SMT solver in-browser</b></td><td class="no">No</td><td class="yes">Yes</td></tr>
 </table>
 
+<h3>Limitations</h3>
+<ul>
+<li><b>Hard caps aren't enforced.</b> Spotrac lists CHA, DET and SAC as hard-capped at the 1st apron; a trade that pushes them past $209.0M will show as legal here.</li>
+<li><b>Trade restrictions aren't modeled</b> — players signed this off-season can't be traded until Dec 15, no-trade clauses, recently-acquired rules.</li>
+<li><b>No roster limits, trade exceptions, cash, picks or sign-and-trades.</b> Teams can end a search above 15 players.</li>
+<li><b>Data is a snapshot.</b> Rosters from Basketball-Reference (Dec 2026); 26 teams' cap totals from a Sept-10 Spotrac snapshot, four refreshed live.</li>
+<li><b>The enumerator stops at 4 players out</b>, and ranks only by players and salary — not by player value, so many results are legal but implausible.</li>
+<li>Headshots are missing for ~60 players (mostly 2026 rookies). z3 needs Chrome or Edge.</li>
+</ul>
+
 <h3>Data &amp; honesty</h3>
-<p>Rosters &amp; salaries: Basketball-Reference. Official cap totals &amp; dead money: Spotrac (a Sept-10 snapshot; teams that have since moved are refreshed live and flagged). Headshots: NBA. Cap salary is a sum of contracts + dead money + holds — accurate for apron classification and trade screening, <b>not</b> a to-the-dollar ruling on a borderline deal.</p>
+<p>Rosters &amp; salaries: Basketball-Reference. Official cap totals &amp; dead money: Spotrac (a Sept-10 snapshot; teams that have since moved are refreshed live and flagged). Headshots: NBA. Cap salary is contracts + dead money — accurate for apron classification and trade screening, <b>not</b> a to-the-dollar ruling on a borderline deal.</p>
 `;
 
 /* ---------- boot ---------- */
