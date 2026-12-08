@@ -29,65 +29,90 @@ $("#topbar").innerHTML = `<span class="chip">Season ${E.S.name}</span>
   <span>1st apron ${fmtM(E.S.apron1)}</span>
   <span>2nd apron ${fmtM(E.S.apron2)}</span>`;
 
-/* ================= TRADE EXPLORER ================= */
-function fillPlayerSelect() {
-  const opts = TEAMS.map(a => {
-    const ps = [...R[a]].sort((x, y) => y.salary - x.salary)
-      .map(p => `<option value="${a}|${p.player}">${p.player} — ${fmtM(p.salary)}</option>`).join("");
-    return `<optgroup label="${a}">${ps}</optgroup>`;
-  }).join("");
-  $("#xpWrap").innerHTML = `<select id="xPlayer">${opts}</select><div id="xpCard"></div>`;
+/* ================= TRADE EXPLORER (multi-target) ================= */
+let TARGETS = [];   // [{team, player, salary, id}]
+const targetKey = (t) => t.team + "|" + t.player;
+
+function buildExplorer() {
   $("#xTeam").innerHTML = TEAMS.map(t => `<option value="${t}">${t} · ${fmt(E.teamSalary(t))}</option>`).join("");
-  $("#xPlayer").value = "ATL|Trae Young" in {} ? "" : $("#xPlayer").value; // noop guard
-  $("#xPlayer").onchange = onPlayerPick;
-  onPlayerPick();
+  $("#xTeam").value = "BKN";
+  $("#xTeam").onchange = () => { TARGETS = TARGETS.filter(t => t.team !== $("#xTeam").value); renderTargetPicker(); };
+  renderTargetPicker();
+  // seed with a real star (top-salary player not on the acquiring team)
+  const seedTeam = TEAMS.find(t => t !== $("#xTeam").value);
+  const seedTop = [...R[seedTeam]].sort((a, b) => b.salary - a.salary)[0];
+  if (seedTop) addTarget(seedTeam + "|" + seedTop.player);
 }
-function onPlayerPick() {
-  const { team, p } = playerById($("#xPlayer").value);
-  $("#xpCard").innerHTML = `${avatar(p, 30)}<span>${team} · ${fmt(p.salary)}</span>`;
-  if ($("#xTeam").value === team) { const other = TEAMS.find(t => t !== team && E.teamSalary(t) < E.S.cap) || TEAMS.find(t => t !== team); $("#xTeam").value = other; }
+function renderTargetPicker() {
+  const acq = $("#xTeam").value;
+  const chosen = new Set(TARGETS.map(targetKey));
+  const opts = TEAMS.filter(a => a !== acq).map(a => {
+    const ps = [...R[a]].sort((x, y) => y.salary - x.salary)
+      .filter(p => !chosen.has(a + "|" + p.player))
+      .map(p => `<option value="${a}|${p.player}">${p.player} — ${fmtM(p.salary)}</option>`).join("");
+    return ps ? `<optgroup label="${a}">${ps}</optgroup>` : "";
+  }).join("");
+  const chips = TARGETS.map((t, i) => `<span class="tgt-chip">${avatar(t, 24)}<span>${t.player}</span>
+    <span class="s">${t.team} · ${fmtM(t.salary)}</span><button data-i="${i}" title="remove">×</button></span>`).join("");
+  $("#xpWrap").innerHTML = `<div class="tgt-chips">${chips || '<span class="note" style="margin:0">Add one or more players to acquire…</span>'}</div>
+    <select id="xAdd"><option value="">+ add a target player…</option>${opts}</select>`;
+  $("#xAdd").onchange = (e) => { if (e.target.value) addTarget(e.target.value); };
+  $("#xpWrap").querySelectorAll(".tgt-chip button").forEach(b => b.onclick = () => { TARGETS.splice(+b.dataset.i, 1); renderTargetPicker(); });
+}
+function addTarget(ref) {
+  const { team, p } = playerById(ref);
+  if (!p || team === $("#xTeam").value) return;
+  if (!TARGETS.some(t => targetKey(t) === ref)) TARGETS.push({ team, player: p.player, salary: p.salary, id: p.id });
+  renderTargetPicker();
 }
 $("#xRun").onclick = runExplorer;
 
 function runExplorer() {
-  const { team: from, p: target } = playerById($("#xPlayer").value);
-  const acq = $("#xTeam").value;
-  const box = $("#xResult");
-  if (acq === from) { box.innerHTML = `<p class="note">${target.player} already plays for ${acq}. Pick a different acquiring team.</p>`; return; }
+  const acq = $("#xTeam").value, box = $("#xResult");
+  if (!TARGETS.length) { box.innerHTML = `<p class="note">Add at least one target player above.</p>`; return; }
   const t0 = performance.now();
-  const trades = E.enumerateTwoTeam(acq, from, target, 4);
+  const res = E.enumerateAcquire(acq, TARGETS, 4);
   const ms = (performance.now() - t0).toFixed(0);
+  if (res.error) { box.innerHTML = `<p class="note">${res.error}</p>`; return; }
 
-  const head = `<div class="xhead"><div class="xh-target">${avatar(target, 52)}
-      <div><div class="xh-name">${target.player}</div><div class="xh-sub">${from} · ${fmt(target.salary)} → <b>${acq}</b></div></div></div>
-      <div class="xh-count"><div class="num">${trades.length}</div><div class="lbl">legal 2-team trades (≤4 out)</div></div>
-      <div class="xh-z3"><button id="z3btn" class="btn">⚙ Deep search with z3 →</button><div class="note" style="margin-top:6px">finds 3-team deals a straight swap can't · solved in your browser</div></div></div>`;
+  const tchips = TARGETS.map(t => `<span class="pchip">${avatar(t, 22)}<span>${t.player}</span><b>${fmtM(t.salary)}</b></span>`).join("");
+  const srcTxt = res.sources.length > 1 ? `${res.sources.length} teams · ${res.sources.join(", ")}` : res.sources[0];
+  const head = `<div class="xhead"><div class="xh-target"><div>
+      <div class="xh-name" style="font-size:18px;margin-bottom:6px">${acq} acquires</div>
+      <div class="tl-pkg">${tchips}</div>
+      <div class="xh-sub" style="margin-top:7px">from ${srcTxt} · ${fmt(res.totalIn)} incoming</div></div></div>
+    <div class="xh-count"><div class="num">${res.trades.length}</div><div class="lbl">legal packages (≤4 out)</div></div>
+    <div class="xh-z3"><button id="z3btn" class="btn">⚙ Deep search with z3 →</button><div class="note" style="margin-top:6px">z3 finds the optimal package · solved in your browser</div></div></div>`;
 
-  if (!trades.length) {
-    box.innerHTML = head + `<div class="xempty">No legal <b>2-team</b> package (≤4 players). That's exactly when you need a third team — try the z3 deep search.</div><div id="z3out"></div>`;
+  if (!res.trades.length) {
+    box.innerHTML = head + `<div class="xempty">No legal package in ≤4 players. ${res.sources.length === 1 ? "That's often when a third team is needed — try the z3 deep search." : "Try fewer targets or a different team."}</div><div id="z3out"></div>`;
   } else {
-    box.innerHTML = head + `<p class="note">enumerated in ${ms} ms · grouped as a tree below · click a branch to expand</p>` + renderTree(acq, from, target, trades) + `<div id="z3out"></div>`;
+    box.innerHTML = head + `<p class="note">enumerated in ${ms} ms · grouped as a tree · click a branch to expand</p>` + renderTree(acq, res) + `<div id="z3out"></div>`;
     wireTree();
   }
-  $("#z3btn").onclick = () => runZ3(acq, from, target);
+  const synthTarget = { player: TARGETS.map(t => t.player).join(" + "), salary: res.totalIn, id: TARGETS[0].id };
+  $("#z3btn").onclick = () => runZ3(acq, res.sources[0], synthTarget);
 }
 
-/* the trade tree: root target → groups by #players out → leaf packages */
-function renderTree(acq, from, target, trades) {
+/* trade tree: root = targets → groups by #players out → leaf packages (with routing) */
+function renderTree(acq, res) {
   const byK = {};
-  trades.forEach(t => { const k = t.outgoing.length; (byK[k] ||= []).push(t); });
-  const ks = Object.keys(byK).map(Number).sort((a, b) => a - b);
-  const groups = ks.map((k, gi) => {
+  res.trades.forEach(t => { const k = t.outgoing.length; (byK[k] ||= []).push(t); });
+  const label = (k) => k === 1 ? "Send 1 player" : `Send ${k} players`;
+  const groups = Object.keys(byK).map(Number).sort((a, b) => a - b).map((k, gi) => {
     const list = byK[k];
     const leaves = list.slice(0, 24).map(t => {
-      const chips = t.outgoing.map(p => `<span class="pchip">${avatar(p, 22)}<span>${p.player}</span><b>${fmtM(p.salary)}</b></span>`).join("");
-      const tierA = E.TIER_LABEL[E.tierOf(t.afterA)];
-      return `<div class="tleaf"><div class="tl-pkg">${chips}</div><div class="tl-meta">out ${fmt(t.outTot)} · ${acq} → <span class="tchip t-${E.tierOf(t.afterA)}">${tierA}</span></div></div>`;
+      const dest = {};
+      Object.entries(t.routing).forEach(([tm, ps]) => ps.forEach(p => dest[p.player] = tm));
+      const chips = t.outgoing.map(p => `<span class="pchip">${avatar(p, 22)}<span>${p.player}</span><b>${fmtM(p.salary)}</b>${t.multi ? `<span class="arrow">→ ${dest[p.player]}</span>` : ""}</span>`).join("");
+      const after = E.teamSalary(acq) - t.outTot + res.totalIn, tier = E.tierOf(after);
+      return `<div class="tleaf"><div class="tl-pkg">${chips}</div><div class="tl-meta">out ${fmt(t.outTot)} · ${acq} → <span class="tchip t-${tier}">${E.TIER_LABEL[tier]}</span></div></div>`;
     }).join("");
-    const more = list.length > 24 ? `<div class="tmore">+ ${list.length - 24} more ${k}-for-1 packages</div>` : "";
-    return `<div class="tgroup ${gi === 0 ? "open" : ""}"><div class="tglabel"><span class="tcaret">▸</span> ${k}-for-1 <span class="tgcount">${list.length}</span></div><div class="tleaves">${leaves}${more}</div></div>`;
+    const more = list.length > 24 ? `<div class="tmore">+ ${list.length - 24} more</div>` : "";
+    return `<div class="tgroup ${gi === 0 ? "open" : ""}"><div class="tglabel"><span class="tcaret">▸</span> ${label(k)} <span class="tgcount">${list.length}</span></div><div class="tleaves">${leaves}${more}</div></div>`;
   }).join("");
-  return `<div class="tree"><div class="troot">${avatar(target, 40)}<div><b>${target.player}</b> → ${acq}<div class="note">${trades.length} ways</div></div></div><div class="tbranches" id="tbranches">${groups}</div></div>`;
+  const rootChips = TARGETS.map(t => `<span class="pchip">${avatar(t, 24)}<span>${t.player}</span></span>`).join("");
+  return `<div class="tree"><div class="troot"><div class="tl-pkg">${rootChips}</div><div class="note" style="margin:0">→ ${acq} · ${res.trades.length} ways</div></div><div class="tbranches">${groups}</div></div>`;
 }
 function wireTree() {
   document.querySelectorAll(".tgroup .tglabel").forEach(l => l.onclick = () => l.parentNode.classList.toggle("open"));
@@ -212,17 +237,36 @@ function runTrade() {
   box.innerHTML = ruleTree(sides, r);
 }
 /* verdict rendered as a rule tree: root → each team → each check (pass/fail) */
+function matchFixes(p) {
+  const apron1 = p.before > E.S.apron1 || p.after > E.S.apron1;
+  const allowed = apron1 ? p.outTot : E.matchingCap(p.outTot);
+  const shortfall = p.inTot - allowed;
+  if (shortfall <= 0) return [];
+  const needOut = apron1 ? p.inTot : E.minOutgoingFor(p.inTot);
+  const extra = Math.max(0, needOut - p.outTot);
+  const fixes = [`Take in about <b>${fmt(shortfall)}</b> less (swap a smaller incoming contract).`];
+  if (!apron1) fixes.push(`Send more out — to match ${fmt(p.inTot)} you need to send ≥ <b>${fmt(needOut)}</b> (about ${fmt(extra)} more).`);
+  else fixes.push(`At/over the first apron you can't take back more than you send — send at least <b>${fmt(p.inTot)}</b> out.`);
+  fixes.push(`Add a third team with cap room to absorb about <b>${fmt(shortfall)}</b> of the incoming.`);
+  return fixes;
+}
+function aggFixes(p) {
+  return [`${p.abbr} is over the second apron and can't combine ${p.nOut} salaries — send a <b>single</b> contract that matches instead.`,
+    `Or route the deal through a third team so ${p.abbr} only sends one player.`,
+    `Or get ${p.abbr} under the second apron first.`];
+}
 function ruleTree(sides, r) {
   const errByTeam = {}; r.findings.forEach(f => { if (f.sev === "error") (errByTeam[f.abbr] ||= []).push(f); });
+  const fixBlock = (fixes) => fixes.length ? `<div class="fixes"><div class="fixes-h">How to make it legal</div><ul>${fixes.map(x => `<li>${x}</li>`).join("")}</ul></div>` : "";
   const teams = r.perTeam.filter(p => p.outTot || p.inTot).map(p => {
     const errs = errByTeam[p.abbr] || [];
-    const checks = [];
     const apron1 = p.before > E.S.apron1 || p.after > E.S.apron1;
+    const checks = [];
     const matchErr = errs.find(e => e.code === "TRADE_MATCH");
-    checks.push({ ok: !matchErr, name: "Salary matching", detail: matchErr ? matchErr.msg : (apron1 ? "within 100% (at/over apron)" : "within tier limits"), clause: matchErr?.clause });
+    checks.push({ ok: !matchErr, name: "Salary matching", detail: matchErr ? matchErr.msg : (apron1 ? "within 100% (at/over apron)" : "within tier limits"), clause: matchErr?.clause, fixes: matchErr ? matchFixes(p) : [] });
     const aggErr = errs.find(e => e.code === "AGGREGATION");
-    if (p.nOut > 1 || aggErr) checks.push({ ok: !aggErr, name: "Aggregation", detail: aggErr ? aggErr.msg : "allowed (not 2nd-apron)", clause: aggErr?.clause });
-    const nodes = checks.map(c => `<div class="rc-check ${c.ok ? "ok" : "bad"}"><span class="rck">${c.ok ? "✓" : "✕"}</span><div><b>${c.name}</b><div class="rc-d">${c.detail}</div>${c.clause ? `<div class="cl">${c.clause}</div>` : ""}</div></div>`).join("");
+    if (p.nOut > 1 || aggErr) checks.push({ ok: !aggErr, name: "Aggregation", detail: aggErr ? aggErr.msg : "allowed (not 2nd-apron)", clause: aggErr?.clause, fixes: aggErr ? aggFixes(p) : [] });
+    const nodes = checks.map(c => `<div class="rc-check ${c.ok ? "ok" : "bad"}"><span class="rck">${c.ok ? "✓" : "✕"}</span><div style="flex:1"><b>${c.name}</b><div class="rc-d">${c.detail}</div>${c.clause ? `<div class="cl">${c.clause}</div>` : ""}${fixBlock(c.fixes || [])}</div></div>`).join("");
     return `<div class="rt-team"><div class="rt-teamhead">${p.abbr} <span class="tchip t-${p.tier}">${E.TIER_LABEL[p.tier]}</span><span class="rt-flow">${fmt(p.before)} → ${fmt(p.after)}</span></div>${nodes}</div>`;
   }).join("");
   return `<div class="verdict"><div class="vhead ${r.legal ? "ok" : "err"}">${r.legal ? "✔ TRADE IS LEGAL" : "✕ TRADE IS ILLEGAL"}<span class="vsub">${r.findings.filter(f => f.sev === "error").length} error(s)</span></div><div class="rtree">${teams}</div></div>`;
@@ -230,40 +274,91 @@ function ruleTree(sides, r) {
 $("#addTeam").onclick = () => { if (TT.length >= 4) return; TT.push(TEAMS.find(t => !TT.includes(t))); renderTrade(); runTrade(); };
 $("#resetTrade").onclick = () => { SEND = {}; TT = ["BOS", "BKN"]; renderTrade(); runTrade(); };
 
-/* ================= HOW IT WORKS ================= */
+/* ================= HOW IT WORKS (technical) ================= */
 $("#tab-how").innerHTML = `
-<h2>HOW IT WORKS</h2>
-<p class="lead">Every other public trade tool makes you <b>build</b> a deal and then checks it. Cap Lab starts from the question fans actually ask — <b>"what are all the trades I could make?"</b> — enumerates them, and visualizes the space.</p>
+<h1>How it works</h1>
+<p class="lead">Cap Lab models the NBA Collective Bargaining Agreement as a set of formal constraints, then does three things over them: <b>enumerate</b> every legal trade, <b>validate</b> a trade you build (with each failing rule traced to its clause), and <b>solve</b> for an optimal trade with a real SMT solver. All client-side.</p>
 
-<h3>1 · Every legal trade, not one</h3>
-<p>Pick a target player and your team. The <b>Trade Explorer</b> searches your whole roster and returns <em>every</em> legal package that lands them — 2-for-1, 3-for-1, and so on — grouped into a tree you can expand. It's complete, not a single suggestion.</p>
+<h3>System architecture</h3>
+<div class="diagram"><div class="pipeline">
+  <div class="pstack">
+    <div class="pbox"><div class="pt">Basketball-Reference</div><div class="pd">rosters · per-player salaries</div></div>
+    <div class="pbox"><div class="pt">Spotrac</div><div class="pd">official cap totals · dead money</div></div>
+    <div class="pbox"><div class="pt">NBA CDN</div><div class="pd">headshots</div></div>
+  </div>
+  <div class="parrow">→</div>
+  <div class="pbox accent"><div class="pt">data.js</div><div class="pd">inlined JSON · 30 teams, 466 players · no fetch</div></div>
+  <div class="parrow">→</div>
+  <div class="pbox ink"><div class="pt">engine.js</div><div class="pd">pure-JS cap model · a port of nba-cap-lint</div></div>
+  <div class="parrow">→</div>
+  <div class="pstack">
+    <div class="pbox"><div class="pt">enumerate()</div><div class="pd">every legal package</div></div>
+    <div class="pbox"><div class="pt">validate()</div><div class="pd">clause-traced verdict</div></div>
+    <div class="pbox accent"><div class="pt">z3 (WASM)</div><div class="pd">SMT optimization</div></div>
+  </div>
+</div><div class="dcap">Fully static. The data and the solver run in your browser; nothing leaves the page.</div></div>
 
-<h3>2 · A real SMT solver, in your browser</h3>
-<p>When a straight swap can't work, you need a third team. <b>Deep search</b> runs <b>z3</b> — the same SMT solver used in formal verification — compiled to WebAssembly and running <em>entirely in your browser</em>. It routes role-player ballast through a cap-room facilitator so all three teams independently clear the aprons, and minimizes the salary moved.</p>
-<div class="callout"><b>Yes, really in the browser.</b> The 40MB solver loads on first deep search and is cached after. No server, no backend — your trade questions never leave your machine.</div>
+<h3>The cap model</h3>
+<p>Each team is reduced to one number — its <b>cap salary</b> for apron purposes:</p>
+<p style="text-align:center"><code class="k">cap&nbsp;salary = Σ active contracts + dead money + cap holds − two-ways</code></p>
+<p>That's why a waived player still on the books counts, and why the apron picture matches reality. The five tiers are thresholds on this number: under cap · luxury tax ($200.4M) · 1st apron ($209.0M) · 2nd apron ($221.7M).</p>
 
-<h3>The rules it enforces</h3>
-<ul>
-<li><b>Five tiers</b> — under cap, tax, first apron ($209.0M), second apron ($221.7M).</li>
-<li><b>Salary matching</b> — tiered below the apron (200%+$250K ≤$9.1M; outgoing+$9.1M to $35.2M; 125%+$250K above), 100% at/over the first apron, cap-room absorption under the cap.</li>
-<li><b>Second-apron aggregation ban</b>, hard-cap awareness, and the minimum-salary floor.</li>
-<li>In the <b>Trade Machine</b>, the verdict is a <b>tree</b>: each team, each rule, pass or fail, traced to its CBA provision.</li>
-</ul>
+<h3>Trade legality as constraints</h3>
+<p>For each team in a deal with outgoing <code>out</code> and incoming <code>in</code>, let <code>after = before − out + in</code>. The deal is legal for that team iff:</p>
+<div class="diagram">
+<svg viewBox="0 0 580 300" font-family="Inter" font-size="12.5">
+  <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="#9aa0ad"/></marker></defs>
+  <g fill="#191c24">
+  <rect x="190" y="12" width="200" height="34" rx="8" fill="#fff" stroke="#e7e9ef"/><text x="290" y="33" text-anchor="middle">after = before − out + in</text>
+  <rect x="190" y="70" width="200" height="34" rx="8" fill="#eef3ff" stroke="#cfe0ff"/><text x="290" y="91" text-anchor="middle" fill="#2355d6">after ≤ cap ?</text>
+  <rect x="430" y="70" width="140" height="34" rx="8" fill="#e8f7f0" stroke="#bfe6d4"/><text x="500" y="91" text-anchor="middle" fill="#17a673">cap-room absorb ✓</text>
+  <rect x="190" y="128" width="200" height="34" rx="8" fill="#eef3ff" stroke="#cfe0ff"/><text x="290" y="149" text-anchor="middle" fill="#2355d6">at / over 1st apron ?</text>
+  <rect x="430" y="128" width="140" height="34" rx="8" fill="#fff" stroke="#e7e9ef"/><text x="500" y="149" text-anchor="middle">in ≤ out&nbsp;&nbsp;(100%)</text>
+  <rect x="190" y="186" width="200" height="34" rx="8" fill="#fff" stroke="#e7e9ef"/><text x="290" y="207" text-anchor="middle">in ≤ tiered(out)</text>
+  <rect x="120" y="250" width="340" height="38" rx="8" fill="#fdecec" stroke="#f3c6c6"/><text x="290" y="267" text-anchor="middle" fill="#c0392b">over 2nd apron AND sends &gt; 1 player</text><text x="290" y="282" text-anchor="middle" fill="#c0392b" font-weight="600">→ aggregation ban ✗</text>
+  </g>
+  <g stroke="#9aa0ad" marker-end="url(#ah)" fill="none">
+  <path d="M290 46v22"/><path d="M390 87h38" /><path d="M290 104v22"/><path d="M390 145h38"/><path d="M290 162v22"/>
+  </g>
+  <text x="400" y="83" fill="#9aa0ad" font-size="11">yes</text><text x="300" y="120" fill="#9aa0ad" font-size="11">no</text>
+  <text x="400" y="141" fill="#9aa0ad" font-size="11">yes</text><text x="300" y="178" fill="#9aa0ad" font-size="11">no</text>
+</svg>
+<div class="dcap">The tiered bound: 200%+$250K up to $9.1M out · outgoing+$9.1M to $35.2M · 125%+$250K above. Hard caps and the 90% salary floor layer on top.</div>
+</div>
+<p>When a check fails, Cap Lab inverts it: the shortfall <code>in − allowed</code> tells you exactly how much less to take in, how much more to send, or how much a third team must absorb — that's the “how to make it legal” box in the Trade Machine.</p>
+
+<h3>Enumerating every trade</h3>
+<div class="diagram"><div class="pipeline">
+  <div class="pbox"><div class="pt">your roster</div><div class="pd">C(n, ≤4) subsets</div></div><div class="parrow">→</div>
+  <div class="pbox"><div class="pt">filter</div><div class="pd">every side legal?</div></div><div class="parrow">→</div>
+  <div class="pbox"><div class="pt">route</div><div class="pd">assign to source teams</div></div><div class="parrow">→</div>
+  <div class="pbox"><div class="pt">rank &amp; group</div><div class="pd">by players sent</div></div><div class="parrow">→</div>
+  <div class="pbox accent"><div class="pt">trade tree</div><div class="pd">the whole space</div></div>
+</div><div class="dcap">Bounded subset search — complete up to 4 players out, which covers essentially all real trades. ~30ms for a single target.</div></div>
+
+<h3>The solver: z3, in WebAssembly</h3>
+<p><b>Deep search</b> builds the same constraints as a satisfiability-modulo-theories problem and hands it to <b>z3</b> — the solver used in program verification — compiled to WebAssembly (v5.5). It <code>minimize()</code>s the number of players sent, so you get the <em>provably smallest</em> package, not a heuristic.</p>
+<div class="diagram"><div class="pipeline">
+  <div class="pbox"><div class="pt">booleans</div><div class="pd">send player i?</div></div><div class="parrow">→</div>
+  <div class="pbox"><div class="pt">real-arith constraints</div><div class="pd">matching · aprons · aggregation</div></div><div class="parrow">→</div>
+  <div class="pbox ink"><div class="pt">z3 Optimize</div><div class="pd">40MB WASM · worker threads</div></div><div class="parrow">→</div>
+  <div class="pbox accent"><div class="pt">optimal package</div><div class="pd">SAT model</div></div>
+</div><div class="dcap">z3's pthreads need cross-origin isolation, which GitHub Pages can't set directly — a service worker injects COEP (credentialless, so NBA headshots still load). Chrome/Edge.</div></div>
 
 <h3>How it compares</h3>
 <table class="cmp">
 <tr><th>Capability</th><th>ESPN / Spotrac / Fanspo / RealGM</th><th>Cap Lab</th></tr>
 <tr><td>Check a trade you build</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
 <tr><td><b>Enumerate every legal trade</b></td><td class="no">No</td><td class="yes">Yes</td></tr>
-<tr><td><b>Auto-construct a 3-team deal</b></td><td class="no">No</td><td class="yes">Yes (z3)</td></tr>
+<tr><td><b>Tell you how to fix an illegal trade</b></td><td class="no">No</td><td class="yes">Yes</td></tr>
 <tr><td><b>Real SMT solver in-browser</b></td><td class="no">No</td><td class="yes">Yes</td></tr>
 </table>
 
 <h3>Data &amp; honesty</h3>
-<p>Rosters and player salaries: Basketball-Reference. Official cap totals and dead money: Spotrac (a Sept-10 snapshot, with teams that have since moved refreshed live and flagged). Headshots: NBA. Accurate for apron classification and trade screening — not a to-the-dollar ruling on a borderline deal.</p>
+<p>Rosters &amp; salaries: Basketball-Reference. Official cap totals &amp; dead money: Spotrac (a Sept-10 snapshot; teams that have since moved are refreshed live and flagged). Headshots: NBA. Cap salary is a sum of contracts + dead money + holds — accurate for apron classification and trade screening, <b>not</b> a to-the-dollar ruling on a borderline deal.</p>
 `;
 
 /* ---------- boot ---------- */
-fillPlayerSelect(); buildTiles(); renderLeague(); renderTrade(); runTrade();
+buildExplorer(); buildTiles(); renderLeague(); renderTrade(); runTrade();
 const h = location.hash.slice(1);
 if (h && document.getElementById("tab-" + h)) showTab(h);

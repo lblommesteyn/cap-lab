@@ -174,6 +174,65 @@ function enumerateTwoTeam(acq, from, target, maxOut = 4) {
   return out;
 }
 
+/* Is one team's side of a trade legal? (outgoing salaries + a single incoming total) */
+function sideLegal(team, outgoingSalaries, incomingTotal) {
+  return validateTrade([{ abbr: team, outgoing: outgoingSalaries, incomingTotal }]).legal;
+}
+
+/* Smallest outgoing salary that legally matches `incoming` for a below-apron team. */
+function minOutgoingFor(incoming) {
+  const t = S.tiers;
+  const capAtUb0 = t[0].ub * t[0].pct + t[0].flat;      // ~18.45M
+  const capAtUb1 = t[1].ub + t[1].flat;                 // ~44.3M
+  if (incoming <= capAtUb0) return Math.max(0, (incoming - t[0].flat) / t[0].pct);
+  if (incoming <= capAtUb1) return incoming - t[1].flat;
+  return (incoming - t[2].flat) / t[2].pct;
+}
+
+/* Enumerate every legal way for `acq` to acquire ALL of `targets`
+   (each = {player,salary,id,team}; may be on different teams -> multi-team).
+   Returns {trades:[{outgoing,outTot,routing}], sources, totalIn, error?}. */
+function enumerateAcquire(acq, targets, maxOut = 4) {
+  if (!targets.length) return { trades: [], sources: [], totalIn: 0 };
+  const sources = [...new Set(targets.map((t) => t.team))];
+  if (sources.includes(acq)) return { error: "A target is already on the acquiring team." };
+  const roster = window.ROSTERS[acq] || [];
+  const totalIn = targets.reduce((a, t) => a + t.salary, 0);
+  const srcTargets = {};
+  sources.forEach((s) => srcTargets[s] = targets.filter((t) => t.team === s).map((t) => t.salary));
+  const trades = [];
+  for (const combo of combosUpTo(roster, maxOut)) {
+    if (!combo.length) continue;
+    const outgoing = combo.map((i) => roster[i]);
+    const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
+    if (!sideLegal(acq, outgoing.map((p) => p.salary), totalIn)) continue;   // A's side
+    let routing = null;
+    if (sources.length === 1) {
+      const B = sources[0];
+      if (sideLegal(B, srcTargets[B], outTot)) routing = { [B]: outgoing };
+    } else {
+      routing = assignToSources(outgoing, sources, srcTargets);
+    }
+    if (routing) trades.push({ outgoing, outTot, routing, multi: sources.length > 1 });
+  }
+  trades.sort((a, b) => a.outgoing.length - b.outgoing.length || a.outTot - b.outTot);
+  return { trades, sources, totalIn };
+}
+function assignToSources(outgoing, sources, srcTargets) {
+  const n = outgoing.length, k = sources.length, total = Math.pow(k, n);
+  for (let mask = 0; mask < total; mask++) {
+    const assign = {}; sources.forEach((s) => assign[s] = []);
+    let m = mask;
+    for (let i = 0; i < n; i++) { assign[sources[m % k]].push(outgoing[i]); m = Math.floor(m / k); }
+    let ok = true;
+    for (const s of sources) {
+      if (!sideLegal(s, srcTargets[s], assign[s].reduce((a, p) => a + p.salary, 0))) { ok = false; break; }
+    }
+    if (ok) return assign;
+  }
+  return null;
+}
+
 function headshot(id) {
   return id ? `https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png` : null;
 }
@@ -183,5 +242,5 @@ function initials(name) {
 
 // expose
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
-  validateTrade, findAcquisition, maxTakeback, enumerateTwoTeam, matchingCap,
-  headshot, initials, combosUpTo };
+  validateTrade, findAcquisition, maxTakeback, enumerateTwoTeam, enumerateAcquire,
+  sideLegal, minOutgoingFor, matchingCap, headshot, initials, combosUpTo };
