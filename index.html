@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="coi-serviceworker.js"></script>
-<script>window.APP_V = "20261208110855";</script>
-<title>Cap Lab — every NBA trade, solved</title>
-<meta name="description" content="Don't check one trade — see every legal trade. An NBA cap tool that enumerates and visualizes the whole trade space, with a real z3 solver in your browser.">
-<link rel="stylesheet" href="fonts.css?v=20261208110855">
-<link rel="stylesheet" href="styles.css?v=20261208110855">
+<script>window.APP_V = "20261208112956";</script>
+<title>Cap Lab: every NBA trade, solved</title>
+<meta name="description" content="Don't check one trade. See every legal trade. An NBA cap tool that enumerates and visualizes the whole trade space, with a real z3 solver in your browser.">
+<link rel="stylesheet" href="fonts.css?v=20261208112956">
+<link rel="stylesheet" href="styles.css?v=20261208112956">
 </head>
 <body>
 <div class="app">
@@ -55,13 +55,14 @@
       <section id="tab-explore" class="tab on">
         <div class="phead">
           <h1>Trade Explorer</h1>
-          <p>The real question isn't “does this trade work?” — it's “<b>what are all the trades I could make?</b>” Pick a player and a team; we find every legal deal and lay them out.</p>
+          <p>The real question isn't “does this trade work?”. It's “<b>what are all the trades I could make?</b>” Pick a player and a team; we find every legal deal and lay them out.</p>
         </div>
         <div class="card explore-bar">
           <div class="eb-field"><label>Target player</label><div id="xpWrap"></div></div>
           <div class="eb-arrow">→</div>
           <div class="eb-field"><label>Acquiring team</label><select id="xTeam"></select></div>
           <button id="xRun" class="btn primary big">Find every trade</button>
+          <div class="xopts" id="xOpts"></div>
         </div>
         <div id="xResult"></div>
       </section>
@@ -69,7 +70,7 @@
       <!-- LEAGUE -->
       <section id="tab-league" class="tab">
         <div class="phead"><h1>League Cap Sheet</h1>
-          <p>Official cap salary — dead money in, two-ways out. Click a team to see its roster.</p></div>
+          <p>Official cap salary. Dead money in, two-ways out. Click a team to see its roster.</p></div>
         <div class="tiles" id="tiles"></div>
         <div class="pills" id="sortPills">
           <button data-sort="salary" class="on">Cap salary</button>
@@ -99,8 +100,9 @@
   </div>
 </div>
 
-<script src="data.js?v=20261208110855"></script>
-<script src="engine.js?v=20261208110855"></script>
-<script src="app.js?v=20261208110855"></script>
+<script src="data.js?v=20261208112956"></script>
+<script src="smt.js?v=20261208112956"></script>
+<script src="engine.js?v=20261208112956"></script>
+<script src="app.js?v=20261208112956"></script>
 </body>
 </html>

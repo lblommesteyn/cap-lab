@@ -5,6 +5,7 @@ const root = path.join(__dirname, "..");
 eval(fs.readFileSync(path.join(root, "data.js"), "utf8"));
 eval(fs.readFileSync(path.join(root, "engine.js"), "utf8"));
 const E = window.ENG, R = window.ROSTERS;
+window.CAP_TODAY = "2026-12-08";   // deterministic: restrictions are date-dependent
 
 let pass = 0, fail = 0;
 function check(name, cond, detail = "") {
@@ -48,6 +49,40 @@ check("…and that amount is actually enough", E.sideLegal("BKN", [E.minOutgoing
 const ones = E.enumerateAcquire("BKN", [jj], 4).trades.filter((t) => t.outgoing.length === 1);
 check("1-for-1 packages are legal for both teams",
   ones.every((t) => E.sideLegal("BKN", [t.outTot], jj.salary) && E.sideLegal("ATL", [jj.salary], t.outTot)));
+
+// 8. hard caps: a trade can't push a hard-capped team over its line (the apron
+//    100% rule already forbids crossing via trade; HARD_CAP is a safety net)
+const hc = E.validateTrade([{ abbr: "TOR", outgoing: [{ salary: 50e6 }], incomingTotal: 62.5e6 }]);
+check("TOR (1st-apron hard cap) can't cross $209.0M via trade", !hc.legal);
+const atl = E.enumerateAcquire("ATL", [P("BKN", "Michael Porter")], { maxOut: 4 }).trades;
+check("hard-capped acquirer never ends above its line",
+  atl.every((t) => E.teamSalary("ATL") - t.outTot + P("BKN", "Michael Porter").salary <= E.hardCapLine("ATL") + 1));
+check("non-hard-capped team has no line", E.hardCapLine("BKN") === null);
+
+// 9. trade restrictions (Dec 15 rule) — and they lift on the date
+const sharpe = P("BKN", "Day'Ron Sharpe");
+const banned = E.validateTrade([{ abbr: "BKN", outgoing: [sharpe], incomingTotal: 0 }]);
+check("Dec-15 signee can't be traded on Dec 8", banned.findings.some((f) => f.code === "RESTRICTED"));
+window.CAP_TODAY = "2026-12-15";
+check("…and can be on Dec 15", !E.validateTrade([{ abbr: "BKN", outgoing: [sharpe], incomingTotal: 0 }]).findings.some((f) => f.code === "RESTRICTED"));
+window.CAP_TODAY = "2026-12-08";
+check("restricted players never appear in BKN packages",
+  E.enumerateAcquire("BKN", [jj], { maxOut: 4 }).trades.every((t) => t.outgoing.every((p) => !E.restrictionFor("BKN", p.player))));
+const trae = P("WAS", "Trae Young");
+check("acquiring a restricted target is blocked", (E.enumerateAcquire("BKN", [trae], 4).blocked || []).length === 1);
+
+// 10. no-aggregation: Dejounte Murray alone is fine, with another salary is not
+const dm = P("PHX", "Dejounte Murray"), other = R.PHX.find((p) => p.player !== dm.player && !E.restrictionFor("PHX", p.player));
+check("noagg player alone: no NO_AGG", !E.validateTrade([{ abbr: "PHX", outgoing: [dm], incomingTotal: 0 }]).findings.some((f) => f.code === "NO_AGG"));
+check("noagg player + another salary: NO_AGG", E.validateTrade([{ abbr: "PHX", outgoing: [dm, other], incomingTotal: 0 }]).findings.some((f) => f.code === "NO_AGG"));
+
+// 11. value: deltas present and 'fair' sort is ascending in fairness
+const fair = E.enumerateAcquire("BKN", [jj], { sort: "fair" }).trades;
+check("fair sort ascending", fair.every((t, i) => i === 0 || fair[i - 1].fairness <= t.fairness + 1e-9));
+check("value delta sums to zero for a 2-team trade", fair.every((t) => Math.abs(t.delta.BKN + t.delta.ATL) < 1e-6));
+const gain = E.enumerateAcquire("BKN", [jj], { sort: "gain" }).trades;
+check("gain sort: first is best for BKN", gain.length && gain.every((t) => t.delta.BKN <= gain[0].delta.BKN + 1e-9));
+check("protect works", E.enumerateAcquire("BKN", [jj], { protect: ["Michael Porter Jr."] }).trades.every((t) => t.outgoing.every((p) => p.player !== "Michael Porter Jr.")));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

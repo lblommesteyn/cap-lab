@@ -1,0 +1,131 @@
+{
+ "season": "2026-27",
+ "source": "reedrosenbacher.com cap sheets (Spotrac-derived)",
+ "adjustments": {
+  "ATL": {
+   "official_salary": 196261991.0,
+   "dead_money": 0.0
+  },
+  "BOS": {
+   "official_salary": 198722406.0,
+   "dead_money": 0.0
+  },
+  "BKN": {
+   "official_salary": 160056358,
+   "dead_money": 0,
+   "asof": "2026-12-08 Spotrac live (apron salary)"
+  },
+  "CHA": {
+   "official_salary": 171530614,
+   "dead_money": 9040237,
+   "asof": "2026-12-08 Spotrac live (apron salary)"
+  },
+  "CHI": {
+   "official_salary": 163000867.0,
+   "dead_money": 1075459.0
+  },
+  "CLE": {
+   "official_salary": 207150518.0,
+   "dead_money": 424672.0
+  },
+  "DAL": {
+   "official_salary": 180405778.0,
+   "dead_money": 3211216.0
+  },
+  "DEN": {
+   "official_salary": 221909933.0,
+   "dead_money": 2000000.0
+  },
+  "DET": {
+   "official_salary": 194498178,
+   "dead_money": 3815861,
+   "asof": "2026-12-08 Spotrac live (apron salary)"
+  },
+  "GSW": {
+   "official_salary": 220838432.0,
+   "dead_money": 0.0
+  },
+  "HOU": {
+   "official_salary": 200413923.0,
+   "dead_money": 0.0
+  },
+  "IND": {
+   "official_salary": 206299934.0,
+   "dead_money": 0.0
+  },
+  "LAC": {
+   "official_salary": 188531313.0,
+   "dead_money": 0.0
+  },
+  "LAL": {
+   "official_salary": 200897322.0,
+   "dead_money": 0.0
+  },
+  "MEM": {
+   "official_salary": 161792655.0,
+   "dead_money": 21909021.0
+  },
+  "MIA": {
+   "official_salary": 206622878.0,
+   "dead_money": 0.0
+  },
+  "MIL": {
+   "official_salary": 192348473.0,
+   "dead_money": 24027877.0
+  },
+  "MIN": {
+   "official_salary": 213272416.0,
+   "dead_money": 0.0
+  },
+  "NOP": {
+   "official_salary": 196525927.0,
+   "dead_money": 0.0
+  },
+  "NYK": {
+   "official_salary": 218412232.0,
+   "dead_money": 0.0
+  },
+  "OKC": {
+   "official_salary": 214279492.0,
+   "dead_money": 0.0
+  },
+  "ORL": {
+   "official_salary": 217865321.0,
+   "dead_money": 8000000.0
+  },
+  "PHI": {
+   "official_salary": 207186472.0,
+   "dead_money": 0.0
+  },
+  "PHX": {
+   "official_salary": 216225506.0,
+   "dead_money": 23197051.0
+  },
+  "POR": {
+   "official_salary": 192092673.0,
+   "dead_money": 268032.0
+  },
+  "SAC": {
+   "official_salary": 200483645,
+   "dead_money": 3979421,
+   "asof": "2026-12-08 Spotrac live (apron salary)"
+  },
+  "SAS": {
+   "official_salary": 198279967.0,
+   "dead_money": 0.0
+  },
+  "TOR": {
+   "official_salary": 196662636.0,
+   "dead_money": 0.0
+  },
+  "UTA": {
+   "official_salary": 180515680.0,
+   "dead_money": 0.0
+  },
+  "WAS": {
+   "official_salary": 192013104.0,
+   "dead_money": 0.0
+  }
+ },
+ "note": "Totals from reedrosenbacher.com (Spotrac, Sept-10 snapshot); BKN/CHA/DET/SAC refreshed live from Spotrac 2026-12-08."
+}

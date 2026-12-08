@@ -1,25 +1,41 @@
 # Cap Lab
 
-Don't check one NBA trade — see **every** legal trade. A salary-cap tool that
-enumerates and visualizes the whole trade space, with a **real z3 SMT solver
-running in your browser**.
+Don't check one NBA trade. See every legal trade, ranked by how realistic it is,
+and let a real SMT solver build the multi-team deals nobody else can.
 
 **Live:** https://lblommesteyn.github.io/cap-lab/
 
-- **Trade Explorer** — pick a target player and your team; it enumerates *every*
-  legal package (2-for-1, 3-for-1, …) as an expandable tree, with player photos.
-- **Deep search (z3)** — the actual z3 solver (WebAssembly, loaded on demand)
-  finds the *optimal* package by SMT optimization, and routes 3-team deals.
-- **League Cap Sheet** — official cap salary (dead money + holds in, two-ways out),
-  apron tiers, dead money; click a team for its roster.
-- **Trade Machine** — build a deal; the verdict is a rule tree, each check traced
-  to its CBA provision.
-- **How it works** — the rules, the solver, and honest data provenance.
+- **Trade Explorer.** Pick one or more players and your team. Cap Lab enumerates
+  every legal package (up to 4 players out), excludes players who can't be traded
+  yet, and ranks the rest by value balance using DUNCAN wins. Protect players,
+  cap the package size, or preview the rules as of a later date.
+- **Deal builder (z3).** Lets players move in every direction between up to four
+  teams and asks z3 for the fairest legal deal, or proves none exists. The SMT-LIB
+  problem is viewable under every result.
+- **League Cap Sheet.** Official cap salary (contracts + dead money), apron tiers,
+  hard caps, rosters with value and trade-eligibility dates.
+- **Trade Machine.** Build a deal yourself. The verdict is a rule tree (matching,
+  aggregation, eligibility, hard cap) with concrete fixes when a side is illegal.
+- **How it works.** The model, the diagrams, and the limitations.
 
-Fully static — no backend. The cap engine (a JS port of the `nba-cap-lint`
-project) and z3 both run client-side. Rosters & salaries: Basketball-Reference;
-official cap totals & dead money: Spotrac; headshots: NBA. Accurate for apron
-classification and trade screening, not a to-the-dollar ruling on a borderline.
+## Data
 
-z3's WASM needs cross-origin isolation, provided on GitHub Pages by
-`coi-serviceworker` (COEP credentialless, so NBA headshots still load). Chrome/Edge.
+| What | Source | File |
+|---|---|---|
+| Rosters and salaries | Basketball-Reference | `sources/rosters_2026_27.json` |
+| Cap totals, dead money | Spotrac (via reedrosenbacher.com, 4 teams refreshed live) | `sources/cap_adjustments_2026_27.json` |
+| Player value | DUNCAN ratings from court-live | `sources/duncan_*.json` |
+| Trade restrictions | Hoops Rumors (Dec 15, Jan 15, special dates) | `sources/rules_2026-27.json` |
+| Hard caps | JJNBA tracker (Dec 7, 2026) | `sources/rules_2026-27.json` |
+
+`python3 tools/build_data.py` regenerates `data.js` and prints a match report.
+
+## Develop and deploy
+
+- `node tests/engine.test.js` runs the engine regression tests.
+- `./deploy.sh "message"` runs the tests, versions every asset URL (GitHub Pages
+  caches for 10 minutes), commits and pushes. Deploy only through this script.
+
+z3 (WebAssembly) needs cross-origin isolation, which `coi-serviceworker.js`
+provides on GitHub Pages (COEP credentialless, so NBA headshots still load).
+Chrome and Edge.

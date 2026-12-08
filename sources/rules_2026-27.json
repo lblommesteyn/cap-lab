@@ -1,0 +1,864 @@
+{
+ "as_of": "2026-12-08",
+ "sources": {
+  "restrictions": [
+   "https://www.hoopsrumors.com/2026/08/players-who-cant-be-traded-until-december-15-10.html (updated 2026-10-20)",
+   "https://www.hoopsrumors.com/2026/08/players-who-cant-be-traded-until-january-15-10.html",
+   "https://www.hoopsrumors.com/2026/11/special-trade-eligibility-dates-for-2026-27.html"
+  ],
+  "hard_caps": "https://jjnba.com/cba/hard-cap/ (updated 2026-12-07); Hoops Rumors disagrees on CLE (1st), MIL and NOP (1st)"
+ },
+ "hard_caps": {
+  "ATL": "apron1",
+  "BOS": "apron1",
+  "CHA": "apron1",
+  "CHI": "apron1",
+  "DAL": "apron1",
+  "DET": "apron1",
+  "IND": "apron1",
+  "LAC": "apron1",
+  "LAL": "apron1",
+  "MEM": "apron1",
+  "MIA": "apron1",
+  "PHI": "apron1",
+  "POR": "apron1",
+  "SAC": "apron1",
+  "SAS": "apron1",
+  "TOR": "apron1",
+  "UTA": "apron1",
+  "WAS": "apron1",
+  "CLE": "apron2",
+  "GSW": "apron2",
+  "HOU": "apron2",
+  "MIN": "apron2",
+  "PHX": "apron2"
+ },
+ "restrictions": [
+  {
+   "team": "ATL",
+   "player": "Jock Landale",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "BOS",
+   "player": "Mike Conley",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "BOS",
+   "player": "Ron Harper Jr.",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "BOS",
+   "player": "Mitchell Robinson",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "BKN",
+   "player": "Keon Ellis",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "BKN",
+   "player": "Josh Minott",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "BKN",
+   "player": "Day'Ron Sharpe",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "BKN",
+   "player": "Moritz Wagner",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "CHI",
+   "player": "Norman Powell",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "CLE",
+   "player": "Thomas Bryant",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "CLE",
+   "player": "James Harden",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "CLE",
+   "player": "Mario Hezonja",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "CLE",
+   "player": "Peyton Watson",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "DAL",
+   "player": "Moussa Cisse",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "DEN",
+   "player": "Marvin Bagley III",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "DEN",
+   "player": "DeMar DeRozan",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "DEN",
+   "player": "Alpha Diallo",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "DEN",
+   "player": "Tyus Jones",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "DET",
+   "player": "John Collins",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "DET",
+   "player": "Kevin Huerter",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "DET",
+   "player": "Javonte Green",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "GSW",
+   "player": "Charles Bassey",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "GSW",
+   "player": "Draymond Green",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "GSW",
+   "player": "Al Horford",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "GSW",
+   "player": "De'Anthony Melton",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "GSW",
+   "player": "Georges Niang",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "GSW",
+   "player": "Gary Payton II",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "GSW",
+   "player": "Brandon Williams",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "HOU",
+   "player": "Bogdan Bogdanovic",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "HOU",
+   "player": "Isaiah Crawford",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "HOU",
+   "player": "Marcus Smart",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "HOU",
+   "player": "Jae'Sean Tate",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "IND",
+   "player": "Larry Nance Jr.",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "IND",
+   "player": "Kelly Oubre Jr.",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAC",
+   "player": "Bradley Beal",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAC",
+   "player": "Rui Hachimura",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAC",
+   "player": "Kobe Sanders",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAL",
+   "player": "Quentin Grimes",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAL",
+   "player": "Walker Kessler",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAL",
+   "player": "Kevon Looney",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAL",
+   "player": "Sandro Mamukelashvili",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAL",
+   "player": "Collin Sexton",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAL",
+   "player": "Matisse Thybulle",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "LAL",
+   "player": "Ziaire Williams",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MEM",
+   "player": "Quinten Post",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MIA",
+   "player": "Simone Fontecchio",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MIA",
+   "player": "Tim Hardaway Jr.",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MIA",
+   "player": "Nick Richards",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MIA",
+   "player": "Klay Thompson",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MIL",
+   "player": "Ousmane Dieng",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MIN",
+   "player": "Bones Hyland",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MIN",
+   "player": "Jonathan Kuminga",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "MIN",
+   "player": "Trey Lyles",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "NOP",
+   "player": "DeAndre Jordan",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "NOP",
+   "player": "Bennedict Mathurin",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "NOP",
+   "player": "Trendon Watford",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "NYK",
+   "player": "Jose Alvarado",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "NYK",
+   "player": "Jordan Clarkson",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "NYK",
+   "player": "Mohamed Diawara",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "NYK",
+   "player": "Andre Drummond",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "NYK",
+   "player": "James Wiseman",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "OKC",
+   "player": "Isaiah Hartenstein",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "OKC",
+   "player": "Kenrich Williams",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "ORL",
+   "player": "Jevon Carter",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "ORL",
+   "player": "Jonathan Isaac",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "ORL",
+   "player": "Nikola Vucevic",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "PHI",
+   "player": "Kentavious Caldwell-Pope",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "PHI",
+   "player": "Ariel Hukporti",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "PHI",
+   "player": "LeBron James",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "PHI",
+   "player": "Anfernee Simons",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "PHI",
+   "player": "Dean Wade",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "PHX",
+   "player": "Luke Kennard",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "POR",
+   "player": "Branden Carlson",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "SAC",
+   "player": "Precious Achiuwa",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "SAC",
+   "player": "Daeqwon Plowden",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "SAC",
+   "player": "Ben Simmons",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "SAS",
+   "player": "Harrison Barnes",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "SAS",
+   "player": "Tobias Harris",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "SAS",
+   "player": "Jordan McLaughlin",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "TOR",
+   "player": "Kyle Anderson",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "TOR",
+   "player": "Alijah Martin",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "UTA",
+   "player": "Mo Bamba",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "UTA",
+   "player": "Jaxson Hayes",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "UTA",
+   "player": "Jusuf Nurkic",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "UTA",
+   "player": "Josh Okogie",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "WAS",
+   "player": "Anthony Gill",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "WAS",
+   "player": "Khris Middleton",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "WAS",
+   "player": "Trae Young",
+   "until": "2026-12-15",
+   "kind": "ban",
+   "why": "signed as a free agent this off-season"
+  },
+  {
+   "team": "CHA",
+   "player": "Coby White",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "DEN",
+   "player": "Spencer Jones",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "DET",
+   "player": "Jalen Duren",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "HOU",
+   "player": "Tari Eason",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "LAC",
+   "player": "Jordan Miller",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "LAL",
+   "player": "Austin Reaves",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "MIL",
+   "player": "Gary Trent Jr.",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "MIN",
+   "player": "Jaylen Clark",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "MIN",
+   "player": "Ayo Dosunmu",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "NYK",
+   "player": "Landry Shamet",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "PHX",
+   "player": "Collin Gillespie",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "PHX",
+   "player": "Jordan Goodwin",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "PHX",
+   "player": "Mark Williams",
+   "until": "2027-01-15",
+   "kind": "ban",
+   "why": "re-signed with a >20% raise using Bird rights"
+  },
+  {
+   "team": "TOR",
+   "player": "Jaden Bradley",
+   "until": "2026-12-21",
+   "kind": "ban",
+   "why": "signed after Sept 15"
+  },
+  {
+   "team": "BOS",
+   "player": "Neemias Queta",
+   "until": "2027-01-06",
+   "kind": "ban",
+   "why": "extension above extend-and-trade limits"
+  },
+  {
+   "team": "CLE",
+   "player": "Donovan Mitchell",
+   "until": "2027-01-08",
+   "kind": "ban",
+   "why": "extension above extend-and-trade limits"
+  },
+  {
+   "team": "PHX",
+   "player": "Dillon Brooks",
+   "until": "2027-02-08",
+   "kind": "ban",
+   "why": "extension above extend-and-trade limits"
+  },
+  {
+   "team": "UTA",
+   "player": "Tony Bradley",
+   "until": "2026-12-30",
+   "kind": "ban",
+   "why": "signed Sept 30"
+  },
+  {
+   "team": "ORL",
+   "player": "Kevin Porter Jr.",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "signed after Nov 11: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "UTA",
+   "player": "Cam Thomas",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "signed after Nov 11: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "SAC",
+   "player": "Gabe Vincent",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "signed after Nov 11: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "NOP",
+   "player": "Saddiq Bey",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "recent extension: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "GSW",
+   "player": "Stephen Curry",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "recent extension: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "PHX",
+   "player": "Oso Ighodaro",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "recent extension: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "MIA",
+   "player": "Pelle Larsson",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "recent extension: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "MIN",
+   "player": "Jaden McDaniels",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "recent extension: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "BOS",
+   "player": "Payton Pritchard",
+   "until": "2027-02-12",
+   "kind": "ban",
+   "why": "recent extension: not tradable before the Feb 11 deadline"
+  },
+  {
+   "team": "OKC",
+   "player": "Nique Clifford",
+   "until": "2027-01-08",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "NOP",
+   "player": "Jalen Green",
+   "until": "2027-02-03",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "PHX",
+   "player": "Dejounte Murray",
+   "until": "2027-02-03",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-/* NBA cap engine — 2026-27. A JS port of the nba-cap-lint linter + search.
+/* NBA cap engine. 2026-27. A JS port of the nba-cap-lint linter + search.
    Runs fully client-side: the "solver" is a bounded brute force over the real
    roster JSON (realistic trades move a few players, so ≤4-player packages are
    instant). Every finding is traced to its CBA provision. */
@@ -18,11 +18,14 @@ const S = {
 };
 
 const CLAUSE = {
-  MATCH: "CBA Art. VII — Traded Player Exception (salary-matching limits by apron tier)",
-  AGG: "CBA Art. VII — second-apron prohibition on aggregating salaries in a trade",
-  ROOM: "CBA Art. VII — a team under the cap absorbs incoming salary into cap room",
-  FLOOR: "CBA Art. VII — minimum team salary (90% of the cap)",
-  APRON1: "CBA Art. VII — at/over the first apron: cannot take back more than sent (100%)",
+  MATCH: "CBA Art. VII: Traded Player Exception (salary-matching limits by apron tier)",
+  AGG: "CBA Art. VII: second-apron prohibition on aggregating salaries in a trade",
+  ROOM: "CBA Art. VII: a team under the cap absorbs incoming salary into cap room",
+  FLOOR: "CBA Art. VII: minimum team salary (90% of the cap)",
+  APRON1: "CBA Art. VII: at/over the first apron: cannot take back more than sent (100%)",
+  HARDCAP: "CBA Art. VII: hard-capped team: salary may not exceed the apron at any point in the season",
+  RESTRICT: "CBA Art. VIII: newly signed / re-signed / extended players can't be traded until their eligibility date",
+  NOAGG: "CBA Art. VII: a recently acquired player can't be aggregated with other salaries for two months",
 };
 
 const fmt = (x) => "$" + Math.round(x).toLocaleString("en-US");
@@ -58,6 +61,26 @@ function matchingCap(out) {
   return out;
 }
 
+/* ---- date, restrictions, value ------------------------------------------ */
+function today() {
+  if (window.CAP_TODAY) return window.CAP_TODAY;
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function niceDate(iso) { const [y, m, d] = iso.split("-").map(Number); return `${MONTHS[m - 1]} ${d}`; }
+/* active restriction for a player, or null (eligible ON the until date) */
+function restrictionFor(team, player) {
+  const r = window.RULES && window.RULES.restrict[team + "|" + player];
+  return r && today() < r.until ? r : null;
+}
+function hardCapLine(team) {
+  const hc = window.RULES && window.RULES.hardCaps[team];
+  return hc === "apron2" ? S.apron2 : hc === "apron1" ? S.apron1 : null;
+}
+// a team can always play a replacement-level player, so value is floored at 0
+const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
+
 /* Validate a trade. sides = [{abbr, outgoing:[{player,salary}], incomingTotal}].
    Returns {legal, findings:[{sev,code,msg,clause}], perTeam:[{abbr,before,after,tier}]}. */
 function validateTrade(sides) {
@@ -86,6 +109,24 @@ function validateTrade(sides) {
       findings.push({ sev: "error", code: "AGGREGATION", abbr: side.abbr,
         msg: `${side.abbr} is at/over the second apron and cannot combine ${side.outgoing.length} salaries into one trade.`,
         clause: CLAUSE.AGG });
+    }
+    const line = hardCapLine(side.abbr);
+    if (line && after > line + 0.5) {
+      findings.push({ sev: "error", code: "HARD_CAP", abbr: side.abbr, line, over: after - line,
+        msg: `${side.abbr} is hard-capped at the ${line === S.apron2 ? "second" : "first"} apron (${fmtM(line)}) and would end at ${fmt(after)}.`,
+        clause: CLAUSE.HARDCAP });
+    }
+    for (const p of side.outgoing) {
+      if (!p.player) continue;
+      const r = restrictionFor(side.abbr, p.player);
+      if (!r) continue;
+      if (r.kind === "ban") {
+        findings.push({ sev: "error", code: "RESTRICTED", abbr: side.abbr, player: p.player, until: r.until,
+          msg: `${p.player} can't be traded until ${niceDate(r.until)} (${r.why}).`, clause: CLAUSE.RESTRICT });
+      } else if (r.kind === "noagg" && side.outgoing.length > 1) {
+        findings.push({ sev: "error", code: "NO_AGG", abbr: side.abbr, player: p.player, until: r.until,
+          msg: `${p.player} can't be combined with other salaries until ${niceDate(r.until)} (${r.why}).`, clause: CLAUSE.NOAGG });
+      }
     }
     if (absorbs && inTot > allowed + 0.5) {
       findings.push({ sev: "info", code: "ROOM", abbr: side.abbr,
@@ -176,7 +217,7 @@ function enumerateTwoTeam(acq, from, target, maxOut = 4) {
 
 /* Is one team's side of a trade legal? (outgoing salaries + a single incoming total) */
 function sideLegal(team, outgoingSalaries, incomingTotal) {
-  // validateTrade reads p.salary from each outgoing item — wrap the raw numbers
+  // validateTrade reads p.salary from each outgoing item. Wrap the raw numbers
   // (passing bare numbers made every comparison NaN and every trade "legal").
   const outgoing = outgoingSalaries.map((s) => (typeof s === "number" ? { salary: s } : s));
   return validateTrade([{ abbr: team, outgoing, incomingTotal }]).legal;
@@ -188,9 +229,9 @@ function routePackage(acq, targets, outgoing) {
   const sources = [...new Set(targets.map((t) => t.team))];
   const totalIn = targets.reduce((a, t) => a + t.salary, 0);
   const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
-  if (!sideLegal(acq, outgoing.map((p) => p.salary), totalIn)) return null;
+  if (!sideLegal(acq, outgoing, totalIn)) return null;
   const srcTargets = {};
-  sources.forEach((s) => srcTargets[s] = targets.filter((t) => t.team === s).map((t) => t.salary));
+  sources.forEach((s) => srcTargets[s] = targets.filter((t) => t.team === s));
   if (sources.length === 1) return sideLegal(sources[0], srcTargets[sources[0]], outTot) ? { [sources[0]]: outgoing } : null;
   return assignToSources(outgoing, sources, srcTargets);
 }
@@ -208,20 +249,27 @@ function minOutgoingFor(incoming) {
 /* Enumerate every legal way for `acq` to acquire ALL of `targets`
    (each = {player,salary,id,team}; may be on different teams -> multi-team).
    Returns {trades:[{outgoing,outTot,routing}], sources, totalIn, error?}. */
-function enumerateAcquire(acq, targets, maxOut = 4) {
+function enumerateAcquire(acq, targets, opts = {}) {
+  if (typeof opts === "number") opts = { maxOut: opts };
+  const maxOut = opts.maxOut || 4, protect = new Set(opts.protect || []), sort = opts.sort || "fair";
   if (!targets.length) return { trades: [], sources: [], totalIn: 0 };
   const sources = [...new Set(targets.map((t) => t.team))];
   if (sources.includes(acq)) return { error: "A target is already on the acquiring team." };
-  const roster = window.ROSTERS[acq] || [];
+  const blocked = targets.map((t) => ({ t, r: restrictionFor(t.team, t.player) })).filter((x) => x.r && x.r.kind === "ban");
+  if (blocked.length) return { blocked: blocked.map((x) => ({ player: x.t.player, until: x.r.until, why: x.r.why })), sources, totalIn: 0, trades: [] };
+  const all = window.ROSTERS[acq] || [];
+  const roster = all.filter((p) => !protect.has(p.player) && restrictionFor(acq, p.player)?.kind !== "ban");
+  const excluded = all.length - roster.length;
   const totalIn = targets.reduce((a, t) => a + t.salary, 0);
+  const vIn = targets.reduce((a, t) => a + valOf(t), 0);
   const srcTargets = {};
-  sources.forEach((s) => srcTargets[s] = targets.filter((t) => t.team === s).map((t) => t.salary));
+  sources.forEach((s) => srcTargets[s] = targets.filter((t) => t.team === s));
   const trades = [];
   for (const combo of combosUpTo(roster, maxOut)) {
     if (!combo.length) continue;
     const outgoing = combo.map((i) => roster[i]);
     const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
-    if (!sideLegal(acq, outgoing.map((p) => p.salary), totalIn)) continue;   // A's side
+    if (!sideLegal(acq, outgoing, totalIn)) continue;                        // acquirer's side
     let routing = null;
     if (sources.length === 1) {
       const B = sources[0];
@@ -229,10 +277,21 @@ function enumerateAcquire(acq, targets, maxOut = 4) {
     } else {
       routing = assignToSources(outgoing, sources, srcTargets);
     }
-    if (routing) trades.push({ outgoing, outTot, routing, multi: sources.length > 1 });
+    if (!routing) continue;
+    // value change (wins, rest of season) for every team in the deal
+    const delta = { [acq]: vIn - outgoing.reduce((a, p) => a + valOf(p), 0) };
+    for (const s of sources) delta[s] = routing[s].reduce((a, p) => a + valOf(p), 0) - srcTargets[s].reduce((a, p) => a + valOf(p), 0);
+    const fairness = Math.max(...Object.values(delta).map(Math.abs));
+    trades.push({ outgoing, outTot, routing, multi: sources.length > 1, delta, fairness });
   }
-  trades.sort((a, b) => a.outgoing.length - b.outgoing.length || a.outTot - b.outTot);
-  return { trades, sources, totalIn };
+  const by = {
+    fair: (a, b) => a.fairness - b.fairness || a.outgoing.length - b.outgoing.length,
+    gain: (a, b) => b.delta[acq] - a.delta[acq] || a.outgoing.length - b.outgoing.length,
+    players: (a, b) => a.outgoing.length - b.outgoing.length || a.outTot - b.outTot,
+    salary: (a, b) => a.outTot - b.outTot,
+  };
+  trades.sort(by[sort] || by.fair);
+  return { trades, sources, totalIn, vIn, excluded };
 }
 function assignToSources(outgoing, sources, srcTargets) {
   const n = outgoing.length, k = sources.length, total = Math.pow(k, n);
@@ -259,4 +318,4 @@ function initials(name) {
 // expose
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, maxTakeback, enumerateTwoTeam, enumerateAcquire,
-  sideLegal, routePackage, minOutgoingFor, matchingCap, headshot, initials, combosUpTo };
+  sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo };
