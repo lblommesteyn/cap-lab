@@ -1,0 +1,154 @@
+/* NBA cap engine — 2026-27. A JS port of the nba-cap-lint linter + search.
+   Runs fully client-side: the "solver" is a bounded brute force over the real
+   roster JSON (realistic trades move a few players, so ≤4-player packages are
+   instant). Every finding is traced to its CBA provision. */
+
+const S = {
+  name: "2026-27",
+  cap: 164961000, tax: 200428000, apron1: 209015000, apron2: 221686000,
+  floor: 148465000,
+  mleNon: 15044000, mleTax: 6064000, mleRoom: 9366000, bae: 5477000,
+  // trade-matching tiers (2026-27 breakpoints, confirmed vs Fanspo rulebook)
+  tiers: [
+    { ub: 9100000,  pct: 2.00, flat: 250000 },
+    { ub: 35200000, pct: 1.00, flat: 9100000 },
+    { ub: Infinity, pct: 1.25, flat: 250000 },
+  ],
+  maxPct: [0.25, 0.30, 0.35], // 0-6, 7-9, 10+ YOS
+};
+
+const CLAUSE = {
+  MATCH: "CBA Art. VII — Traded Player Exception (salary-matching limits by apron tier)",
+  AGG: "CBA Art. VII — second-apron prohibition on aggregating salaries in a trade",
+  ROOM: "CBA Art. VII — a team under the cap absorbs incoming salary into cap room",
+  FLOOR: "CBA Art. VII — minimum team salary (90% of the cap)",
+  APRON1: "CBA Art. VII — at/over the first apron: cannot take back more than sent (100%)",
+};
+
+const fmt = (x) => "$" + Math.round(x).toLocaleString("en-US");
+const fmtM = (x) => "$" + (x / 1e6).toFixed(1) + "M";
+
+// ---- team salary & tier -------------------------------------------------
+function rosterSum(abbr) {
+  return (window.ROSTERS[abbr] || []).reduce((a, p) => a + p.salary, 0);
+}
+function teamSalary(abbr) {
+  const a = window.ADJ[abbr];
+  return a && a.official_salary ? a.official_salary : rosterSum(abbr);
+}
+function deadMoney(abbr) {
+  const a = window.ADJ[abbr];
+  return (a && a.dead_money) || 0;
+}
+function tierOf(sal) {
+  if (sal > S.apron2) return "second_apron";
+  if (sal > S.apron1) return "first_apron";
+  if (sal > S.tax)    return "taxpayer";
+  if (sal > S.cap)    return "over_cap";
+  return "under_cap";
+}
+const TIER_LABEL = {
+  under_cap: "Under cap", over_cap: "Over cap", taxpayer: "Luxury tax",
+  first_apron: "First apron", second_apron: "Second apron",
+};
+
+// ---- matching -----------------------------------------------------------
+function matchingCap(out) {
+  for (const t of S.tiers) if (out <= t.ub) return out * t.pct + t.flat;
+  return out;
+}
+
+/* Validate a trade. sides = [{abbr, outgoing:[{player,salary}], incomingTotal}].
+   Returns {legal, findings:[{sev,code,msg,clause}], perTeam:[{abbr,before,after,tier}]}. */
+function validateTrade(sides) {
+  const findings = [], perTeam = [];
+  for (const side of sides) {
+    const before = teamSalary(side.abbr);
+    const outTot = side.outgoing.reduce((a, p) => a + p.salary, 0);
+    const inTot = side.incomingTotal;
+    const after = before - outTot + inTot;
+    perTeam.push({ abbr: side.abbr, before, after, outTot, inTot,
+                   tier: tierOf(after), nOut: side.outgoing.length });
+
+    const apron1 = before > S.apron1 || after > S.apron1;
+    const apron2 = before > S.apron2 || after > S.apron2;
+    const absorbs = after <= S.cap + 0.5;
+    let allowed, rule;
+    if (apron1) { allowed = outTot; rule = "100% (at/over the first apron)"; }
+    else { allowed = matchingCap(outTot); rule = "tiered below-apron matching"; }
+
+    if (!absorbs && inTot > allowed + 0.5) {
+      findings.push({ sev: "error", code: "TRADE_MATCH", abbr: side.abbr,
+        msg: `${side.abbr} takes in ${fmt(inTot)} but may take in at most ${fmt(allowed)} (${rule}).`,
+        clause: apron1 ? CLAUSE.APRON1 : CLAUSE.MATCH });
+    }
+    if (apron2 && side.outgoing.length > 1) {
+      findings.push({ sev: "error", code: "AGGREGATION", abbr: side.abbr,
+        msg: `${side.abbr} is at/over the second apron and cannot combine ${side.outgoing.length} salaries into one trade.`,
+        clause: CLAUSE.AGG });
+    }
+    if (absorbs && inTot > allowed + 0.5) {
+      findings.push({ sev: "info", code: "ROOM", abbr: side.abbr,
+        msg: `${side.abbr} ends under the cap and absorbs ${fmt(inTot)} into cap room (no matching needed).`,
+        clause: CLAUSE.ROOM });
+    }
+  }
+  const legal = !findings.some((f) => f.sev === "error");
+  return { legal, findings, perTeam };
+}
+
+// ---- search (the differentiator) ----------------------------------------
+function* combosUpTo(arr, k) {
+  const n = arr.length;
+  const rec = function* (start, chosen) {
+    yield chosen;
+    if (chosen.length === k) return;
+    for (let i = start; i < n; i++) yield* rec(i + 1, chosen.concat([i]));
+  };
+  yield* rec(0, []);
+}
+
+/* Cheapest legal outgoing package so `abbr` can take in `incomingTotal`.
+   Returns {feasible, outgoing, outTot, after, tier} or {feasible:false}. */
+function findAcquisition(abbr, incomingTotal, { maxOut = 4, mustKeep = [] } = {}) {
+  const roster = (window.ROSTERS[abbr] || []).filter((p) => !mustKeep.includes(p.player));
+  let best = null;
+  for (const combo of combosUpTo(roster, maxOut)) {
+    const outgoing = combo.map((i) => roster[i]);
+    const r = validateTrade([{ abbr, outgoing, incomingTotal }]);
+    if (!r.legal) continue;
+    const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
+    if (!best || outTot < best.outTot) {
+      best = { feasible: true, outgoing, outTot, incomingTotal,
+               after: teamSalary(abbr) - outTot + incomingTotal };
+    }
+  }
+  if (!best) return { feasible: false };
+  best.tier = tierOf(best.after);
+  return best;
+}
+
+/* Largest single salary `abbr` could legally take back sending ≤ maxOut players. */
+function maxTakeback(abbr, { maxOut = 3 } = {}) {
+  const roster = window.ROSTERS[abbr] || [];
+  const before = teamSalary(abbr);
+  let best = { incoming: 0, outgoing: [] };
+  for (const combo of combosUpTo(roster, maxOut)) {
+    const outgoing = combo.map((i) => roster[i]);
+    const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
+    const apron1 = before > S.apron1 || (before - outTot) > S.apron1;
+    // max incoming that keeps it legal
+    let cap;
+    if (apron1) cap = outTot;                 // 100% rule
+    else cap = Math.max(matchingCap(outTot),  // tiered matching, or
+                        S.cap - (before - outTot)); // fill remaining cap room
+    if (cap > best.incoming) best = { incoming: cap, outgoing, outTot };
+  }
+  best.after = before - best.outTot + best.incoming;
+  best.tier = tierOf(best.after);
+  return best;
+}
+
+// expose
+window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
+  validateTrade, findAcquisition, maxTakeback };
