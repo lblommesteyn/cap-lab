@@ -77,7 +77,9 @@
   $("#hRules").innerHTML = [
     `<b>Cap room.</b> A team that ends the trade under the cap (${M(S.cap)}) can absorb salary without matching. Almost nobody has room in December, which is why salary dumps are hard.`,
     `<b>Second apron.</b> A team that would end a trade above ${M(S.apron2)} can't combine two or more salaries in it. What counts is salary after the trade, so a team just over the line can still combine salaries in a deal that takes it under (it's then hard-capped there).`,
-    `<b>Trade dates.</b> ${nRestrict} players can't be traded yet, mostly free agents signed this summer (eligible Dec 15) and re-signings with a big raise (Jan 15).`,
+    `<b>Recently traded players.</b> For two months after a trade, a player's salary can't be combined with others. His new team can still combine its other players.`,
+    `<b>Minimum contracts.</b> Until Dec 15 (and again after the deadline), a team combining three or more salaries for fewer players can include only one minimum contract among them.`,
+    `<b>Trade dates.</b> ${nRestrict} players can't be traded yet, mostly free agents signed this summer (eligible Dec 15) and re-signings with a big raise (Jan 15). After the Feb 11 deadline, a team can trade again once its season ends, but not players in the last year of their contract.`,
     `<b>Hard caps.</b> ${nHard} teams may not go over an apron at all this season. Trades almost never break this, because crossing the 1st apron already triggers the stricter matching rule.`,
   ].map((x) => `<li>${x}</li>`).join("");
 

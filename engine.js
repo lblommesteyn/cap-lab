@@ -25,7 +25,9 @@ const CLAUSE = {
   APRON1: "CBA Art. VII: at/over the first apron: cannot take back more than sent (100%)",
   HARDCAP: "CBA Art. VII: hard-capped team: salary may not exceed the apron at any point in the season",
   RESTRICT: "CBA Art. VIII: newly signed / re-signed / extended players can't be traded until their eligibility date",
-  NOAGG: "CBA Art. VII: a recently acquired player can't be aggregated with other salaries for two months",
+  NOAGG: "CBA Art. VII 6(j)(4)(i): a recently acquired player can't be aggregated with other salaries for two months",
+  MINAGG: "CBA Art. VII 6(j)(4)(ii): outside Dec 15 to the deadline, 3+ salaries combined for fewer players may include only one minimum contract",
+  EXPIRING: "CBA Art. VII 8(c): a player can't be traded after the deadline in the last season of his contract",
 };
 
 const fmt = (x) => "$" + Math.round(x).toLocaleString("en-US");
@@ -38,6 +40,13 @@ function rosterSum(abbr) {
 function teamSalary(abbr) {
   const a = window.ADJ[abbr];
   return a && a.official_salary ? a.official_salary : rosterSum(abbr);
+}
+/* Apron Team Salary (2(e)(1)) adds unlikely incentives and some other items to Team Salary.
+   Our sources only publish Team Salary, so ADJ.apron_salary is used when present and Team
+   Salary otherwise. */
+function apronSalary(abbr) {
+  const a = window.ADJ[abbr];
+  return a && a.apron_salary ? a.apron_salary : teamSalary(abbr);
 }
 function deadMoney(abbr) {
   const a = window.ADJ[abbr];
@@ -65,7 +74,16 @@ function matchingCap(out) {
   return Math.max(Math.min(2 * out + 250000, out + TPE_BUFFER), Math.floor((out * 5) / 4) + 250000);
 }
 const ROOM_CUSHION = 250000;  // a team may end a trade up to $250K over the cap without matching
-const TRADE_DEADLINE = "2027-02-11", TRADES_REOPEN = "2027-06-25";   // no trades between the deadline and the end of the Finals
+const TRADE_DEADLINE = "2027-02-11";
+// After the deadline a team can trade again once its own season is over (RULES.seasonOver, the
+// day its last game is played); until we know, assume after the Finals. Expiring contracts
+// can't be traded after the deadline at all (8(c)). The new league year starts July 1.
+const TRADES_REOPEN = "2027-06-25", SEASON_END = "2027-07-01";
+const MIN_AGG_OPEN = "2026-12-15";   // 6(j)(4)(ii) minimum-contract aggregation limit is off from here to the deadline
+function seasonOver(team) {
+  const so = window.RULES && window.RULES.seasonOver;
+  return (so && so[team]) || "2027-06-24";
+}
 
 /* ---- date, restrictions, value ------------------------------------------ */
 function today() {
@@ -78,7 +96,11 @@ function niceDate(iso) { const [y, m, d] = iso.split("-").map(Number); return `$
 /* active restriction for a player, or null (eligible ON the until date) */
 function restrictionFor(team, player) {
   const r = window.RULES && window.RULES.restrict[team + "|" + player];
-  return r && today() < r.until ? r : null;
+  if (!r || today() >= r.until) return null;
+  // 6(j)(4)(i): a player acquired on or before Dec 16 (so free to combine by Feb 16) may be
+  // combined again from the day before the deadline
+  if (r.kind === "noagg" && r.until <= "2027-02-16" && today() >= "2027-02-10") return null;
+  return r;
 }
 function hardCapLine(team) {
   const hc = window.RULES && window.RULES.hardCaps[team];
@@ -87,25 +109,74 @@ function hardCapLine(team) {
 // a team can always play a replacement-level player, so value is floored at 0
 const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
 
-/* Aggregation means combining two or more outgoing salaries to take in a player. Without it,
-   every incoming player must fit under ONE outgoing salary's own allowance (each outgoing
-   salary is its own traded player exception and can cover several incoming players).
-   Exhaustive search over assignments; trades are small. */
-function fitsWithoutAggregation(outSals, inSals, allow) {
-  const ins = [...inSals].sort((a, b) => b - a), cap = outSals.map(allow);
-  const rec = (i) => {
-    if (i === ins.length) return true;
-    const tried = new Set();
-    for (let j = 0; j < cap.length; j++) {
-      if (cap[j] >= ins[i] && !tried.has(cap[j])) {
-        tried.add(cap[j]); cap[j] -= ins[i];
-        if (rec(i + 1)) return true;
-        cap[j] += ins[i];
+/* How a side's salary matching is done (CBA Art. VII 6(j)). Each incoming player who needs
+   matching is acquired with ONE traded player exception. An exception is built from one
+   outgoing player (6(j)(1)(i)) or from several combined, i.e. aggregated (6(j)(1)(ii),(iv)).
+   A trade can use several exceptions at once, so outgoing players split into separate groups,
+   each with its own allowance. Restrictions apply per group:
+     - a team over the second apron after the trade can't aggregate (2(e), table row H);
+     - a player acquired in the last two months can't be aggregated (6(j)(4)(i)), but the
+       team's other players can;
+     - outside Dec 15 to the deadline, a group of 3+ players that brings back fewer players
+       may hold at most one minimum-salary contract (6(j)(4)(ii)).
+   The search is exhaustive over set partitions of the outgoing players and assignments of
+   incoming players to groups; trades are small. Returns the groups found, or null.
+   outs: [{salary, noagg, ms}]  ins: [salary]  opt: {allow, aggBan, noagg, minRule} */
+function findMatching(outs, ins, opt) {
+  const allow = opt.allow;
+  const order = ins.map((v, i) => i).sort((a, b) => ins[b] - ins[a]);
+  const totIn = ins.reduce((a, b) => a + b, 0);
+  const n = outs.length;
+  if (!ins.length) return [];
+  if (!n) return null;
+  const label = new Array(n).fill(0);
+  let found = null;
+  const tryPartition = (k) => {
+    const blocks = Array.from({ length: k }, () => ({ out: [], sal: 0, ms: 0, noagg: false, in: [] }));
+    label.forEach((b, i) => { const B = blocks[b]; B.out.push(i); B.sal += outs[i].salary; if (outs[i].ms) B.ms++; if (outs[i].noagg) B.noagg = true; });
+    for (const B of blocks) {
+      B.agg = B.out.length > 1;
+      B.ok = !B.agg || (!(opt.aggBan) && !(opt.noagg && B.noagg));
+      B.room = B.ok ? allow(B.sal) : -1;
+    }
+    if (blocks.reduce((a, B) => a + Math.max(0, B.room), 0) < totIn) return false;
+    const rec = (t) => {
+      if (t === order.length) {
+        if (opt.minRule && blocks.some((B) => B.out.length >= 3 && B.in.length && B.in.length < B.out.length && B.ms > 1)) return false;
+        found = blocks.filter((B) => B.in.length).map((B) => ({ out: B.out.slice(), in: B.in.slice() }));
+        return true;
       }
+      const i = order[t], v = ins[i], seen = new Set();
+      for (const B of blocks) {
+        if (B.room < v) continue;
+        const key = B.room + "|" + B.out.length + "|" + B.ms + "|" + B.in.length;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        B.room -= v; B.in.push(i);
+        if (rec(t + 1)) return true;
+        B.room += v; B.in.pop();
+      }
+      return false;
+    };
+    return rec(0);
+  };
+  // restricted-growth strings enumerate every set partition exactly once
+  const gen = (i, k) => {
+    if (i === n) return tryPartition(k);
+    for (let b = 0; b <= k && b < n; b++) {
+      label[i] = b;
+      if (gen(i + 1, Math.max(k, b + 1))) return true;
     }
     return false;
   };
-  return rec(0);
+  // pooled first (the common case), then everything
+  label.fill(0);
+  if (tryPartition(1)) return found;
+  return gen(0, 0) ? found : null;
+}
+// kept for callers that only need "can every incoming player be covered by a single outgoing salary"
+function fitsWithoutAggregation(outSals, inSals, allow) {
+  return !!findMatching(outSals.map((s) => ({ salary: s })), inSals, { allow, aggBan: true });
 }
 
 /* Validate a trade. sides = [{abbr, outgoing:[{player,salary}], incomingTotal, incoming?:[players]}].
@@ -114,67 +185,105 @@ function fitsWithoutAggregation(outSals, inSals, allow) {
    Returns {legal, findings:[{sev,code,msg,clause}], perTeam:[{abbr,before,after,tier}]}. */
 function validateTrade(sides) {
   const findings = [], perTeam = [];
+  const d = today();
+  const afterDeadline = d > TRADE_DEADLINE && d < SEASON_END;
+  const minRule = !(d >= MIN_AGG_OPEN && d <= TRADE_DEADLINE);      // 6(j)(4)(ii) is off from Dec 15 to the deadline
+  const seen = new Map();
   for (const side of sides) {
-    const before = teamSalary(side.abbr);
+    for (const p of side.outgoing) {
+      const key = p.id || p.player;
+      if (!key) continue;
+      if (seen.has(key)) findings.push({ sev: "error", code: "DUPLICATE", abbr: side.abbr, player: p.player,
+        msg: `${p.player} appears more than once in this trade.`, clause: CLAUSE.RESTRICT });
+      seen.set(key, side.abbr);
+    }
+  }
+  if (!sides.some((x) => x.outgoing.length)) {
+    findings.push({ sev: "error", code: "EMPTY", abbr: sides[0] ? sides[0].abbr : "", msg: "Nobody is being traded.", clause: CLAUSE.RESTRICT });
+  }
+  for (const side of sides) {
+    const before = teamSalary(side.abbr), beforeApron = apronSalary(side.abbr);
     const outTot = side.outgoing.reduce((a, p) => a + p.salary, 0);
     const inTot = side.incoming ? side.incoming.reduce((a, p) => a + p.salary, 0) : side.incomingTotal;
     const inMin = side.incoming ? side.incoming.filter((p) => p.min).reduce((a, p) => a + p.salary, 0) : 0;
     const inMatch = inTot - inMin;            // what salary matching has to cover
     // incoming salaries that need matching, one entry per player (or one lump if only a total is known)
     const inSals = side.incoming ? side.incoming.filter((p) => !p.min).map((p) => p.salary) : (inMatch > 0 ? [inMatch] : []);
-    const after = before - outTot + inTot;
+    const after = before - outTot + inTot, afterApron = beforeApron - outTot + inTot;
     perTeam.push({ abbr: side.abbr, before, after, outTot, inTot,
                    tier: tierOf(after), nOut: side.outgoing.length });
 
-    const apron1 = before > S.apron1 || after > S.apron1;
-    // CBA: a team may aggregate salaries unless it is above the second apron AFTER the trade
-    // (a deal that takes it below the second apron may aggregate; doing so hard-caps it there).
-    const apron2 = after > S.apron2;
-    const absorbs = after <= S.cap + ROOM_CUSHION;
-    let allowed, rule;
-    if (apron1) { allowed = outTot; rule = "100% (at/over the first apron)"; }
-    else { allowed = matchingCap(outTot); rule = "tiered below-apron matching"; }
-
-    if (!absorbs && inMatch > allowed) {
-      findings.push({ sev: "error", code: "TRADE_MATCH", abbr: side.abbr,
-        msg: `${side.abbr} takes in ${fmt(inMatch)}${inMin ? ` (plus ${fmt(inMin)} in minimum contracts, which don't need matching)` : ""} but may take in at most ${fmt(allowed)} (${rule}).`,
-        clause: apron1 ? CLAUSE.APRON1 : CLAUSE.MATCH });
+    // apron tests use Apron Team Salary after the trade (2(e)(1)). Over the first apron a team gets
+    // only the standard exception at 100% with no $250K (6(j)(3)); being over before but not after
+    // means it took back less than it sent, which always matches, so testing before too changes nothing.
+    const apron1 = beforeApron > S.apron1 || afterApron > S.apron1;
+    const apron2 = afterApron > S.apron2;
+    const absorbs = after <= S.cap + ROOM_CUSHION;     // room exception: end no more than $250K over the cap
+    const allow = (o) => (apron1 ? o : matchingCap(o));
+    const pooled = allow(outTot);
+    const rule = apron1 ? "100% (at/over the first apron)" : "tiered below-apron matching";
+    const outs = side.outgoing.map((p) => {
+      const r = p.player ? restrictionFor(side.abbr, p.player) : null;
+      return { salary: p.salary, ms: !!(p.ms || p.min), noagg: !!(r && r.kind === "noagg"), player: p.player };
+    });
+    let groups = null;
+    if (!absorbs && inSals.length) {
+      // add the restrictions one at a time so the error names the rule that actually blocks it
+      const stages = [
+        ["TRADE_MATCH", {}],
+        ["AGGREGATION", { aggBan: apron2 }],
+        ["NO_AGG", { aggBan: apron2, noagg: true }],
+        ["MIN_AGG", { aggBan: apron2, noagg: true, minRule }],
+      ];
+      for (const [code, o] of stages) {
+        groups = findMatching(outs, inSals, { allow, ...o });
+        if (groups) continue;
+        if (code === "TRADE_MATCH") findings.push({ sev: "error", code, abbr: side.abbr,
+          msg: `${side.abbr} takes in ${fmt(inMatch)}${inMin ? ` (plus ${fmt(inMin)} in minimum contracts, which don't need matching)` : ""} but its outgoing salaries can't cover it (combined, they allow at most ${fmt(pooled)}; ${rule}).`,
+          clause: apron1 ? CLAUSE.APRON1 : CLAUSE.MATCH });
+        else if (code === "AGGREGATION") findings.push({ sev: "error", code, abbr: side.abbr,
+          msg: `${side.abbr} would be over the second apron after this trade, so each incoming player must be covered by a single outgoing salary; this trade needs salaries combined.`,
+          clause: CLAUSE.AGG });
+        else if (code === "NO_AGG") for (const o of outs.filter((x) => x.noagg)) {
+          const r = restrictionFor(side.abbr, o.player);
+          findings.push({ sev: "error", code, abbr: side.abbr, player: o.player, until: r.until,
+            msg: `${o.player} can't be combined with other salaries until ${niceDate(r.until)} (${r.why}), and this trade only works if his salary is combined.`, clause: CLAUSE.NOAGG });
+        }
+        else findings.push({ sev: "error", code, abbr: side.abbr,
+          msg: `${side.abbr} combines three or more salaries for fewer players, and until Dec 15 such a group may include only one minimum-salary contract.`,
+          clause: CLAUSE.MINAGG });
+        break;
+      }
     }
-    const outSals = side.outgoing.map((p) => p.salary);
-    const noCombining = () => fitsWithoutAggregation(outSals, inSals, (o) => (apron1 ? o : matchingCap(o)));
-    if (apron2 && side.outgoing.length > 1 && !noCombining()) {
-      findings.push({ sev: "error", code: "AGGREGATION", abbr: side.abbr,
-        msg: `${side.abbr} would be over the second apron after this trade, so each incoming player must be covered by a single outgoing salary; this trade needs salaries combined.`,
-        clause: CLAUSE.AGG });
-    }
+    perTeam[perTeam.length - 1].groups = groups && groups.map((g) => ({ out: g.out.map((i) => side.outgoing[i].player), in: g.in.map((i) => inSals[i]) }));
     const line = hardCapLine(side.abbr);
-    if (line && after > line) {
-      findings.push({ sev: "error", code: "HARD_CAP", abbr: side.abbr, line, over: after - line,
-        msg: `${side.abbr} is hard-capped at the ${line === S.apron2 ? "second" : "first"} apron (${fmtM(line)}) and would end at ${fmt(after)}.`,
+    if (line && afterApron > line) {
+      findings.push({ sev: "error", code: "HARD_CAP", abbr: side.abbr, line, over: afterApron - line,
+        msg: `${side.abbr} is hard-capped at the ${line === S.apron2 ? "second" : "first"} apron (${fmtM(line)}) and would end at ${fmt(afterApron)}.`,
         clause: CLAUSE.HARDCAP });
     }
     for (const p of side.outgoing) {
       if (!p.player) continue;
       const r = restrictionFor(side.abbr, p.player);
-      if (!r) continue;
-      if (r.kind === "ban") {
+      if (r && r.kind === "ban") {
         findings.push({ sev: "error", code: "RESTRICTED", abbr: side.abbr, player: p.player, until: r.until,
           msg: `${p.player} can't be traded until ${niceDate(r.until)} (${r.why}).`, clause: CLAUSE.RESTRICT });
-      } else if (r.kind === "noagg" && side.outgoing.length > 1 && !noCombining()) {
-        findings.push({ sev: "error", code: "NO_AGG", abbr: side.abbr, player: p.player, until: r.until,
-          msg: `${p.player} can't be combined with other salaries until ${niceDate(r.until)} (${r.why}).`, clause: CLAUSE.NOAGG });
+      }
+      if (afterDeadline && p.yrs && p.yrs.length === 1) {
+        findings.push({ sev: "error", code: "EXPIRING", abbr: side.abbr, player: p.player,
+          msg: `${p.player} is in the last season of his contract, and those players can't be traded after the deadline.`, clause: CLAUSE.EXPIRING });
       }
     }
-    if (absorbs && inMatch > allowed) {
+    if (absorbs && inMatch > pooled) {
       findings.push({ sev: "info", code: "ROOM", abbr: side.abbr,
         msg: `${side.abbr} ends under the cap and absorbs ${fmt(inTot)} into cap room (no matching needed).`,
         clause: CLAUSE.ROOM });
     }
   }
-  const d = today();
-  if (d > TRADE_DEADLINE && d < TRADES_REOPEN && sides.some((x) => x.outgoing.length)) {
-    findings.push({ sev: "error", code: "DEADLINE", abbr: sides[0].abbr,
-      msg: `The trade deadline (${niceDate(TRADE_DEADLINE)}) has passed; trades reopen after the Finals.`, clause: CLAUSE.RESTRICT });
+  if (afterDeadline) {
+    const closed = sides.filter((x) => !(seasonOver(x.abbr) && d > seasonOver(x.abbr)));
+    if (closed.length) findings.push({ sev: "error", code: "DEADLINE", abbr: closed[0].abbr,
+      msg: `The trade deadline (${niceDate(TRADE_DEADLINE)}) has passed; ${closed.map((x) => x.abbr).join(", ")} can trade again once ${closed.length > 1 ? "their seasons end" : "its season ends"}.`, clause: CLAUSE.RESTRICT });
   }
   const legal = !findings.some((f) => f.sev === "error");
   return { legal, findings, perTeam };
@@ -504,7 +613,7 @@ function enumerateUnder(team, line, opts = {}) {
 }
 
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
-  validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, enumerateAcquire,
+  validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
   keepReason, isCore, yearsLeft, owedTotal, contractNote };

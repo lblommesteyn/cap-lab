@@ -129,6 +129,8 @@ for t, ps in ros.items():
             opt = "".join(OPTC.get(o, "-") if o else "-" for o in c["options"][:len(yrs)])
             if opt.strip("-"): rec["opt"] = opt                  # e.g. "-P" = player option in year 2
             if c.get("draft"): rec["dr"] = [c["draft"]["year"], c["draft"]["pick"]]
+            # minimum-salary contract for this season, any length (a "Minimum Traded Player", 6(j)(4)(ii))
+            if any(abs(rec["salary"] - v) <= 1 for v in MIN_SCALE) or (c.get("bbref") in MIDSEASON and rec["salary"] <= max(MIN_SCALE)): rec["ms"] = True
             # minimum contract: salary exactly on the 2026-27 minimum scale, two years or fewer
             if len(yrs) <= 2 and any(abs(rec["salary"] - v) <= 1 for v in MIN_SCALE): rec["min"] = True
             # or signed mid-season (a prorated minimum) for two years or fewer, at or below the top minimum

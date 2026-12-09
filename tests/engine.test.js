@@ -153,5 +153,53 @@ for (const tm of ["PHX", "MIN"]) {
   window.CAP_TODAY = "2026-12-08";
 }
 
+
+// ---- second audit (Dec 8): separate matching groups, per-group restrictions, calendar ----
+{
+  const daniels = T("ATL", "Dyson Daniels"), dfs = T("ATL", "Dorian Finney-Smith");
+  const randle = T("BKN", "Julius Randle"), mann = T("BKN", "Terance Mann");
+  const atl = E.validateTrade([{ abbr: "ATL", outgoing: [daniels, dfs], incoming: [randle, mann] },
+                               { abbr: "BKN", outgoing: [randle, mann], incoming: [daniels, dfs] }]);
+  check("separate matching: Daniels+Finney-Smith for Randle+Mann is legal (pooled allowance $48.17M < $48.83M)",
+    atl.legal, JSON.stringify(atl.findings));
+  check("the pooled allowance alone would not cover it", E.matchingCap(25000000 + 13335000) < 33333334 + 15500000);
+  const g = atl.perTeam[0].groups;
+  check("ATL's matching uses two one-for-one groups", g && g.length === 2 && g.every((x) => x.out.length === 1), JSON.stringify(g));
+
+  const jw = T("OKC", "Jalen Williams"), caruso = T("OKC", "Alex Caruso"), cliff = T("OKC", "Nique Clifford"), tatum = T("BOS", "Jayson Tatum");
+  const okc = E.validateTrade([{ abbr: "OKC", outgoing: [jw, caruso, cliff], incoming: [tatum] }]);
+  check("a recently acquired player (Clifford) does not block combining Williams + Caruso", !okc.findings.some((f) => f.code === "NO_AGG"), JSON.stringify(okc.findings));
+  const okc2 = E.validateTrade([{ abbr: "OKC", outgoing: [caruso, cliff], incoming: [{ player: "X", salary: 22500000 }] }]);
+  check("...but Clifford's own salary still can't be combined before Jan 8", okc2.findings.some((f) => f.code === "NO_AGG"), JSON.stringify(okc2.findings));
+
+  const mins = [{ player: "A", salary: 2000000, ms: true }, { player: "B", salary: 2000000, ms: true }, { player: "C", salary: 4000000 }];
+  const inc = [{ player: "Y", salary: 15000000 }];
+  const before15 = E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }]);
+  check("Dec 8: three salaries for one player with two minimum contracts is illegal (6(j)(4)(ii))", before15.findings.some((f) => f.code === "MIN_AGG"), JSON.stringify(before15.findings));
+  window.CAP_TODAY = "2026-12-15";
+  check("Dec 15 to the deadline: the same trade is legal", E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }]).legal);
+  window.CAP_TODAY = "2026-12-08";
+  check("one minimum contract among three is fine", E.validateTrade([{ abbr: "ATL", outgoing: [mins[0], { ...mins[1], ms: false }, mins[2]], incoming: inc }]).legal);
+
+  check("an empty trade is illegal", !E.validateTrade([{ abbr: "ATL", outgoing: [], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [] }]).legal);
+  check("the same player twice is illegal", E.validateTrade([{ abbr: "ATL", outgoing: [daniels, daniels], incoming: [randle] }]).findings.some((f) => f.code === "DUPLICATE"));
+
+  window.CAP_TODAY = "2027-04-20";
+  window.RULES.seasonOver = { ATL: "2027-04-11", BKN: "2027-04-11" };
+  check("after the deadline, teams whose seasons are over can trade", E.validateTrade([{ abbr: "ATL", outgoing: [daniels], incoming: [randle] }, { abbr: "BKN", outgoing: [randle], incoming: [daniels] }]).legal);
+  const exp = Object.values(R.BKN).find((p) => p.yrs && p.yrs.length === 1 && !p.min);
+  check("...but not players in the last season of their contract (8(c))", !exp || E.validateTrade([{ abbr: "BKN", outgoing: [T("BKN", exp.player)], incoming: [] }]).findings.some((f) => f.code === "EXPIRING"));
+  delete window.RULES.seasonOver;
+  window.CAP_TODAY = "2026-12-08";
+
+  const key = Object.keys(window.RULES.restrict).find((k) => window.RULES.restrict[k].kind === "noagg" && window.RULES.restrict[k].until <= "2027-02-16");
+  if (key) {
+    const [tm, nm] = key.split("|");
+    window.CAP_TODAY = "2027-02-10";
+    check("6(j)(4)(i): acquired by Dec 16, can be combined again from the day before the deadline", !E.restrictionFor(tm, nm));
+    window.CAP_TODAY = "2026-12-08";
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

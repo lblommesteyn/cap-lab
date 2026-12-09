@@ -146,7 +146,7 @@ function wireBuilder(root) {
   });
 }
 function builtResult(r, secs) {
-  if (r.status === "unsat") return `<div class="sv-empty"><b>No legal deal exists</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table. z3 proved it.</div>`;
+  if (r.status === "unsat") return `<div class="sv-empty"><b>No deal found</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table. z3 proved none exists when each team's salaries are matched as one pool; a deal matched in separate pieces is outside its search.</div>`;
   if (r.status !== "sat") return `<div class="sv-empty">Ran out of time (${secs}s) without a deal. Try fewer teams.</div>`;
   const opts = [{ deal: r.deal, without: [] }, ...(r.alts || [])];
   const head = r.proven
