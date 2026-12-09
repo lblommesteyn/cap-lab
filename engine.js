@@ -642,9 +642,30 @@ const LINE_LABEL = { cap: "the cap", tax: "the tax", apron1: "the 1st apron", ap
 
 const eligible = (team, protect, keep) => (Object.hasOwn(window.ROSTERS, team) ? window.ROSTERS[team] : []).filter((p) => !(protect && protect.has(p.player)) &&
   !(keep && keep.has(team + "|" + p.player)) && restrictionFor(team, p.player)?.kind !== "ban");
-const partnerPool = (team, opts) => eligible(team, null, opts.keepSet).filter((p) => opts.allowCore || !isCore(team, p));
+/* ---- return filters: which players a team is willing to take back ----------
+   f = {maxAge, minV (wins), maxSal (each), maxTot (all players back), maxYrs (seasons left
+   incl. this one), pos ("G" | "F" | "C")}. A blank field is no limit. A player whose age or
+   position isn't known fails a limit on it: we can't show he meets it. These are preferences,
+   not CBA rules, so they only narrow the search; legality is still decided by validateTrade. */
+const RET_KEYS = ["maxAge", "minV", "maxSal", "maxTot", "maxYrs", "pos"];
+const rset = (x) => x !== undefined && x !== null && x !== "";
+const retActive = (f) => !!f && RET_KEYS.some((k) => rset(f[k]));
+function retOk(p, f) {
+  if (!f) return true;
+  if (rset(f.maxAge) && !(typeof p.age === "number" && p.age <= f.maxAge)) return false;
+  if (rset(f.minV) && !(valOf(p) >= f.minV)) return false;
+  if (rset(f.maxSal) && !(p.salary <= f.maxSal)) return false;
+  if (rset(f.maxYrs) && !(yearsLeft(p) <= f.maxYrs)) return false;
+  if (rset(f.pos) && !(typeof p.pos === "string" && p.pos.split("-").includes(f.pos))) return false;
+  return true;
+}
+const retTotalOk = (ps, f) => !f || !rset(f.maxTot) || ps.reduce((a, p) => a + p.salary, 0) <= f.maxTot;
+const retDealOk = (ps, f) => ps.every((p) => retOk(p, f)) && retTotalOk(ps, f);
+const avgAge = (ps) => { const a = ps.filter((p) => typeof p.age === "number"); return a.length ? a.reduce((x, p) => x + p.age, 0) / a.length : 99; };
+const partnerPool = (team, opts) => eligible(team, null, opts.keepSet).filter((p) => (opts.allowCore || !isCore(team, p)) && retOk(p, opts.ret));
 const sumSal = (ps) => ps.reduce((a, p) => a + p.salary, 0);
 const sumVal = (ps) => ps.reduce((a, p) => a + valOf(p), 0);
+const sumOwed = (ps) => ps.reduce((a, p) => a + owedTotal(p), 0);
 
 /* What can `team` get for `outgoing`? (also: salary dumps, with allowEmpty)
    Searches every other team and every package of up to maxIn of its players
@@ -667,6 +688,7 @@ function enumerateSell(team, outgoing, opts = {}) {
       if (!combo.length && !allowEmpty) continue;
       checked++;
       const incoming = combo.map((i) => roster[i]), inTot = sumSal(incoming);
+      if (!retTotalOk(incoming, opts.ret)) continue;         // return filter: total salary back
       if (!sideLegal(B, incoming, outgoing)) continue;
       if (!sideLegal(team, outgoing, incoming)) continue;
       const inVal = sumVal(incoming), after = before - outTot + inTot;
@@ -682,6 +704,8 @@ function enumerateSell(team, outgoing, opts = {}) {
     fair: (a, b) => a.fairness - b.fairness || b.delta[team] - a.delta[team],
     star: (a, b) => b.best - a.best || a.incoming.length - b.incoming.length,
     saved: (a, b) => b.saved - a.saved || b.delta[team] - a.delta[team],
+    young: (a, b) => avgAge(a.incoming) - avgAge(b.incoming) || b.delta[team] - a.delta[team],
+    owed: (a, b) => sumOwed(a.incoming) - sumOwed(b.incoming) || b.delta[team] - a.delta[team],
   };
   trades.sort(by[sort] || by.gain);
   return { trades, outTot, outVal, before, checked };
@@ -734,6 +758,7 @@ function enumerateUnder(team, line, opts = {}) {
   const found = [];
   let closest = null;
   const consider = (legs) => {
+    if (!retTotalOk(legs.flatMap((l) => l.incoming), opts.ret)) return;   // return filter: total salary back
     const saved = legs.reduce((a, l) => a + l.saved, 0);
     if (!closest || saved > closest.saved) closest = { legs, saved };
     if (saved < need) return;
@@ -779,4 +804,4 @@ window.ENG = { shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tie
   validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
-  keepReason, isCore, yearsLeft, owedTotal, contractNote };
+  keepReason, isCore, yearsLeft, owedTotal, contractNote, RET_KEYS, retActive, retOk, retTotalOk, retDealOk };

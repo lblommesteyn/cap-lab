@@ -104,6 +104,7 @@ html.has-cl-nav .topbar{background:#eceef2;border:0;z-index:15}
   .zb{padding:16px}
   .zb-row{flex-direction:column;align-items:stretch}
   .zb-row select{width:100%}
+  .rf select{flex:1 1 40%}
   .zcols{grid-template-columns:1fr!important}
   .ocard{padding:14px}
   .of-meta{gap:14px}

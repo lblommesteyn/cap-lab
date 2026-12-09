@@ -8,6 +8,8 @@ let gCache = null, gOpen = {};
 const saveG = () => localStorage.setItem("sv-goal", JSON.stringify(G));
 const gChanged = () => { saveG(); gCache = null; gOpen = {}; render(); window.capTrack && capTrack("goal_query", { goal: GOAL, team: GOAL === "under" ? G.team : (G[GOAL] || [])[0], line: GOAL === "under" ? G.line : undefined }); };
 const keepOf = () => [...KEEP];
+/* the session cache key for a goal search: everything the search reads */
+const gKey = (goal) => goal + JSON.stringify([G, [...KEEP], ALLOW_CORE, retF()]);
 const money = (x) => (x >= 0 ? "" : "−") + E.fmtM(Math.abs(x));
 const plusMoney = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + E.fmtM(Math.abs(x));
 
@@ -66,10 +68,10 @@ function viewSell() {
   const outs = playersOf(G.sell), team = outs[0]?.team;
   const q = `<div class="aq"><span class="aq-w">Sell</span>${pickerFor("sell", "Search a player you'd move…")}
     <span class="aq-w">for up to</span>${sel("maxIn", [[1, "1 player"], [2, "2 players"], [3, "3 players"]])}</div>
-    <div class="g-opts">Rank by ${sel("sort", [["gain", "best for " + (team || "you")], ["star", "best single player back"], ["fair", "most even"], ["saved", "most salary shed"]])}
-      <span>Partner gives up at most ${tolSel()} this season</span></div>`;
+    <div class="g-opts">Rank by ${sel("sort", [["gain", "best for " + (team || "you")], ["star", "best single player back"], ["fair", "most even"], ["saved", "most salary shed"], ["young", "youngest back"], ["owed", "least money owed back"]])}
+      <span>Partner gives up at most ${tolSel()} this season</span></div>${retBar()}`;
   if (!outs.length) return q + `<div class="sv-empty">Pick one or more players from the same team. Cap Lab checks every team in the league for what it could legally send back.</div>`;
-  gCache = gCache || E.enumerateSell(team, outs, { maxIn: G.maxIn, sort: G.sort, tol: G.tol, keep: keepOf(), allowCore: ALLOW_CORE });
+  gCache = gCache || memo(gKey("sell"), () => E.enumerateSell(team, outs, { maxIn: G.maxIn, sort: G.sort, tol: G.tol, keep: keepOf(), allowCore: ALLOW_CORE, ret: retF() }));
   const res = gCache;
   if (res.blocked) return q + `<div class="sv-empty">${res.blocked.map((b) => `${esc(b.player)} ${b.kind === "ban" ? "can't be traded until" : "can't be packaged with others until"} ${E.niceDate(b.until)} (${esc(b.why)}).`).join(" ")}</div>`;
   const groups = byPartner(res.trades);
@@ -77,7 +79,7 @@ function viewSell() {
     <div><b class="big">${res.trades.length}</b> offers<small>${res.checked.toLocaleString()} packages checked in total</small></div>
     <div><b class="big">${E.fmtM(res.outTot)}</b> outgoing<small>${outs.map((p) => E.contractNote(p)).join(" · ")}</small></div></div>`;
   const rows = groups.map((g) => offerCard(team, outs, g, "sell")).join("");
-  return q + head + (rows || `<div class="sv-empty">No team can make a legal offer within these limits. Allow more players back or a bigger win swing.</div>`);
+  return q + head + (rows || `<div class="sv-empty">No team can make a legal offer within these limits. Allow more players back or a bigger win swing${retF() ? ", or loosen your return filters" : ""}.</div>`);
 }
 function offerCard(team, outs, g, mode) {
   const best = g[0], more = g.slice(1, 6), open = gOpen[best.partner];
@@ -99,9 +101,9 @@ function viewDump() {
   const outs = playersOf(G.dump), team = outs[0]?.team;
   const q = `<div class="aq"><span class="aq-w">Move off</span>${pickerFor("dump", "Search a contract you want gone…")}
     <span class="aq-w">taking back</span>${sel("maxIn", [[0, "nobody"], [1, "at most 1 player"], [2, "at most 2 players"]])}</div>
-    <div class="g-opts"><span>Partner gives up at most ${tolSel()} this season</span></div>`;
+    <div class="g-opts"><span>Partner gives up at most ${tolSel()} this season</span></div>${retBar()}`;
   if (!outs.length) return q + `<div class="sv-empty">Pick the contract you want to move. Cap Lab finds every team that could legally take it, and what it would have to send back.</div>`;
-  gCache = gCache || E.enumerateSell(team, outs, { maxIn: G.maxIn, sort: "saved", allowEmpty: true, tol: G.tol, keep: keepOf(), allowCore: ALLOW_CORE });
+  gCache = gCache || memo(gKey("dump"), () => E.enumerateSell(team, outs, { maxIn: G.maxIn, sort: "saved", allowEmpty: true, tol: G.tol, keep: keepOf(), allowCore: ALLOW_CORE, ret: retF() }));
   const res = gCache;
   if (res.blocked) return q + `<div class="sv-empty">${res.blocked.map((b) => `${esc(b.player)} can't be traded until ${E.niceDate(b.until)} (${esc(b.why)}).`).join(" ")}</div>`;
   const groups = byPartner(res.trades);
@@ -119,9 +121,9 @@ function viewUnder() {
   const teams = TEAMS.map((t) => [t, `${t} · ${E.fmtM(E.teamSalary(t))}`]);
   const q = `<div class="aq"><span class="aq-w">Get</span>${sel("team", teams)}<span class="aq-w">under</span>${sel("line", [["tax", "the tax"], ["apron1", "the 1st apron"], ["apron2", "the 2nd apron"], ["cap", "the cap"]])}
     <span class="aq-w">sending each partner up to</span>${sel("maxOut", [[1, "1 player"], [2, "2 players"], [3, "3 players"]])}</div>
-    <div class="g-opts"><span>Partners give up at most ${tolSel()} this season</span></div>`;
-  gCache = gCache || E.enumerateUnder(G.team, G.line, { maxOut: G.maxOut, maxIn: 1, tol: G.tol, keep: keepOf(), allowCore: ALLOW_CORE,
-    protect: keepOf().filter((k) => k.startsWith(G.team + "|")).map((k) => k.split("|")[1]) });
+    <div class="g-opts"><span>Partners give up at most ${tolSel()} this season</span></div>${retBar()}`;
+  gCache = gCache || memo(gKey("under"), () => E.enumerateUnder(G.team, G.line, { maxOut: G.maxOut, maxIn: 1, tol: G.tol, keep: keepOf(), allowCore: ALLOW_CORE, ret: retF(),
+    protect: keepOf().filter((k) => k.startsWith(G.team + "|")).map((k) => k.split("|")[1]) }));
   const u = gCache, lineName = E.LINE_LABEL[G.line];
   if (u.already) return q + `<div class="sv-empty">${G.team} is already under ${lineName}: ${E.fmtM(u.before)} against ${E.fmtM(u.L)}.</div>`;
   const taxNow = E.teamTax(G.team, u.before);

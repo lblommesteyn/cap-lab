@@ -55,14 +55,53 @@ function av(p, s = 28) {
 const faces = (ps, s = 26) => `<span class="faces">${ps.map((p) => av(p, s)).join("")}</span>`;
 const names = (ps) => ps.map((p) => esc(p.player)).join(", ");
 
+/* ---------------- session cache: an identical search is answered from memory ---------------- */
+const MEMO = new Map();
+function memo(key, fn) {
+  const k = key + "|" + (window.CAP_TODAY || "");
+  if (MEMO.has(k)) { const v = MEMO.get(k); MEMO.delete(k); MEMO.set(k, v); return v; }
+  const v = fn();
+  MEMO.set(k, v);
+  if (MEMO.size > 40) MEMO.delete(MEMO.keys().next().value);
+  return v;
+}
+
+/* ---------------- return filters: the players you'd take back ----------------
+   Applied inside the searches (sell, dump, get under a line, and the z3 deal builder, where a
+   filtered player can't be sent to you), not just to the results. Unknown age or position fails. */
+let RF = JSON.parse(localStorage.getItem("sv-ret") || "null") || {};
+const saveRF = () => localStorage.setItem("sv-ret", JSON.stringify(RF));
+const retF = () => (E.retActive(RF) ? RF : null);
+const RF_OPTS = [
+  ["maxAge", [["", "any age"], [24, "age ≤ 24"], [27, "age ≤ 27"], [30, "age ≤ 30"], [33, "age ≤ 33"]]],
+  ["minV", [["", "any value"], [0.5, "≥ 0.5W"], [1, "≥ 1W"], [2, "≥ 2W"], [3, "≥ 3W"]]],
+  ["maxSal", [["", "any salary"], [5e6, "≤ $5M each"], [10e6, "≤ $10M each"], [20e6, "≤ $20M each"], [35e6, "≤ $35M each"]]],
+  ["maxTot", [["", "any total"], [10e6, "≤ $10M total"], [20e6, "≤ $20M total"], [35e6, "≤ $35M total"], [50e6, "≤ $50M total"]]],
+  ["maxYrs", [["", "any length"], [1, "expiring"], [2, "≤ 2 seasons"], [3, "≤ 3 seasons"]]],
+  ["pos", [["", "any position"], ["G", "guards"], ["F", "forwards"], ["C", "centers"]]],
+];
+function retBar(label = "Take back only") {
+  const on = !!retF();
+  return `<div class="rf ${on ? "on" : ""}" title="Players coming back to you must match every filter. Age and position unknown (position is from 2025-26 NBA stats) count as not matching."><span class="rf-l">${label}</span>${RF_OPTS.map(([k, opts]) =>
+    `<select data-rf="${k}" class="${RF[k] !== undefined && RF[k] !== "" ? "set" : ""}">${opts.map(([v, l]) => `<option value="${v}" ${String(RF[k] ?? "") === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select>`).join("")}${on ? `<button class="rf-x">clear</button>` : ""}</div>`;
+}
+function wireRF(root) {
+  const upd = () => { saveRF(); if (typeof gCache !== "undefined") gCache = null; render(); window.capTrack && capTrack("return_filter", { ...RF }); };
+  root.querySelectorAll("select[data-rf]").forEach((s) => (s.onchange = () => { const k = s.dataset.rf, v = s.value; RF[k] = v === "" ? "" : k === "pos" ? v : +v; upd(); }));
+  root.querySelectorAll(".rf-x").forEach((b) => (b.onclick = () => { RF = {}; upd(); }));
+}
+
 let cache = null;
 function solve() {
   const key = JSON.stringify(Q) + (window.CAP_TODAY || "") + [...KEEP].join();
   if (cache && cache.key === key) return cache.res;
-  const t0 = performance.now();
-  const protect = [...KEEP].filter((k) => k.startsWith(Q.acq + "|")).map((k) => k.split("|")[1]);
-  const res = E.enumerateAcquire(Q.acq, targets(), { maxOut: Q.maxOut, sort: "fair", protect });
-  res.ms = Math.round(performance.now() - t0);
+  const res = memo("acq" + key, () => {
+    const t0 = performance.now();
+    const protect = [...KEEP].filter((k) => k.startsWith(Q.acq + "|")).map((k) => k.split("|")[1]);
+    const r = E.enumerateAcquire(Q.acq, targets(), { maxOut: Q.maxOut, sort: "fair", protect });
+    r.ms = Math.round(performance.now() - t0);
+    return r;
+  });
   cache = { key, res };
   return res;
 }
@@ -115,39 +154,44 @@ function builderBlock(res, compact) {
   return `<div class="zb ${compact ? "compact" : ""}">
     <div class="zb-h"><b>Bring in more teams</b><span class="tag">z3</span></div>
     <p>Players can move in every direction between up to four teams. z3 looks for the most even legal deal, then a few genuinely different alternatives. It leaves every team's cornerstones alone unless you allow them, and skips anyone you've taken off the table.</p>
+    ${retBar()}
     <div class="zb-row">Bring in <select class="zx">${pool.map((t, i) => `<option ${i === 0 ? "selected" : ""}>${t}</option>`).join("")}</select>
       <select class="zx"><option value="">and no one else</option>${pool.map((t) => `<option>${t}</option>`).join("")}</select>
-      <button class="btn primary zgo">Build deal</button></div>
+      <button class="btn primary zgo">Build deal</button><button class="btn zstop" hidden>Cancel</button></div>
     <div class="zout"></div></div>`;
 }
 function wireBuilder(root) {
   root.querySelectorAll(".zb").forEach((zb) => {
     const go = $(".zgo", zb); if (!go) return;
+    const stop = $(".zstop", zb);
     go.onclick = async () => {
       const out = $(".zout", zb), extra = [...zb.querySelectorAll(".zx")].map((s) => s.value).filter(Boolean);
       go.disabled = true; go.textContent = "Solving…";
+      let mod = null;
+      stop.hidden = false; stop.disabled = false;
+      stop.onclick = () => { stop.disabled = true; mod && mod.cancel(); };
       out.innerHTML = `<ol class="ztrace"></ol>`;
       const tr = $(".ztrace", out);
       const step = (m) => { const [q, st] = m.split(" → "); tr.insertAdjacentHTML("beforeend", `<li class="${st || ""}"><b>${st || "…"}</b> ${esc(q)}</li>`); };
       const t0 = performance.now();
       try {
-        const mod = await import("./trader.js?v=" + (window.APP_V || "1"));
+        mod = await import("./trader.js?v=" + (window.APP_V || "1"));
         const tk = new Set(Q.targets);
         const keep = [...KEEP, ...(ALLOW_CORE ? [] : TEAMS.filter((t) => t !== Q.acq).flatMap((t) => R[t].filter((p) => E.isCore(t, p)).map((p) => keepKey(t, p))))].filter((k) => !tk.has(k) && !k.startsWith(Q.acq + "|"));
         const protect = [...KEEP].filter((k) => k.startsWith(Q.acq + "|")).map((k) => k.split("|")[1]);
-        const r = await mod.buildDeal({ acq: Q.acq, targets: targets(), extraTeams: [...new Set(extra)], mode: "fairest", maxMoves: 8, protect, keep }, step);
-        out.innerHTML = builtResult(r, ((performance.now() - t0) / 1000).toFixed(1));
+        const r = await mod.buildDeal({ acq: Q.acq, targets: targets(), extraTeams: [...new Set(extra)], mode: "fairest", maxMoves: 8, protect, keep, ret: retF() }, step);
+        out.innerHTML = builtResult(r, ((performance.now() - t0) / 1000).toFixed(1), !!retF());
         window.capTrack && capTrack("z3_build", { acq: Q.acq, teams: r.model.K.join(","), status: r.status, proven: !!r.proven, options: 1 + (r.alts || []).length, page: "solver" });
         wireKeep(out);
       } catch (e) {
-        out.innerHTML = `<div class="sv-empty">${e.message === "not-isolated" ? (/Twitter|FBAN|FBAV|Instagram|LinkedInApp|Snapchat|; wv\)/.test(navigator.userAgent) ? "The multi-team solver can't run inside this app's browser. Tap ··· and choose <b>Open in browser</b>; everything else here works as is." : "The multi-team solver needs one page reload to start. Use Safari, Chrome or Edge.") : "Solver error: " + esc(e.message)}</div>`;
+        out.innerHTML = e.message === "cancelled" ? `<div class="sv-empty">Search stopped.</div>` : `<div class="sv-empty">${e.message === "not-isolated" ? (/Twitter|FBAN|FBAV|Instagram|LinkedInApp|Snapchat|; wv\)/.test(navigator.userAgent) ? "The multi-team solver can't run inside this app's browser. Tap ··· and choose <b>Open in browser</b>; everything else here works as is." : "The multi-team solver needs one page reload to start. Use Safari, Chrome or Edge.") : "Solver error: " + esc(e.message)}</div>`;
       }
-      go.disabled = false; go.textContent = "Build deal";
+      go.disabled = false; go.textContent = "Build deal"; stop.hidden = true;
     };
   });
 }
-function builtResult(r, secs) {
-  if (r.status === "unsat") return `<div class="sv-empty"><b>No deal found</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table. z3 proved it.</div>`;
+function builtResult(r, secs, filtered) {
+  if (r.status === "unsat") return `<div class="sv-empty"><b>No deal found</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table${filtered ? " and your return filters" : ""}. z3 proved it.</div>`;
   if (r.status !== "sat") return `<div class="sv-empty">Ran out of time (${secs}s) without a deal. Try fewer teams.</div>`;
   const opts = [{ deal: r.deal, without: [] }, ...(r.alts || [])];
   const head = r.proven
@@ -168,7 +212,7 @@ function builtResult(r, secs) {
     return `<div class="zopt"><div class="zopt-h"><b>${i === 0 ? "Option 1" : "Option " + (i + 1)}</b>${i ? `<small>a different deal that keeps ${esc(o.without[o.without.length - 1])} where he is</small>` : `<small>${head}</small>`}</div>
       <div class="zcols">${cols}</div>${flagsFor(gives)}<div class="shr-inline">${SHARE.button(SHARE.fromMoves(r.model.K, mv), "solver-z3")}</div></div>`;
   }).join("");
-  return `<div class="zres"><div class="zres-h"><span class="real ok">every option checked legal by the engine</span><small>${secs}s</small></div>${cards}</div>`;
+  return `<div class="zres"><div class="zres-h"><span class="real ok">every option checked legal by the engine</span>${filtered ? `<span class="real ok">matches your return filters</span>` : ""}<small>${r.cached ? "same search earlier this session" : secs + "s"}</small></div>${cards}</div>`;
 }
 
 /* ======================= A. RESULTS LIST =======================
@@ -294,7 +338,7 @@ function viewD() {
     : `<div class="d-hero">${searchBox("Who do you want to trade for?")}</div>`;
   if (!tg.length) return hero;
   const key = JSON.stringify(Q.targets) + Q.maxOut + (window.CAP_TODAY || "");
-  if (!dGrid || dGrid.key !== key) { dGrid = { key, rows: null }; setTimeout(computeGrid, 30); }
+  if (!dGrid || dGrid.key !== key) { dGrid = { key, rows: MEMO.get("grid" + key) || null }; if (!dGrid.rows) setTimeout(computeGrid, 30); }
   const tiles = dGrid.rows ? dGrid.rows.map((r) => {
     const cls = r.blocked ? "blk" : !r.n ? "none" : real(r.fair)[0];
     return `<button class="d-tile ${cls} ${r.t === Q.acq ? "on" : ""}" data-t="${r.t}"><b>${r.t}</b>
@@ -323,7 +367,7 @@ function computeGrid() {
     }
     if (todo.length) { dGrid.progress = rows.length; requestAnimationFrame(step); if (V === "d" && GOAL === "get" && rows.length % 6 === 0) { const p = document.querySelector(".d-prog"); if (p) p.textContent = `Checking all ${TEAMS.length - src.size} teams… ${rows.length}`; } return; }
     rows.sort((a, b) => (b.n > 0) - (a.n > 0) || a.fair - b.fair || b.n - a.n);
-    dGrid.rows = rows;
+    dGrid.rows = rows; MEMO.set("grid" + key, rows);
     if (V === "d" && GOAL === "get") render();
   };
   requestAnimationFrame(step);
@@ -353,7 +397,7 @@ function render() {
   root.querySelectorAll("[data-goal]").forEach((b) => (b.onclick = () => { GOAL = b.dataset.goal; gCache = null; gOpen = {}; window.capTrack && capTrack("goal_switch", { goal: GOAL }); history.replaceState(null, "", GOAL === "get" ? "#v=" + V : "#g=" + GOAL); render(); }));
   if (isGet) wireQuery(root);
   root.querySelectorAll("#vtabsIn button").forEach((b) => (b.onclick = () => { V = b.dataset.v; window.capTrack && capTrack("variant_switch", { page: "solver", variant: V }); history.replaceState(null, "", "#v=" + V); render(); }));
-  wireAsOf(root); wireBuilder(root); wireKeep(root); wire && wire(root);
+  wireAsOf(root); wireBuilder(root); wireKeep(root); wireRF(root); wire && wire(root);
   const at = $("#asToday"); if (at) at.onclick = (e) => { e.preventDefault(); window.CAP_TODAY = null; cache = null; dGrid = null; render(); };
   document.querySelectorAll("#vtabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === V));
 }

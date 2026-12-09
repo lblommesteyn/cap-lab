@@ -42,6 +42,8 @@ and let a real SMT solver build the multi-team deals nobody else can.
 ## Develop and deploy
 
 - `node tests/engine.test.js` runs the engine regression tests.
+- `node tests/product.test.js` checks the return filters (age, value, salary, total, years, position) in every search,
+  that the z3 encoding keeps a filtered player from reaching you, and the deal builder's session cache and cancel (needs z3).
 - `node tests/differential.test.js 5000` checks the matching search against a brute-force copy of the Lean spec.
 - `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
 - `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up
@@ -50,6 +52,8 @@ and let a real SMT solver build the multi-team deals nobody else can.
 - `./deploy.sh "message"` runs the tests, versions every asset URL (GitHub Pages
   caches for 10 minutes), commits and pushes. Deploy only through this script.
 
+The deal builder runs z3 in a Web Worker (`z3-worker.js`, falls back to the main thread if a worker can't start it),
+answers a repeated identical search from a session cache, and can be cancelled.
 z3 (WebAssembly) needs cross-origin isolation, which `coi-serviceworker.js`
 provides on GitHub Pages (COEP credentialless, so NBA headshots still load).
 Chrome and Edge.

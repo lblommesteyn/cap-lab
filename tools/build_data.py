@@ -140,6 +140,25 @@ for t, ps in ros.items():
         out.append(rec)
     teams[t] = out
 
+# positions (G, F, C, G-F, F-C...) from the 2025-26 NBA stats table, by NBA id, else by unique name.
+# Players with no 2025-26 row (most rookies) get no position; the return filter treats them as unknown.
+def add_positions(teams):
+    pos_id, pos_n = {}, {}
+    hdr = rows[0]
+    if "POSITION" not in hdr: return 0
+    qi = hdr.index("POSITION")
+    for r in rows[1:]:
+        if len(r) <= max(pi, ni, qi) or not r[qi].strip(): continue
+        pos_id[int(r[pi])] = r[qi].strip()
+        pos_n.setdefault(norm(r[ni]), set()).add(r[qi].strip())
+    hit = 0
+    for ps in teams.values():
+        for rec in ps:
+            q = pos_id.get(rec.get("id")) or (next(iter(pos_n[norm(rec["player"])])) if len(pos_n.get(norm(rec["player"]), ())) == 1 else None)
+            if q: rec["pos"] = q; hit += 1
+    return hit
+pos_hits = add_positions(teams)
+
 # restrictions: match to roster names (team-scoped)
 restrict, unmatched = {}, []
 for r in rules["restrictions"]:
@@ -172,6 +191,7 @@ print(f"players {nplayers} | with value {nplayers - len(no_value)} | with headsh
 print(f"waived contracts removed from rosters ({len(dead)}): " + "; ".join(f"{t} {n}" for (t, n) in dead) + (f" | UNRESOLVED duplicates: {unresolved}" if unresolved else ""))
 print(f"mid-season signings counted as minimum contracts ({len(midseason_min)}): {'; '.join(midseason_min)}")
 print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in p)} | no contract row ({len(no_contract)}): {'; '.join(no_contract[:12])}")
+print(f"positions {pos_hits}/{nplayers} (2025-26 NBA stats; the rest have no position)")
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
 if no_value: print(f"no value, no 2026-27 minutes ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
