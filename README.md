@@ -33,15 +33,23 @@ and let a real SMT solver build the multi-team deals nobody else can.
 | Rosters and salaries | Basketball-Reference | `sources/rosters_2026_27.json` |
 | Cap totals, dead money | Spotrac (via reedrosenbacher.com, 4 teams refreshed live) | `sources/cap_adjustments_2026_27.json` |
 | Player value | Cap Lab APM (ridge, from court-live play-by-play) averaged with Basketball-Reference BPM; built on the PC by `nba-cap-lint/data/value_build.py` | `sources/value_*.json` |
+| Long injuries (override availability) | CBS Sports injury report (read Dec 9, 2026) | `sources/injuries_2026-27.json` |
 | NBA person ids (headshots only) | NBA player list | `sources/nba_ids.json` |
 | Trade restrictions | Hoops Rumors (Dec 15, Jan 15, special dates) | `sources/rules_2026-27.json` |
 | Hard caps | JJNBA tracker (Dec 7, 2026) | `sources/rules_2026-27.json` |
 
 `python3 tools/build_data.py` regenerates `data.js` and prints a match report.
 
+Value is expected rest-of-season wins: wins per game played (rating + 2, times minutes per
+game / 48, times 2.7 / 82) times availability (smoothed share of games played) times games he
+can play (fewer when `injuries_*.json` lists a long absence). The model's pieces live in
+`tools/value_model.py`; `python3 tools/tune_value.py` prints where its two prior strengths come
+from. Minutes per game are his minutes on his current team; a new team's rotation isn't modeled.
+
 ## Develop and deploy
 
 - `node tests/engine.test.js` runs the engine regression tests.
+- `node tests/wins.test.js` checks the wins model: availability, priors, injury override, and the injury range.
 - `node tests/differential.test.js 5000` checks the matching search against a brute-force copy of the Lean spec.
 - `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
 - `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up

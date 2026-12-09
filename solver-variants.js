@@ -161,7 +161,7 @@ function builtResult(r, secs) {
     const mv = o.deal.moves;
     const cols = r.model.K.filter((t) => mv.some((m) => m.from === t || m.to === t)).map((t) => {
       const gets = mv.filter((m) => m.to === t);
-      return `<div class="zcol"><div class="zcol-h"><b>${t} gets</b>${dW(v.delta[t])}</div>${gets.map((m) => prow(m.p.ref, m.from, 24, ` <em>from ${m.from}</em>`)).join("") || `<div class="of-none">nothing: ${t} only sends players</div>`}</div>`;
+      return `<div class="zcol"><div class="zcol-h"><b>${t} gets</b><span>${dW(v.delta[t])}${E.rangeTag(E.winsRange(gets.map((m) => m.p.ref), mv.filter((m) => m.from === t).map((m) => m.p.ref)))}</span></div>${gets.map((m) => prow(m.p.ref, m.from, 24, ` <em>from ${m.from}</em>`)).join("") || `<div class="of-none">nothing: ${t} only sends players</div>`}</div>`;
     }).join("");
     const gives = r.model.K.map((t) => ({ team: t, players: mv.filter((m) => m.from === t && !m.p.target).map((m) => m.p.ref), gets: mv.filter((m) => m.to === t).map((m) => m.p.ref) }));
     return `<div class="zopt"><div class="zopt-h"><b>${i === 0 ? "Option 1" : "Option " + (i + 1)}</b>${i ? `<small>a different deal that keeps ${esc(o.without[o.without.length - 1])} where he is</small>` : `<small>${head}</small>`}</div>

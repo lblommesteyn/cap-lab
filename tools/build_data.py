@@ -9,6 +9,7 @@ Inputs (sources/):
   value_*.json                 player value: in-house APM (court-live play-by-play) + Basketball-Reference BPM
   nba_stats_2025-26.csv        fallback NBA person ids for headshots
   rules_2026-27.json           hard caps + per-player trade restrictions
+  injuries_2026-27.json        known long absences (override availability); may be empty
 """
 import csv, glob, json, os, re, unicodedata
 
@@ -37,8 +38,18 @@ for p in dun["players"]:
 
 # player value: Cap Lab APM (ridge, from play-by-play) averaged with BPM, turned into
 # rest-of-season wins with Basketball-Reference's VORP conversion:
-#   rating = (BPM shrunk by minutes + APM) / 2
-#   wins = (rating + 2) * (minutes per game / 48) * (games left / 82) * 2.7
+#   rating = (BPM shrunk toward replacement by minutes + APM) / 2
+#   wins per game played = (rating + 2) * (minutes per game / 48) * 2.7 / 82
+#   wins = wins per game played * availability * games he can play (gl)
+# The expected value stays linear in the players, so the z3 encoding is unchanged; the site
+# simulates games played (binomial, gl games at rate a) for a range. Priors: tools/tune_value.py.
+import sys; sys.path.insert(0, HERE)
+from value_model import REPL, IMPACT_K, AVAIL_P, AVAIL_K, AVAIL_LO, AVAIL_HI, availability, shrink_bpm, injury_games
+
+_inj_path = os.path.join(SRC, "injuries_2026-27.json")
+inj_cfg = json.load(open(_inj_path, encoding="utf-8")) if os.path.exists(_inj_path) else {"injuries": []}
+inj_by = {(e["team"], norm(e["player"])): e for e in inj_cfg["injuries"]}
+inj_used, inj_short = [], 0
 val_file = sorted(glob.glob(os.path.join(SRC, "value_*.json")))[-1]
 val = json.load(open(val_file))
 apm_by_id = val["apm"]
@@ -109,12 +120,25 @@ for t, ps in ros.items():
         b = bpm_n.get(n) if n in bpm_n and bpm_n[n]["team"].endswith("TM") else (bpm_tn.get((t, n)) or bpm_n.get(n))
         a = apm_by_id.get(str(pid)) if pid else None
         if b and b["g"] > 0:
-            apm = a["apm"] if a else 0.0
-            bpm_s = b["bpm"] * b["mp"] / (b["mp"] + 300)        # small samples pulled toward average (300-minute prior)
-            rating = (bpm_s + apm) / 2
+            apm = a["apm"] if a else 0.0                         # ridge APM: its own prior (toward average)
+            rating = (shrink_bpm(b["bpm"], b["mp"]) + apm) / 2
             left = max(0, 82 - team_gp.get(t, max(team_gp.values())))
-            mpg = b["mp"] / b["g"]
-            rec["v"] = round((rating + 2) * (mpg / 48) * (left / 82) * 2.7, 2)   # wins above replacement, rest of season
+            mpg = b["mp"] / b["g"]                               # minutes on his current team's role; no fit model
+            # games his team(s) played so far; a combined (2TM) row counts the full season
+            avail = availability(b["g"], team_gp.get(b["team"], max(team_gp.values())))
+            gl = left
+            e = inj_by.get((t, n))
+            if e:
+                g2 = injury_games(e, left, inj_cfg)
+                if g2 is None: inj_short += 1
+                else:
+                    gl = g2
+                    rec["inj"] = "out for the season" if e["out_until"] == "season" else "out until " + e["out_until"]
+                    inj_used.append(f"{t} {p['player']} ({gl}/{left})")
+            per_game = (rating + 2) * (mpg / 48) * 2.7 / 82
+            rec["v"] = round(per_game * avail * gl, 2)          # wins above replacement, rest of season (expected)
+            rec["a"] = round(avail, 2)                           # chance he plays any one remaining game
+            rec["gl"] = gl                                       # remaining games he can play
             rec["r"] = round(rating, 2)
             rec["bpm"] = b["bpm"]
             if a: rec["apm"] = a["apm"]
@@ -163,7 +187,9 @@ js += "window.RULES=%s;\n" % json.dumps({"hardCaps": rules["hard_caps"], "taxpay
 js += "window.DATA_META=%s;\n" % json.dumps({
     "season": "2026-27",
     "value": {"model": "Cap Lab APM + BPM", "through": val["built"], "file": os.path.basename(val_file),
-              "apm": val["apm_meta"]}})
+              "apm": val["apm_meta"],
+              "prior": {"repl": REPL, "impact_k_min": IMPACT_K, "avail_p": AVAIL_P, "avail_k_games": AVAIL_K, "avail_clamp": [AVAIL_LO, AVAIL_HI]},
+              "injuries": {"source": inj_cfg.get("source"), "as_of": inj_cfg.get("as_of"), "used": len(inj_used)}}})
 open(OUT, "w").write(js)
 
 nplayers = sum(len(v) for v in teams.values())
@@ -175,4 +201,7 @@ print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in 
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
 if no_value: print(f"no value, no 2026-27 minutes ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
+_inj_miss = [f"{e['team']} {e['player']}" for e in inj_cfg["injuries"] if not any(norm(p["player"]) == norm(e["player"]) for p in teams.get(e["team"], []))]
+print(f"injuries applied {len(inj_used)} | short (left to the games-played rate) {inj_short} | not on a roster here ({len(_inj_miss)}): {'; '.join(_inj_miss)}")
+print("  " + "; ".join(inj_used))
 print(f"wrote {OUT} ({os.path.getsize(OUT)} bytes)")
