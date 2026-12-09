@@ -75,7 +75,7 @@
   const nRestrict = Object.keys((window.RULES || {}).restrict || {}).length, nHard = Object.keys((window.RULES || {}).hardCaps || {}).length;
   $("#hRules").innerHTML = [
     `<b>Cap room.</b> A team that ends the trade under the cap (${M(S.cap)}) can absorb salary without matching. Almost nobody has room in December, which is why salary dumps are hard.`,
-    `<b>Second apron.</b> A team over ${M(S.apron2)} can't combine two or more salaries to take back one bigger contract.`,
+    `<b>Second apron.</b> A team that would end a trade above ${M(S.apron2)} can't combine two or more salaries in it. What counts is salary after the trade, so a team just over the line can still combine salaries in a deal that takes it under (it's then hard-capped there).`,
     `<b>Trade dates.</b> ${nRestrict} players can't be traded yet, mostly free agents signed this summer (eligible Dec 15) and re-signings with a big raise (Jan 15).`,
     `<b>Hard caps.</b> ${nHard} teams may not go over an apron at all this season. Trades almost never break this, because crossing the 1st apron already triggers the stricter matching rule.`,
   ].map((x) => `<li>${x}</li>`).join("");
@@ -116,7 +116,7 @@
     [zone(S.cap, S.tax), "over the cap", "must match salaries"],
     [zone(S.tax, S.apron1), "taxpayers", "pay the luxury tax"],
     [zone(S.apron1, S.apron2), "over the 1st apron", "100% matching only"],
-    [zone(S.apron2, 1e12), "over the 2nd apron", "can't combine salaries"],
+    [zone(S.apron2, 1e12), "over the 2nd apron", "can only combine salaries to get under"],
   ].map(([n, a, b]) => `<div><b>${n}</b><span>${a}</span><small>${b}</small></div>`).join("");
 
   /* ---------- funnel ---------- */

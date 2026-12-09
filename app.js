@@ -343,7 +343,7 @@ function matchFixes(p) {
   return fixes;
 }
 function aggFixes(p) {
-  return [`${p.abbr} is over the second apron and can't combine ${p.nOut} salaries. Send a <b>single</b> contract that matches instead.`,
+  return [`${p.abbr} would still be over the second apron after this trade, so it can't combine ${p.nOut} salaries. Send a <b>single</b> contract instead, or take back less so ${p.abbr} ends under the second apron.`,
     `Or route the deal through a third team so ${p.abbr} only sends one player.`,
     `Or get ${p.abbr} under the second apron first.`];
 }

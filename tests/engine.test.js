@@ -108,5 +108,21 @@ for (const tm of ["PHX", "MIN"]) {
   check(`under tax (${tm}): own cornerstones kept`, u.trades.every((t) => t.legs.every((l) => l.outgoing.every((p) => !E.isCore(tm, p)))));
 }
 
+// ---- second-apron aggregation is judged on salary AFTER the trade (CBA; Hoops Rumors glossary) ----
+{
+  const gordon = T("DEN", "Aaron Gordon"), strawther = T("DEN", "Julian Strawther"), herro = T("MIA", "Tyler Herro");
+  const before = E.teamSalary("DEN");
+  check("DEN starts over the 2nd apron", before > E.S.apron2);
+  // two DEN players out, less back: ends under the 2nd apron, so aggregating is allowed
+  const under = E.validateTrade([{ abbr: "DEN", outgoing: [gordon, strawther], incomingTotal: 1e6 }]);
+  check("2nd-apron team may aggregate when the trade takes it below the apron",
+    !under.findings.some((f) => f.code === "AGGREGATION"));
+  // two DEN players out, more back: still over after, so aggregating is banned
+  const over = E.validateTrade([{ abbr: "DEN", outgoing: [gordon, strawther], incomingTotal: gordon.salary + strawther.salary }]);
+  check("2nd-apron team may not aggregate if it stays above the apron",
+    over.findings.some((f) => f.code === "AGGREGATION"));
+  check("Denver can get under the 1st apron by trade", E.enumerateUnder("DEN", "apron1", { maxOut: 3 }).trades.length > 0);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

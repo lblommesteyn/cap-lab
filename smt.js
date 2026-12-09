@@ -58,7 +58,7 @@
       L.push(`(define-fun after${j} () Int (+ (- ${before} out${j}) in${j}))`);
       L.push(`(define-fun dv${j} () Int (- ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.v} 0)`))} ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.v})`))}))`);
       const ap1 = before > S.apron1 ? "true" : `(> after${j} ${S.apron1})`;
-      const ap2 = before > S.apron2 ? "true" : `(> after${j} ${S.apron2})`;
+      const ap2 = `(> after${j} ${S.apron2})`;   // aggregation ban applies to the post-trade salary
       const tier = `(ite (<= out${j} ${t[0].ub}) (<= in${j} (+ (* ${t[0].pct} out${j}) ${t[0].flat}))` +
         ` (ite (<= out${j} ${t[1].ub}) (<= in${j} (+ out${j} ${t[1].flat}))` +
         ` (<= (* 100 in${j}) (+ (* ${Math.round(t[2].pct * 100)} out${j}) ${t[2].flat * 100}))))`;

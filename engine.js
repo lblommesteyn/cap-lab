@@ -94,7 +94,9 @@ function validateTrade(sides) {
                    tier: tierOf(after), nOut: side.outgoing.length });
 
     const apron1 = before > S.apron1 || after > S.apron1;
-    const apron2 = before > S.apron2 || after > S.apron2;
+    // CBA: a team may aggregate salaries unless it is above the second apron AFTER the trade
+    // (a deal that takes it below the second apron may aggregate; doing so hard-caps it there).
+    const apron2 = after > S.apron2;
     const absorbs = after <= S.cap + 0.5;
     let allowed, rule;
     if (apron1) { allowed = outTot; rule = "100% (at/over the first apron)"; }
@@ -107,7 +109,7 @@ function validateTrade(sides) {
     }
     if (apron2 && side.outgoing.length > 1) {
       findings.push({ sev: "error", code: "AGGREGATION", abbr: side.abbr,
-        msg: `${side.abbr} is at/over the second apron and cannot combine ${side.outgoing.length} salaries into one trade.`,
+        msg: `${side.abbr} would be over the second apron after this trade, so it cannot combine ${side.outgoing.length} salaries.`,
         clause: CLAUSE.AGG });
     }
     const line = hardCapLine(side.abbr);

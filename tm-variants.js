@@ -93,7 +93,7 @@ function fixesFor(t, errs, outTot, inTot, room) {
           .sort((a, b) => a.salary - b.salary).slice(0, 3)
           .forEach((p) => fx.push({ text: `add ${p.player} (${E.fmtM(p.salary)})`, add: k(t, p.player) }));
       }
-    } else if (e.code === "AGGREGATION") fx.push({ text: `Send one contract instead of ${outOf(t).length} (over the 2nd apron)` });
+    } else if (e.code === "AGGREGATION") fx.push({ text: `Send one contract, or take back less so ${t} ends under the 2nd apron` });
     else if (e.code === "RESTRICTED") fx.push({ text: `Remove ${e.player} (eligible ${E.niceDate(e.until)})`, remove: k(t, e.player) });
     else if (e.code === "NO_AGG") fx.push({ text: `Send ${e.player} alone (until ${E.niceDate(e.until)})` });
   }
