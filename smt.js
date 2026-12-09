@@ -59,6 +59,8 @@
     P.forEach((p) => {
       L.push(`(declare-const g${p.i} Int) (assert (and (>= g${p.i} 0) (< g${p.i} ${G})))`);
       L.push(`(declare-const h${p.i} Int) (assert (and (>= h${p.i} ${p.ref.min ? -1 : 0}) (< h${p.i} ${G})))`);
+      // labels only mean something for players who move: pin the rest (symmetry breaking)
+      L.push(`(assert (=> (= d${p.i} ${p.own}) (and (= g${p.i} 0) (= h${p.i} 0))))`);
     });
     K.forEach((team, j) => {
       const mine = P.filter((p) => p.own === j), others = P.filter((p) => p.own !== j);
