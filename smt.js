@@ -47,22 +47,23 @@
       if (p.target) L.push(`(assert (= d${p.i} 0)) ; target → ${acq}`);
       else if (p.protect) L.push(`(assert (= d${p.i} ${p.own})) ; kept by ${p.team}`);
     });
-    const t = S.tiers;
     K.forEach((team, j) => {
       const mine = P.filter((p) => p.own === j), others = P.filter((p) => p.own !== j);
       const before = Math.round(E.teamSalary(team));
       L.push(`; ---------- ${team} (${j}) ----------`);
       L.push(`(define-fun out${j} () Int ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.s})`))})`);
       L.push(`(define-fun in${j} () Int ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.s} 0)`))})`);
+      // salary that has to be matched: minimum contracts come in under the minimum-salary exception
+      L.push(`(define-fun inm${j} () Int ${sum(others.filter((p) => !p.ref.min).map((p) => `(ite (= d${p.i} ${j}) ${p.s} 0)`))})`);
       L.push(`(define-fun nout${j} () Int ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 1)`))})`);
       L.push(`(define-fun after${j} () Int (+ (- ${before} out${j}) in${j}))`);
       L.push(`(define-fun dv${j} () Int (- ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.v} 0)`))} ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.v})`))}))`);
       const ap1 = before > S.apron1 ? "true" : `(> after${j} ${S.apron1})`;
       const ap2 = `(> after${j} ${S.apron2})`;   // aggregation ban applies to the post-trade salary
-      const tier = `(ite (<= out${j} ${t[0].ub}) (<= in${j} (+ (* ${t[0].pct} out${j}) ${t[0].flat}))` +
-        ` (ite (<= out${j} ${t[1].ub}) (<= in${j} (+ out${j} ${t[1].flat}))` +
-        ` (<= (* 100 in${j}) (+ (* ${Math.round(t[2].pct * 100)} out${j}) ${t[2].flat * 100}))))`;
-      L.push(`(assert (or (<= after${j} ${S.cap}) (ite ${ap1} (<= in${j} out${j}) ${tier}))) ; salary matching`);
+      // greater of (lesser of 200% + $250K and out + buffer) and 125% + $250K, as one disjunction
+      const tier = `(or (and (<= inm${j} (+ (* 2 out${j}) 250000)) (<= inm${j} (+ out${j} ${E.TPE_BUFFER})))` +
+        ` (<= (* 4 inm${j}) (+ (* 5 out${j}) 1000000)))`;
+      L.push(`(assert (or (<= after${j} ${S.cap + E.ROOM_CUSHION}) (ite ${ap1} (<= inm${j} out${j}) ${tier}))) ; salary matching`);
       L.push(`(assert (=> ${ap2} (<= nout${j} 1))) ; 2nd-apron aggregation ban`);
       const line = E.hardCapLine(team);
       if (line) L.push(`(assert (<= after${j} ${line})) ; hard cap`);
@@ -159,8 +160,8 @@
     const sides = K.map((team) => ({
       abbr: team,
       outgoing: moves.filter((m) => m.from === team).map((m) => m.p.ref),
-      incomingTotal: moves.filter((m) => m.to === team).reduce((a, m) => a + m.p.ref.salary, 0),
-    })).filter((s) => s.outgoing.length || s.incomingTotal);
+      incoming: moves.filter((m) => m.to === team).map((m) => m.p.ref),
+    })).filter((s) => s.outgoing.length || s.incoming.length);
     const r = E.validateTrade(sides);
     const delta = {};
     K.forEach((team) => {

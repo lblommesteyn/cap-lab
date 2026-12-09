@@ -66,6 +66,7 @@ _cf = sorted(_g.glob(os.path.join(SRC, "contracts_full_*.json")))
 contracts = json.load(open(_cf[-1], encoding="utf-8"))["teams"] if _cf else {}
 con_by = {(t, norm(c["player"])): c for t, cs in contracts.items() for c in cs}
 OPTC = {"player": "P", "team": "T", "eto": "E"}
+MIN_SCALE = list(rules["minimum_scale"]["by_years_of_service"].values())
 no_contract = []
 
 teams, no_value = {}, []
@@ -100,6 +101,8 @@ for t, ps in ros.items():
             opt = "".join(OPTC.get(o, "-") if o else "-" for o in c["options"][:len(yrs)])
             if opt.strip("-"): rec["opt"] = opt                  # e.g. "-P" = player option in year 2
             if c.get("draft"): rec["dr"] = [c["draft"]["year"], c["draft"]["pick"]]
+            # minimum contract: salary exactly on the 2026-27 minimum scale, two years or fewer
+            if len(yrs) <= 2 and any(abs(rec["salary"] - v) <= 1 for v in MIN_SCALE): rec["min"] = True
         else:
             no_contract.append(f"{t} {p['player']}")
         out.append(rec)

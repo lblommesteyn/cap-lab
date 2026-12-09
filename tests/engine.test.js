@@ -42,7 +42,7 @@ check("enumerateAcquire == enumerateTwoTeam (single target)", single === legacy,
 // 6. known worked example (Trade Machine fix box)
 const dw = P("BOS", "Derrick White"), tm = P("BKN", "Terance Mann");
 check("Mann($15.5M) for White($30.3M) illegal for BKN", E.sideLegal("BKN", [tm.salary], dw.salary) === false);
-check("minOutgoingFor(White) = $21.248M", Math.abs(E.minOutgoingFor(dw.salary) - 21248000) < 1);
+check("minOutgoingFor(White) = $21.252M (White $30.348M - $9.096M buffer)", E.minOutgoingFor(dw.salary) === dw.salary - E.TPE_BUFFER);
 check("…and that amount is actually enough", E.sideLegal("BKN", [E.minOutgoingFor(dw.salary)], dw.salary) === true);
 
 // 7. every 1-player legal package for a single target really is legal both ways
@@ -86,8 +86,8 @@ check("protect works", E.enumerateAcquire("BKN", [jj], { protect: ["Michael Port
 
 // ---- goals: sell / dump / get under a line ----
 const T = (tm, n) => P(tm, n);
-check("tax: $10M over, non-repeater = $15.984M", Math.abs(E.taxBill(E.S.tax + 10e6, false) - 15.984e6) < 1e3);
-check("tax: repeaters pay $1 more per dollar", Math.abs(E.taxBill(E.S.tax + 10e6, true) - E.taxBill(E.S.tax + 10e6, false) - 10e6) < 1e3);
+check("tax: $10M over, non-repeater = $10.984M (2025-26 rates)", Math.abs(E.taxBill(E.S.tax + 10e6, false) - 10.984e6) < 1e3);
+check("tax: $10M over, repeater = $30.984M (+$2 per dollar)", Math.abs(E.taxBill(E.S.tax + 10e6, true) - 30.984e6) < 1e3);
 check("tax: zero under the line", E.taxBill(E.S.tax - 1, true) === 0);
 const sell = E.enumerateSell("ATL", [jj], { maxIn: 2 });
 check("sell: every result legal on both sides", sell.trades.length > 0 && sell.trades.every((t) =>
@@ -122,6 +122,27 @@ for (const tm of ["PHX", "MIN"]) {
   check("2nd-apron team may not aggregate if it stays above the apron",
     over.findings.some((f) => f.code === "AGGREGATION"));
   check("Denver can get under the 1st apron by trade", E.enumerateUnder("DEN", "apron1", { maxOut: 3 }).trades.length > 0);
+}
+
+// ---- audit fixes (Dec 8): matching formula, $250K room cushion, minimum contracts, deadline ----
+{
+  let mono = true; for (let x = 0; x < 70e6; x += 1000) if (E.matchingCap(x + 1000) < E.matchingCap(x)) mono = false;
+  check("matching allowance never decreases (no cliffs)", mono);
+  check("matching: Siakam-style example, $30,722,116 out -> $38,652,645 back (Hoops Rumors)",
+    Math.max(Math.min(2 * 30722116 + 250000, 30722116 + 7500000), Math.floor(30722116 * 5 / 4) + 250000) === 38652645);
+  const holland = T("DET", "Ron Holland"), dort = T("ATL", "Luguentz Dort");
+  check("Holland ($9.07M) for Dort ($18.22M) is now illegal for DET (allowance ~$18.17M)",
+    !E.validateTrade([{ abbr: "DET", outgoing: [holland], incoming: [dort] }]).legal);
+  const swain = T("CHI", "Dailyn Swain");
+  check("BKN can absorb Swain into room + $250K cushion",
+    E.validateTrade([{ abbr: "BKN", outgoing: [], incoming: [swain] }, { abbr: "CHI", outgoing: [swain], incoming: [] }]).legal);
+  const minGuy = Object.values(R).flat().find((p) => p.min);
+  check("minimum contracts are flagged", !!minGuy);
+  const v = E.validateTrade([{ abbr: "NYK", outgoing: [], incoming: [{ ...minGuy }] }]);
+  check("an apron team can take a minimum contract with nothing going out", !v.findings.some((f) => f.code === "TRADE_MATCH"));
+  window.CAP_TODAY = "2027-03-01";
+  check("no trades after the deadline", !E.validateTrade([{ abbr: "BKN", outgoing: [T("BKN", "Terance Mann")], incoming: [] }]).legal);
+  window.CAP_TODAY = "2026-12-08";
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

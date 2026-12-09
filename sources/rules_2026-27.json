@@ -7,7 +7,9 @@
    "https://www.hoopsrumors.com/2026/11/special-trade-eligibility-dates-for-2026-27.html"
   ],
   "hard_caps": "https://jjnba.com/cba/hard-cap/ (updated 2026-12-07); Hoops Rumors disagrees on CLE (1st), MIL and NOP (1st)",
-  "repeaters": "https://www.hoopsrumors.com/2026/04/projected-nba-taxpayers-for-2025-26-2.html"
+  "repeaters": "https://www.hoopsrumors.com/2026/04/projected-nba-taxpayers-for-2025-26-2.html",
+  "tax": "https://www.hoopsrumors.com/2024/11/hoops-rumors-glossary-luxury-tax-penalties-4.html",
+  "matching": "https://www.hoopsrumors.com/2024/06/hoops-rumors-glossary-traded-player-exception-5.html"
  },
  "hard_caps": {
   "ATL": "apron1",
@@ -874,15 +876,35 @@
  "tax": {
   "bracket": 6064000,
   "rates": [
-   1.5,
-   1.75,
-   2.5,
+   1.0,
+   1.25,
+   3.5,
+   4.75
+  ],
+  "repeater_rates": [
+   3.0,
    3.25,
-   3.75,
-   4.25
+   5.5,
+   6.75
   ],
   "step": 0.5,
-  "repeater_add": 1.0,
-  "note": "2023 CBA schedule; $5M brackets grown with the cap since 2023-24 (164.961/136.021 x $5M). Repeaters: Hoops Rumors (Apr 2026) list of teams that pay repeater rates if taxpayers in 2026-27."
+  "note": "2023 CBA rates from 2025-26 on (Hoops Rumors luxury tax glossary); $5M brackets grown with the cap since 2023-24 (164.961/136.021 x $5M)."
+ },
+ "minimum_scale": {
+  "by_years_of_service": {
+   "0": 1357763,
+   "1": 2185116,
+   "2": 2449421,
+   "3": 2537526,
+   "4": 2625628,
+   "5": 2845883,
+   "6": 3066144,
+   "7": 3286399,
+   "8": 3506660,
+   "9": 3524116,
+   "10": 3876529
+  },
+  "note": "Hoops Rumors 2026/27 table for 0,1,2,3,5,7,10+ years; 4,6,8,9 derived from the 2025/26 scale at the same +6.67% raise.",
+  "source": "https://www.hoopsrumors.com/2026/07/nba-minimum-salaries-for-2026-27.html"
  }
 }

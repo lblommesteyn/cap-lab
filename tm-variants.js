@@ -64,7 +64,7 @@ function needOut(t, inTot) {
   return Math.ceil(hi);
 }
 function analyze() {
-  const sides = ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incomingTotal: sum(inOf(t)) }));
+  const sides = ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incoming: inOf(t) }));
   const r = E.validateTrade(sides);
   const team = {};
   for (const t of ST.teams) {

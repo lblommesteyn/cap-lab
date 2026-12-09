@@ -322,7 +322,7 @@ function outgoingList(abbr) { return Object.keys(SEND).filter(k => k.startsWith(
 function outgoingTot(abbr) { return outgoingList(abbr).reduce((a, p) => a + p.salary, 0); }
 function incomingFor(abbr) { const players = []; Object.keys(SEND).forEach(k => { if (SEND[k] === abbr) { const [from, player] = k.split("|"); players.push({ player, from, salary: R[from].find(x => x.player === player).salary, p: R[from].find(x => x.player === player) }); } }); return { players, total: players.reduce((a, p) => a + p.salary, 0) }; }
 function runTrade() {
-  const sides = TT.map(abbr => ({ abbr, outgoing: outgoingList(abbr), incomingTotal: incomingFor(abbr).total }));
+  const sides = TT.map(abbr => ({ abbr, outgoing: outgoingList(abbr), incoming: incomingFor(abbr).players.map(x => x.p), incomingTotal: incomingFor(abbr).total }));
   const box = $("#tradeVerdict");
   if (!sides.some(s => s.outgoing.length || s.incomingTotal)) { box.innerHTML = `<p class="note">Click players to send them and choose who receives each. The verdict is a rule tree and updates live.</p>`; return; }
   const r = E.validateTrade(sides);

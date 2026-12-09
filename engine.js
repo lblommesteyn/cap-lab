@@ -56,10 +56,16 @@ const TIER_LABEL = {
 };
 
 // ---- matching -----------------------------------------------------------
+/* Salary matching for a team that ends the trade below the first apron (CBA Art. VII §8(e);
+   Hoops Rumors TPE glossary): the GREATER of (a) the LESSER of 200% of outgoing + $250K and
+   outgoing + $7.5M (indexed to the cap), and (b) 125% of outgoing + $250K. Continuous and
+   never decreasing in outgoing salary. */
+const TPE_BUFFER = 9096000;   // $7.5M in 2023-24, grown with the cap: 7.5M x 164.961/136.021, rounded
 function matchingCap(out) {
-  for (const t of S.tiers) if (out <= t.ub) return out * t.pct + t.flat;
-  return out;
+  return Math.max(Math.min(2 * out + 250000, out + TPE_BUFFER), Math.floor((out * 5) / 4) + 250000);
 }
+const ROOM_CUSHION = 250000;  // a team may end a trade up to $250K over the cap without matching
+const TRADE_DEADLINE = "2027-02-11", TRADES_REOPEN = "2027-06-25";   // no trades between the deadline and the end of the Finals
 
 /* ---- date, restrictions, value ------------------------------------------ */
 function today() {
@@ -81,14 +87,18 @@ function hardCapLine(team) {
 // a team can always play a replacement-level player, so value is floored at 0
 const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
 
-/* Validate a trade. sides = [{abbr, outgoing:[{player,salary}], incomingTotal}].
+/* Validate a trade. sides = [{abbr, outgoing:[{player,salary}], incomingTotal, incoming?:[players]}].
+   When `incoming` is given, players on minimum contracts (p.min) are acquired with the
+   minimum-salary exception and don't count toward salary matching.
    Returns {legal, findings:[{sev,code,msg,clause}], perTeam:[{abbr,before,after,tier}]}. */
 function validateTrade(sides) {
   const findings = [], perTeam = [];
   for (const side of sides) {
     const before = teamSalary(side.abbr);
     const outTot = side.outgoing.reduce((a, p) => a + p.salary, 0);
-    const inTot = side.incomingTotal;
+    const inTot = side.incoming ? side.incoming.reduce((a, p) => a + p.salary, 0) : side.incomingTotal;
+    const inMin = side.incoming ? side.incoming.filter((p) => p.min).reduce((a, p) => a + p.salary, 0) : 0;
+    const inMatch = inTot - inMin;            // what salary matching has to cover
     const after = before - outTot + inTot;
     perTeam.push({ abbr: side.abbr, before, after, outTot, inTot,
                    tier: tierOf(after), nOut: side.outgoing.length });
@@ -97,14 +107,14 @@ function validateTrade(sides) {
     // CBA: a team may aggregate salaries unless it is above the second apron AFTER the trade
     // (a deal that takes it below the second apron may aggregate; doing so hard-caps it there).
     const apron2 = after > S.apron2;
-    const absorbs = after <= S.cap + 0.5;
+    const absorbs = after <= S.cap + ROOM_CUSHION;
     let allowed, rule;
     if (apron1) { allowed = outTot; rule = "100% (at/over the first apron)"; }
     else { allowed = matchingCap(outTot); rule = "tiered below-apron matching"; }
 
-    if (!absorbs && inTot > allowed + 0.5) {
+    if (!absorbs && inMatch > allowed) {
       findings.push({ sev: "error", code: "TRADE_MATCH", abbr: side.abbr,
-        msg: `${side.abbr} takes in ${fmt(inTot)} but may take in at most ${fmt(allowed)} (${rule}).`,
+        msg: `${side.abbr} takes in ${fmt(inMatch)}${inMin ? ` (plus ${fmt(inMin)} in minimum contracts, which don't need matching)` : ""} but may take in at most ${fmt(allowed)} (${rule}).`,
         clause: apron1 ? CLAUSE.APRON1 : CLAUSE.MATCH });
     }
     if (apron2 && side.outgoing.length > 1) {
@@ -113,7 +123,7 @@ function validateTrade(sides) {
         clause: CLAUSE.AGG });
     }
     const line = hardCapLine(side.abbr);
-    if (line && after > line + 0.5) {
+    if (line && after > line) {
       findings.push({ sev: "error", code: "HARD_CAP", abbr: side.abbr, line, over: after - line,
         msg: `${side.abbr} is hard-capped at the ${line === S.apron2 ? "second" : "first"} apron (${fmtM(line)}) and would end at ${fmt(after)}.`,
         clause: CLAUSE.HARDCAP });
@@ -130,11 +140,16 @@ function validateTrade(sides) {
           msg: `${p.player} can't be combined with other salaries until ${niceDate(r.until)} (${r.why}).`, clause: CLAUSE.NOAGG });
       }
     }
-    if (absorbs && inTot > allowed + 0.5) {
+    if (absorbs && inMatch > allowed) {
       findings.push({ sev: "info", code: "ROOM", abbr: side.abbr,
         msg: `${side.abbr} ends under the cap and absorbs ${fmt(inTot)} into cap room (no matching needed).`,
         clause: CLAUSE.ROOM });
     }
+  }
+  const d = today();
+  if (d > TRADE_DEADLINE && d < TRADES_REOPEN && sides.some((x) => x.outgoing.length)) {
+    findings.push({ sev: "error", code: "DEADLINE", abbr: sides[0].abbr,
+      msg: `The trade deadline (${niceDate(TRADE_DEADLINE)}) has passed; trades reopen after the Finals.`, clause: CLAUSE.RESTRICT });
   }
   const legal = !findings.some((f) => f.sev === "error");
   return { legal, findings, perTeam };
@@ -171,27 +186,6 @@ function findAcquisition(abbr, incomingTotal, { maxOut = 4, mustKeep = [] } = {}
   return best;
 }
 
-/* Largest single salary `abbr` could legally take back sending ≤ maxOut players. */
-function maxTakeback(abbr, { maxOut = 3 } = {}) {
-  const roster = window.ROSTERS[abbr] || [];
-  const before = teamSalary(abbr);
-  let best = { incoming: 0, outgoing: [] };
-  for (const combo of combosUpTo(roster, maxOut)) {
-    const outgoing = combo.map((i) => roster[i]);
-    const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
-    const apron1 = before > S.apron1 || (before - outTot) > S.apron1;
-    // max incoming that keeps it legal
-    let cap;
-    if (apron1) cap = outTot;                 // 100% rule
-    else cap = Math.max(matchingCap(outTot),  // tiered matching, or
-                        S.cap - (before - outTot)); // fill remaining cap room
-    if (cap > best.incoming) best = { incoming: cap, outgoing, outTot };
-  }
-  best.after = before - best.outTot + best.incoming;
-  best.tier = tierOf(best.after);
-  return best;
-}
-
 /* Enumerate EVERY legal 2-team trade in which `acq` acquires `target`
    (a {player,salary,id} on team `from`). Complete up to maxOut players sent. */
 function enumerateTwoTeam(acq, from, target, maxOut = 4) {
@@ -202,8 +196,8 @@ function enumerateTwoTeam(acq, from, target, maxOut = 4) {
     const outgoing = combo.map((i) => roster[i]);
     const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
     const sides = [
-      { abbr: acq, outgoing, incomingTotal: target.salary },
-      { abbr: from, outgoing: [target], incomingTotal: outTot },
+      { abbr: acq, outgoing, incoming: [target] },
+      { abbr: from, outgoing: [target], incoming: outgoing },
     ];
     const r = validateTrade(sides);
     if (!r.legal) continue;
@@ -218,11 +212,12 @@ function enumerateTwoTeam(acq, from, target, maxOut = 4) {
 }
 
 /* Is one team's side of a trade legal? (outgoing salaries + a single incoming total) */
-function sideLegal(team, outgoingSalaries, incomingTotal) {
+function sideLegal(team, outgoingSalaries, incoming) {
   // validateTrade reads p.salary from each outgoing item. Wrap the raw numbers
   // (passing bare numbers made every comparison NaN and every trade "legal").
   const outgoing = outgoingSalaries.map((s) => (typeof s === "number" ? { salary: s } : s));
-  return validateTrade([{ abbr: team, outgoing, incomingTotal }]).legal;
+  // `incoming` is a list of players (so minimum contracts can be exempted) or a plain total
+  return validateTrade([Array.isArray(incoming) ? { abbr: team, outgoing, incoming } : { abbr: team, outgoing, incomingTotal: incoming }]).legal;
 }
 
 /* Full check of one package: legal for the acquirer AND every source team
@@ -231,21 +226,18 @@ function routePackage(acq, targets, outgoing) {
   const sources = [...new Set(targets.map((t) => t.team))];
   const totalIn = targets.reduce((a, t) => a + t.salary, 0);
   const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
-  if (!sideLegal(acq, outgoing, totalIn)) return null;
+  if (!sideLegal(acq, outgoing, targets)) return null;
   const srcTargets = {};
   sources.forEach((s) => srcTargets[s] = targets.filter((t) => t.team === s));
-  if (sources.length === 1) return sideLegal(sources[0], srcTargets[sources[0]], outTot) ? { [sources[0]]: outgoing } : null;
+  if (sources.length === 1) return sideLegal(sources[0], srcTargets[sources[0]], outgoing) ? { [sources[0]]: outgoing } : null;
   return assignToSources(outgoing, sources, srcTargets);
 }
 
 /* Smallest outgoing salary that legally matches `incoming` for a below-apron team. */
 function minOutgoingFor(incoming) {
-  const t = S.tiers;
-  const capAtUb0 = t[0].ub * t[0].pct + t[0].flat;      // ~18.45M
-  const capAtUb1 = t[1].ub + t[1].flat;                 // ~44.3M
-  if (incoming <= capAtUb0) return Math.max(0, (incoming - t[0].flat) / t[0].pct);
-  if (incoming <= capAtUb1) return incoming - t[1].flat;
-  return (incoming - t[2].flat) / t[2].pct;
+  let lo = 0, hi = Math.max(incoming, 1);
+  while (lo < hi) { const m = Math.floor((lo + hi) / 2); if (matchingCap(m) >= incoming) hi = m; else lo = m + 1; }
+  return lo;
 }
 
 /* Enumerate every legal way for `acq` to acquire ALL of `targets`
@@ -271,11 +263,11 @@ function enumerateAcquire(acq, targets, opts = {}) {
     if (!combo.length) continue;
     const outgoing = combo.map((i) => roster[i]);
     const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
-    if (!sideLegal(acq, outgoing, totalIn)) continue;                        // acquirer's side
+    if (!sideLegal(acq, outgoing, targets)) continue;                        // acquirer's side
     let routing = null;
     if (sources.length === 1) {
       const B = sources[0];
-      if (sideLegal(B, srcTargets[B], outTot)) routing = { [B]: outgoing };
+      if (sideLegal(B, srcTargets[B], outgoing)) routing = { [B]: outgoing };
     } else {
       routing = assignToSources(outgoing, sources, srcTargets);
     }
@@ -303,7 +295,7 @@ function assignToSources(outgoing, sources, srcTargets) {
     for (let i = 0; i < n; i++) { assign[sources[m % k]].push(outgoing[i]); m = Math.floor(m / k); }
     let ok = true;
     for (const s of sources) {
-      if (!sideLegal(s, srcTargets[s], assign[s].reduce((a, p) => a + p.salary, 0))) { ok = false; break; }
+      if (!sideLegal(s, srcTargets[s], assign[s])) { ok = false; break; }
     }
     if (ok) return assign;
   }
@@ -357,10 +349,11 @@ function contractNote(p) {
    (the real bill uses the season-end figure). */
 const isRepeater = (team) => !!(window.RULES && (window.RULES.repeaters || []).includes(team));
 function taxBill(payroll, repeater) {
-  const T = (window.RULES && window.RULES.tax) || { bracket: 6064000, rates: [1.5, 1.75, 2.5, 3.25, 3.75, 4.25], step: 0.5, repeater_add: 1 };
+  const T = (window.RULES && window.RULES.tax) || { bracket: 6064000, rates: [1, 1.25, 3.5, 4.75], repeater_rates: [3, 3.25, 5.5, 6.75], step: 0.5 };
+  const R = repeater ? T.repeater_rates : T.rates;
   let over = payroll - S.tax, bill = 0, i = 0;
   while (over > 0) {
-    const rate = (i < T.rates.length ? T.rates[i] : T.rates[T.rates.length - 1] + T.step * (i - T.rates.length + 1)) + (repeater ? T.repeater_add : 0);
+    const rate = i < R.length ? R[i] : R[R.length - 1] + T.step * (i - R.length + 1);
     bill += Math.min(over, T.bracket) * rate; over -= T.bracket; i++;
   }
   return bill;
@@ -394,8 +387,8 @@ function enumerateSell(team, outgoing, opts = {}) {
       if (!combo.length && !allowEmpty) continue;
       checked++;
       const incoming = combo.map((i) => roster[i]), inTot = sumSal(incoming);
-      if (!sideLegal(B, incoming, outTot)) continue;
-      if (!sideLegal(team, outgoing, inTot)) continue;
+      if (!sideLegal(B, incoming, outgoing)) continue;
+      if (!sideLegal(team, outgoing, incoming)) continue;
       const inVal = sumVal(incoming), after = before - outTot + inTot;
       if (outVal - inVal < -tol) continue;                  // partner would lose too much
       trades.push({ partner: B, incoming, inTot, saved: outTot - inTot, after,
@@ -438,7 +431,7 @@ function enumerateUnder(team, line, opts = {}) {
         const inc = ic.map((i) => roster[i]), inTot = sumSal(inc);
         if (inTot >= outTot) continue;                      // must shed salary
         checked++;
-        if (!sideLegal(B, inc, outTot)) continue;
+        if (!sideLegal(B, inc, out)) continue;
         const gain = outVal - sumVal(inc);                  // partner's win change
         if (gain < -tol) continue;
         opts2.push({ partner: B, outgoing: out, incoming: inc, outTot, inTot, saved: outTot - inTot, cost: gain });
@@ -458,7 +451,7 @@ function enumerateUnder(team, line, opts = {}) {
     if (!closest || saved > closest.saved) closest = { legs, saved };
     if (saved < need) return;
     const out = legs.flatMap((l) => l.outgoing), inTot = legs.reduce((a, l) => a + l.inTot, 0);
-    if (!sideLegal(team, out, inTot)) return;               // e.g. 2nd-apron aggregation
+    if (!sideLegal(team, out, legs.flatMap((l) => l.incoming))) return;   // e.g. 2nd-apron aggregation
     found.push(legs);
   };
   for (const S of subsets) for (const o of S.front) consider([o]);
@@ -480,13 +473,13 @@ function enumerateUnder(team, line, opts = {}) {
   // the closest attempt may reach the line on paper and still break a rule for this team (e.g. 2nd-apron aggregation)
   const why = (legs) => {
     const out = legs.flatMap((l) => l.outgoing), inTot = legs.reduce((a, l) => a + l.inTot, 0);
-    return validateTrade([{ abbr: team, outgoing: out, incomingTotal: inTot }]).findings.filter((f) => f.sev === "error");
+    return validateTrade([{ abbr: team, outgoing: out, incoming: legs.flatMap((l) => l.incoming) }]).findings.filter((f) => f.sev === "error");
   };
   return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
 
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
-  validateTrade, findAcquisition, maxTakeback, enumerateTwoTeam, enumerateAcquire,
+  validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
   keepReason, isCore, yearsLeft, owedTotal, contractNote };

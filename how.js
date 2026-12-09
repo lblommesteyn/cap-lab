@@ -60,7 +60,8 @@
     cross.setAttribute("x1", sx(o)); cross.setAttribute("x2", sx(o));
     d1.setAttribute("cx", sx(o)); d1.setAttribute("cy", sy(u)); d2.setAttribute("cx", sx(o)); d2.setAttribute("cy", sy(v));
     $("#hOutV").textContent = M(o);
-    const tier = o <= 9.1e6 ? "200% of it plus $250K" : o <= 35.2e6 ? "what it sends plus $9.1M" : "125% of it plus $250K";
+    const a2 = 2 * o + 250000, ab = o + E.TPE_BUFFER, a125 = Math.floor(o * 5 / 4) + 250000;
+    const tier = a125 >= Math.min(a2, ab) ? "125% of it plus $250K" : a2 <= ab ? "200% of it plus $250K" : "what it sends plus $9.1M";
     $("#hRead").innerHTML = `Send <b>${M(o)}</b> and a team under the apron can take back up to <b class="c1">${M(u)}</b> (${tier}). At or over the apron, only <b class="c2">${M(v)}</b>.`;
   }
   slider.oninput = () => setOut(+slider.value * 1e6);
@@ -144,8 +145,8 @@
     <li><b>You decide the rest.</b> Tap any player in a result to keep him off the table and search again.</li></ul>`;
 
   /* ---------- tax table ---------- */
-  const TX = (window.RULES && window.RULES.tax) || { bracket: 6064000, rates: [1.5, 1.75, 2.5, 3.25, 3.75, 4.25], step: 0.5, repeater_add: 1 };
-  const rows = TX.rates.map((r, i) => `<tr><td>${M(i * TX.bracket)} to ${M((i + 1) * TX.bracket)}</td><td>$${r.toFixed(2)}</td><td>$${(r + TX.repeater_add).toFixed(2)}</td></tr>`).join("");
+  const TX = (window.RULES && window.RULES.tax) || { bracket: 6064000, rates: [1, 1.25, 3.5, 4.75], repeater_rates: [3, 3.25, 5.5, 6.75], step: 0.5 };
+  const rows = TX.rates.map((r, i) => `<tr><td>${M(i * TX.bracket)} to ${M((i + 1) * TX.bracket)}</td><td>$${r.toFixed(2)}</td><td>$${TX.repeater_rates[i].toFixed(2)}</td></tr>`).join("");
   $("#hTax").innerHTML = `<thead><tr><th>Over the tax by</th><th>Rate per $1</th><th>Repeater</th></tr></thead><tbody>${rows}
     <tr><td>each further ${M(TX.bracket)}</td><td>+$${TX.step.toFixed(2)}</td><td>+$${TX.step.toFixed(2)}</td></tr></tbody>`;
   const ex = 10e6;
