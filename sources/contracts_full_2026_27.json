@@ -30,7 +30,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Dyson Daniels",
@@ -51,7 +52,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "CJ McCollum",
@@ -72,7 +74,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Luguentz Dort",
@@ -93,7 +96,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Onyeka Okongwu",
@@ -114,7 +118,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nickeil Alexander-Walker",
@@ -135,7 +140,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jock Landale",
@@ -156,7 +162,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Corey Kispert",
@@ -177,7 +184,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Dorian Finney-Smith",
@@ -198,7 +206,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Aaron Wiggins",
@@ -219,7 +228,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kingston Flemings",
@@ -241,6 +251,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 8
@@ -266,6 +277,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 23
@@ -291,6 +303,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 23
@@ -316,6 +329,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 39
@@ -341,6 +355,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 52
@@ -366,6 +381,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2024,
      "pick": 13
@@ -392,7 +408,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Paul George",
@@ -413,7 +430,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Derrick White",
@@ -434,7 +452,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Mitchell Robinson",
@@ -455,7 +474,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Sam Hauser",
@@ -476,7 +496,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Payton Pritchard",
@@ -497,7 +518,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ron Harper Jr.",
@@ -518,7 +540,8 @@
      "team",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Chris Cenac Jr.",
@@ -540,6 +563,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 27
@@ -565,6 +589,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 28
@@ -589,7 +614,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Baylor Scheierman",
@@ -611,6 +637,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 30
@@ -635,7 +662,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Mike Conley",
@@ -656,7 +684,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jordan Walsh",
@@ -678,6 +707,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 38
@@ -704,7 +734,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Julius Randle",
@@ -725,7 +756,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Terance Mann",
@@ -746,7 +778,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Day'Ron Sharpe",
@@ -767,7 +800,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Moritz Wagner",
@@ -788,7 +822,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Mikel Brown Jr.",
@@ -810,6 +845,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 6
@@ -834,7 +870,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Egor Dëmin",
@@ -856,6 +893,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 8
@@ -881,6 +919,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 21
@@ -905,7 +944,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nolan Traoré",
@@ -927,6 +967,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 19
@@ -952,6 +993,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 22
@@ -977,6 +1019,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 26
@@ -1002,6 +1045,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 28
@@ -1027,6 +1071,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 27
@@ -1053,7 +1098,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Coby White",
@@ -1074,7 +1120,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Grayson Allen",
@@ -1095,7 +1142,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Brandon Miller",
@@ -1117,6 +1165,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 2
@@ -1141,7 +1190,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Grant Williams",
@@ -1162,7 +1212,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Royce O'Neale",
@@ -1183,7 +1234,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kon Knueppel",
@@ -1205,6 +1257,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 4
@@ -1230,6 +1283,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 6
@@ -1255,6 +1309,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 14
@@ -1280,6 +1335,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 18
@@ -1305,6 +1361,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 29
@@ -1329,7 +1386,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Sion James",
@@ -1351,6 +1409,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 33
@@ -1376,6 +1435,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 34
@@ -1401,6 +1461,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2024,
      "pick": 8
@@ -1425,7 +1486,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Ryan Nembhard",
@@ -1446,7 +1508,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "CHI": [
@@ -1469,7 +1532,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nic Claxton",
@@ -1490,7 +1554,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Norman Powell",
@@ -1511,7 +1576,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Patrick Williams",
@@ -1532,7 +1598,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Isaac Okoro",
@@ -1553,7 +1620,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Caleb Wilson",
@@ -1575,6 +1643,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 4
@@ -1599,7 +1668,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jalen Smith",
@@ -1620,7 +1690,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Zach Collins",
@@ -1641,7 +1712,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tre Jones",
@@ -1662,7 +1734,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Matas Buzelis",
@@ -1684,6 +1757,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 11
@@ -1709,6 +1783,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 12
@@ -1734,6 +1809,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 15
@@ -1759,6 +1835,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 33
@@ -1785,7 +1862,8 @@
      null,
      "player",
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Evan Mobley",
@@ -1806,7 +1884,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "James Harden",
@@ -1827,7 +1906,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jarrett Allen",
@@ -1848,7 +1928,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Peyton Watson",
@@ -1869,7 +1950,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Sam Merrill",
@@ -1890,7 +1972,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jaylon Tyson",
@@ -1912,6 +1995,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 20
@@ -1936,7 +2020,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Mario Hezonja",
@@ -1957,7 +2042,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nae'Qwan Tomlin",
@@ -1978,7 +2064,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Craig Porter Jr.",
@@ -1999,7 +2086,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tyrese Proctor",
@@ -2021,6 +2109,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 49
@@ -2045,7 +2134,8 @@
      "team",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Meleek Thomas",
@@ -2067,6 +2157,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 34
@@ -2092,6 +2183,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2023,
      "pick": 20
@@ -2116,7 +2208,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "DAL": [
@@ -2139,7 +2232,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "P.J. Washington",
@@ -2160,7 +2254,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Daniel Gafford",
@@ -2181,7 +2276,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Santi Aldama",
@@ -2202,7 +2298,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Cooper Flagg",
@@ -2224,6 +2321,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 1
@@ -2249,6 +2347,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 1
@@ -2273,7 +2372,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Naji Marshall",
@@ -2294,7 +2394,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Max Christie",
@@ -2315,7 +2416,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Dereck Lively II",
@@ -2337,6 +2439,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 12
@@ -2362,6 +2465,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 9
@@ -2387,6 +2491,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 25
@@ -2412,6 +2517,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 25
@@ -2437,6 +2543,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 56
@@ -2461,7 +2568,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Klay Thompson",
@@ -2482,7 +2590,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "JaVale McGee",
@@ -2503,7 +2612,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Olivier-Maxence Prosper",
@@ -2525,6 +2635,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2023,
      "pick": 24
@@ -2551,7 +2662,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jamal Murray",
@@ -2572,7 +2684,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Aaron Gordon",
@@ -2593,7 +2706,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Cameron Johnson",
@@ -2614,7 +2728,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Christian Braun",
@@ -2635,7 +2750,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Zeke Nnaji",
@@ -2656,7 +2772,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Spencer Jones",
@@ -2677,7 +2794,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Julian Strawther",
@@ -2699,6 +2817,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 29
@@ -2724,6 +2843,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 22
@@ -2748,7 +2868,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tyus Jones",
@@ -2769,7 +2890,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Marvin Bagley III",
@@ -2790,7 +2912,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Alpha Diallo",
@@ -2811,7 +2934,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Trevon Brazile",
@@ -2833,6 +2957,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 35
@@ -2859,7 +2984,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jalen Duren",
@@ -2880,7 +3006,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "John Collins",
@@ -2901,7 +3028,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Duncan Robinson",
@@ -2922,7 +3050,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Isaiah Joe",
@@ -2943,7 +3072,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ausar Thompson",
@@ -2965,6 +3095,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 5
@@ -2990,6 +3121,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 5
@@ -3014,7 +3146,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Paul Reed",
@@ -3035,7 +3168,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ebuka Okorie",
@@ -3057,6 +3191,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 17
@@ -3081,7 +3216,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Javonte Green",
@@ -3102,7 +3238,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Taurean Prince",
@@ -3123,7 +3260,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tolu Smith",
@@ -3144,7 +3282,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Chaz Lanier",
@@ -3166,6 +3305,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 37
@@ -3190,7 +3330,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "GSW": [
@@ -3213,7 +3354,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jimmy Butler",
@@ -3234,7 +3376,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Draymond Green",
@@ -3255,7 +3398,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kristaps Porziņģis",
@@ -3276,7 +3420,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Moses Moody",
@@ -3297,7 +3442,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Al Horford",
@@ -3318,7 +3464,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Yaxel Lendeborg",
@@ -3340,6 +3487,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 11
@@ -3365,6 +3513,7 @@
      null,
      "player"
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 19
@@ -3389,7 +3538,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Gui Santos",
@@ -3410,7 +3560,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Charles Bassey",
@@ -3431,7 +3582,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Georges Niang",
@@ -3452,7 +3604,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Gary Payton II",
@@ -3473,7 +3626,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Brandon Williams",
@@ -3494,7 +3648,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Will Richard",
@@ -3516,6 +3671,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 56
@@ -3542,7 +3698,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Alperen Şengün",
@@ -3563,7 +3720,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Fred VanVleet",
@@ -3584,7 +3742,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jabari Smith Jr.",
@@ -3605,7 +3764,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tari Eason",
@@ -3626,7 +3786,8 @@
      null,
      "player",
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Steven Adams",
@@ -3647,7 +3808,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Amen Thompson",
@@ -3669,6 +3831,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 4
@@ -3694,6 +3857,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 3
@@ -3718,7 +3882,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Marcus Smart",
@@ -3739,7 +3904,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Isaiah Crawford",
@@ -3760,7 +3926,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Bogdan Bogdanović",
@@ -3781,7 +3948,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jae'Sean Tate",
@@ -3802,7 +3970,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Bruce Thornton",
@@ -3824,6 +3993,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 31
@@ -3850,7 +4020,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Pascal Siakam",
@@ -3871,7 +4042,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ivica Zubac",
@@ -3892,7 +4064,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Andrew Nembhard",
@@ -3913,7 +4086,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Obi Toppin",
@@ -3934,7 +4108,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Aaron Nesmith",
@@ -3955,7 +4130,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "T.J. McConnell",
@@ -3976,7 +4152,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jarace Walker",
@@ -3998,6 +4175,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 8
@@ -4022,7 +4200,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ben Sheppard",
@@ -4044,6 +4223,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 26
@@ -4068,7 +4248,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Larry Nance Jr.",
@@ -4089,7 +4270,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Johnny Furphy",
@@ -4111,6 +4293,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 35
@@ -4137,7 +4320,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Brandon Ingram",
@@ -4158,7 +4342,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Max Strus",
@@ -4179,7 +4364,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Rui Hachimura",
@@ -4200,7 +4386,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Derrick Jones Jr.",
@@ -4221,7 +4408,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Keaton Wagler",
@@ -4243,6 +4431,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 5
@@ -4267,7 +4456,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Gradey Dick",
@@ -4289,6 +4479,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 13
@@ -4313,7 +4504,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Bradley Beal",
@@ -4334,7 +4526,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nicolas Batum",
@@ -4355,7 +4548,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kris Dunn",
@@ -4376,7 +4570,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jordan Miller",
@@ -4398,6 +4593,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 48
@@ -4423,6 +4619,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 30
@@ -4448,6 +4645,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 50
@@ -4473,6 +4671,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 36
@@ -4498,6 +4697,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2025,
      "pick": 35
@@ -4524,7 +4724,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Austin Reaves",
@@ -4545,7 +4746,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Walker Kessler",
@@ -4566,7 +4768,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Quentin Grimes",
@@ -4587,7 +4790,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Sandro Mamukelashvili",
@@ -4608,7 +4812,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jarred Vanderbilt",
@@ -4629,7 +4834,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Collin Sexton",
@@ -4650,7 +4856,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jaden Hardy",
@@ -4671,7 +4878,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jake LaRavia",
@@ -4692,7 +4900,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Cameron Carr",
@@ -4714,6 +4923,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 24
@@ -4738,7 +4948,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ziaire Williams",
@@ -4759,7 +4970,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Matisse Thybulle",
@@ -4780,7 +4992,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Bronny James",
@@ -4802,6 +5015,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 55
@@ -4827,6 +5041,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 36
@@ -4852,6 +5067,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2024,
      "pick": 17
@@ -4878,7 +5094,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Isaiah Stewart",
@@ -4899,7 +5116,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Cameron Boozer",
@@ -4921,6 +5139,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 3
@@ -4945,7 +5164,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Quinten Post",
@@ -4967,6 +5187,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 52
@@ -4992,6 +5213,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 9
@@ -5017,6 +5239,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 9
@@ -5042,6 +5265,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 11
@@ -5067,6 +5291,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 23
@@ -5092,6 +5317,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 21
@@ -5117,6 +5343,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 24
@@ -5141,7 +5368,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Cam Spencer",
@@ -5163,6 +5391,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 53
@@ -5188,6 +5417,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 45
@@ -5213,6 +5443,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 39
@@ -5237,7 +5468,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Jordan Hawkins",
@@ -5259,6 +5491,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2023,
      "pick": 14
@@ -5283,7 +5516,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Walter Clayton",
@@ -5305,6 +5539,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2025,
      "pick": 18
@@ -5329,7 +5564,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Micah Peavy",
@@ -5351,6 +5587,7 @@
      null,
      null
     ],
+    "waived": true,
     "draft": {
      "year": 2025,
      "pick": 40
@@ -5375,7 +5612,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Lawson Lovering",
@@ -5396,7 +5634,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "MIA": [
@@ -5419,7 +5658,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Bam Adebayo",
@@ -5440,7 +5680,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Andrew Wiggins",
@@ -5461,7 +5702,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nikola Jović",
@@ -5482,7 +5724,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Bobby Portis",
@@ -5503,7 +5746,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Davion Mitchell",
@@ -5524,7 +5768,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tim Hardaway Jr.",
@@ -5545,7 +5790,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Klay Thompson",
@@ -5566,7 +5812,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Dru Smith",
@@ -5587,7 +5834,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Simone Fontecchio",
@@ -5608,7 +5856,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nick Richards",
@@ -5629,7 +5878,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Pelle Larsson",
@@ -5651,6 +5901,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 44
@@ -5675,7 +5926,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ryan Conwell",
@@ -5697,6 +5949,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 37
@@ -5723,7 +5976,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Myles Turner",
@@ -5744,7 +5998,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kyle Kuzma",
@@ -5765,7 +6020,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Gary Trent Jr.",
@@ -5786,7 +6042,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Caris LeVert",
@@ -5807,7 +6064,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "A.J. Green",
@@ -5828,7 +6086,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Brayden Burries",
@@ -5850,6 +6109,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 10
@@ -5875,6 +6135,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 18
@@ -5899,7 +6160,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nate Ament",
@@ -5921,6 +6183,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 13
@@ -5946,6 +6209,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 15
@@ -5970,7 +6234,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kasparas Jakučionis",
@@ -5992,6 +6257,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 20
@@ -6016,7 +6282,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Pete Nance",
@@ -6037,7 +6304,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Bogoljub Markovic",
@@ -6059,6 +6327,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 47
@@ -6083,7 +6352,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Kevin Porter Jr.",
@@ -6104,7 +6374,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Vasilije Micić",
@@ -6125,7 +6396,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "MIN": [
@@ -6148,7 +6420,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "LaMelo Ball",
@@ -6169,7 +6442,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Rudy Gobert",
@@ -6190,7 +6464,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jaden McDaniels",
@@ -6211,7 +6486,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ayo Dosunmu",
@@ -6232,7 +6508,8 @@
      null,
      "player",
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Donte DiVincenzo",
@@ -6253,7 +6530,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jonathan Kuminga",
@@ -6274,7 +6552,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Cody Williams",
@@ -6296,6 +6575,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 10
@@ -6321,6 +6601,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 17
@@ -6346,6 +6627,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 53
@@ -6370,7 +6652,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Terrence Shannon Jr.",
@@ -6392,6 +6675,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 27
@@ -6416,7 +6700,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Isaiah Evans",
@@ -6438,6 +6723,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 33
@@ -6462,7 +6748,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "NOP": [
@@ -6485,7 +6772,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jalen Green",
@@ -6506,7 +6794,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jordan Poole",
@@ -6527,7 +6816,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Trey Murphy III",
@@ -6548,7 +6838,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Herbert Jones",
@@ -6569,7 +6860,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jeremiah Fears",
@@ -6591,6 +6883,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 7
@@ -6615,7 +6908,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Saddiq Bey",
@@ -6636,7 +6930,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Derik Queen",
@@ -6658,6 +6953,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 13
@@ -6682,7 +6978,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Yves Missi",
@@ -6704,6 +7001,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 21
@@ -6729,6 +7027,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 23
@@ -6753,7 +7052,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Trendon Watford",
@@ -6774,7 +7074,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Karlo Matković",
@@ -6795,7 +7096,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Taj Gibson",
@@ -6816,7 +7118,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "NYK": [
@@ -6839,7 +7142,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "OG Anunoby",
@@ -6860,7 +7164,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jalen Brunson",
@@ -6881,7 +7186,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Mikal Bridges",
@@ -6902,7 +7208,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Josh Hart",
@@ -6923,7 +7230,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Landry Shamet",
@@ -6944,7 +7252,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jose Alvarado",
@@ -6965,7 +7274,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Miles McBride",
@@ -6986,7 +7296,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Pacôme Dadiet",
@@ -7008,6 +7319,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 25
@@ -7032,7 +7344,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Andre Drummond",
@@ -7053,7 +7366,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jordan Clarkson",
@@ -7074,7 +7388,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tyler Kolek",
@@ -7096,6 +7411,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 34
@@ -7121,6 +7437,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 51
@@ -7147,7 +7464,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Chet Holmgren",
@@ -7168,7 +7486,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Shai Gilgeous-Alexander",
@@ -7189,7 +7508,8 @@
      null,
      "player",
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Isaiah Hartenstein",
@@ -7210,7 +7530,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Alex Caruso",
@@ -7231,7 +7552,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jaylin Williams",
@@ -7252,7 +7574,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Cason Wallace",
@@ -7274,6 +7597,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 10
@@ -7299,6 +7623,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 12
@@ -7324,6 +7649,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 12
@@ -7348,7 +7674,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Thomas Sorber",
@@ -7370,6 +7697,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 15
@@ -7395,6 +7723,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 16
@@ -7420,6 +7749,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 16
@@ -7445,6 +7775,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 24
@@ -7470,6 +7801,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 38
@@ -7496,7 +7828,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Paolo Banchero",
@@ -7517,7 +7850,8 @@
      null,
      "player",
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Desmond Bane",
@@ -7538,7 +7872,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jalen Suggs",
@@ -7559,7 +7894,8 @@
      "team",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Wendell Carter Jr.",
@@ -7580,7 +7916,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jonathan Isaac",
@@ -7601,7 +7938,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Anthony Black",
@@ -7623,6 +7961,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 6
@@ -7647,7 +7986,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tristan Da Silva",
@@ -7669,6 +8009,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 18
@@ -7694,6 +8035,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 25
@@ -7718,7 +8060,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jevon Carter",
@@ -7739,7 +8082,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Nikola Vučević",
@@ -7760,7 +8104,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kevin Porter Jr.",
@@ -7781,7 +8126,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Noah Penda",
@@ -7803,6 +8149,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 32
@@ -7829,7 +8176,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jaylen Brown",
@@ -7850,7 +8198,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tyrese Maxey",
@@ -7871,7 +8220,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "VJ Edgecombe",
@@ -7893,6 +8243,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 3
@@ -7917,7 +8268,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Anfernee Simons",
@@ -7938,7 +8290,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "LeBron James",
@@ -7959,7 +8312,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Labaron Philon Jr.",
@@ -7981,6 +8335,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 22
@@ -8005,7 +8360,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ariel Hukporti",
@@ -8027,6 +8383,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 58
@@ -8051,7 +8408,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kentavious Caldwell-Pope",
@@ -8072,7 +8430,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Justin Edwards",
@@ -8093,7 +8452,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Adem Bona",
@@ -8115,6 +8475,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 41
@@ -8141,7 +8502,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Dejounte Murray",
@@ -8162,7 +8524,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Miles Bridges",
@@ -8183,7 +8546,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Dillon Brooks",
@@ -8204,7 +8568,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Mark Williams",
@@ -8225,7 +8590,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Collin Gillespie",
@@ -8246,7 +8612,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Khaman Maluach",
@@ -8268,6 +8635,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 10
@@ -8292,7 +8660,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jordan Goodwin",
@@ -8313,7 +8682,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Koa Peat",
@@ -8335,6 +8705,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 30
@@ -8360,6 +8731,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 28
@@ -8384,7 +8756,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Oso Ighodaro",
@@ -8406,6 +8779,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 40
@@ -8431,6 +8805,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 31
@@ -8455,7 +8830,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Nassir Little",
@@ -8476,7 +8852,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "Haywood Highsmith",
@@ -8497,7 +8874,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    },
    {
     "player": "E.J. Liddell",
@@ -8518,7 +8896,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "POR": [
@@ -8541,7 +8920,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jrue Holiday",
@@ -8562,7 +8942,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Shaedon Sharpe",
@@ -8583,7 +8964,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Toumani Camara",
@@ -8605,6 +8987,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 52
@@ -8629,7 +9012,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Scoot Henderson",
@@ -8651,6 +9035,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 3
@@ -8675,7 +9060,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Deni Avdija",
@@ -8696,7 +9082,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Donovan Clingan",
@@ -8718,6 +9105,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 7
@@ -8743,6 +9131,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 16
@@ -8767,7 +9156,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Vít Krejčí",
@@ -8788,7 +9178,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Sidy Cissoko",
@@ -8810,6 +9201,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 44
@@ -8834,7 +9226,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Didi Louzada",
@@ -8855,7 +9248,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "SAC": [
@@ -8878,7 +9272,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Domantas Sabonis",
@@ -8899,7 +9294,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "De'Andre Hunter",
@@ -8920,7 +9316,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Keegan Murray",
@@ -8941,7 +9338,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Malik Monk",
@@ -8962,7 +9360,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Darius Acuff Jr.",
@@ -8984,6 +9383,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 7
@@ -9008,7 +9408,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Alex Karaban",
@@ -9030,6 +9431,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 29
@@ -9054,7 +9456,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ben Simmons",
@@ -9075,7 +9478,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Maxime Raynaud",
@@ -9097,6 +9501,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 42
@@ -9121,7 +9526,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Gabe Vincent",
@@ -9142,7 +9548,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Emanuel Sharp",
@@ -9164,6 +9571,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 45
@@ -9190,7 +9598,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Devin Vassell",
@@ -9211,7 +9620,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Keldon Johnson",
@@ -9232,7 +9642,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Victor Wembanyama",
@@ -9254,6 +9665,7 @@
      null,
      "player"
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 1
@@ -9278,7 +9690,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Julian Champagnie",
@@ -9299,7 +9712,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Dylan Harper",
@@ -9321,6 +9735,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 2
@@ -9345,7 +9760,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Stephon Castle",
@@ -9367,6 +9783,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 4
@@ -9391,7 +9808,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Carter Bryant",
@@ -9413,6 +9831,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 14
@@ -9438,6 +9857,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 20
@@ -9463,6 +9883,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 26
@@ -9487,7 +9908,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    }
   ],
   "TOR": [
@@ -9510,7 +9932,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Scottie Barnes",
@@ -9531,7 +9954,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Immanuel Quickley",
@@ -9552,7 +9976,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "RJ Barrett",
@@ -9573,7 +9998,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jakob Poeltl",
@@ -9594,7 +10020,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Collin Murray-Boyles",
@@ -9616,6 +10043,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 9
@@ -9641,6 +10069,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 19
@@ -9666,6 +10095,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 19
@@ -9690,7 +10120,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Trayce Jackson-Davis",
@@ -9712,6 +10143,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 57
@@ -9736,7 +10168,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jamal Shead",
@@ -9758,6 +10191,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 45
@@ -9783,6 +10217,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 39
@@ -9808,6 +10243,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 50
@@ -9834,7 +10270,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Lauri Markkanen",
@@ -9855,7 +10292,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Josh Green",
@@ -9876,7 +10314,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Darryn Peterson",
@@ -9898,6 +10337,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 2
@@ -9922,7 +10362,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Ace Bailey",
@@ -9944,6 +10385,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 5
@@ -9969,6 +10411,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 16
@@ -9993,7 +10436,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Jaxson Hayes",
@@ -10014,7 +10458,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Brice Sensabaugh",
@@ -10036,6 +10481,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 28
@@ -10060,7 +10506,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Mo Bamba",
@@ -10081,7 +10528,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Kyle Filipowski",
@@ -10103,6 +10551,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 32
@@ -10128,6 +10577,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 29
@@ -10152,7 +10602,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tony Bradley",
@@ -10173,7 +10624,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": true
    }
   ],
   "WAS": [
@@ -10196,7 +10648,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Trae Young",
@@ -10217,7 +10670,8 @@
      "player",
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "AJ Dybantsa",
@@ -10239,6 +10693,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2026,
      "pick": 1
@@ -10264,6 +10719,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 2
@@ -10289,6 +10745,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2023,
      "pick": 7
@@ -10314,6 +10771,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 6
@@ -10338,7 +10796,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Tre Mann",
@@ -10359,7 +10818,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Khris Middleton",
@@ -10380,7 +10840,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Bub Carrington",
@@ -10402,6 +10863,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 14
@@ -10427,6 +10889,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2025,
      "pick": 21
@@ -10452,6 +10915,7 @@
      null,
      null
     ],
+    "waived": false,
     "draft": {
      "year": 2024,
      "pick": 24
@@ -10476,7 +10940,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    },
    {
     "player": "Anthony Gill",
@@ -10497,7 +10962,8 @@
      null,
      null,
      null
-    ]
+    ],
+    "waived": false
    }
   ]
  }

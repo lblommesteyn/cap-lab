@@ -74,7 +74,8 @@ check("acquiring a restricted target is blocked", (E.enumerateAcquire("BKN", [tr
 // 10. no-aggregation: Dejounte Murray alone is fine, with another salary is not
 const dm = P("PHX", "Dejounte Murray"), other = R.PHX.find((p) => p.player !== dm.player && !E.restrictionFor("PHX", p.player));
 check("noagg player alone: no NO_AGG", !E.validateTrade([{ abbr: "PHX", outgoing: [dm], incomingTotal: 0 }]).findings.some((f) => f.code === "NO_AGG"));
-check("noagg player + another salary: NO_AGG", E.validateTrade([{ abbr: "PHX", outgoing: [dm, other], incomingTotal: 0 }]).findings.some((f) => f.code === "NO_AGG"));
+check("noagg player + another salary, nothing back: allowed (nothing is combined)", !E.validateTrade([{ abbr: "PHX", outgoing: [dm, other], incomingTotal: 0 }]).findings.some((f) => f.code === "NO_AGG"));
+check("noagg player combined with another to take in one bigger salary: NO_AGG", E.validateTrade([{ abbr: "PHX", outgoing: [dm, other], incoming: [{ player: "X", salary: dm.salary + other.salary }] }]).findings.some((f) => f.code === "NO_AGG"));
 
 // 11. value: deltas present and 'fair' sort is ascending in fairness
 const fair = E.enumerateAcquire("BKN", [jj], { sort: "fair" }).trades;
@@ -101,8 +102,8 @@ for (const tm of ["PHX", "MIN"]) {
   const u = E.enumerateUnder(tm, "tax", {});
   check(`under tax (${tm}): results exist, end under, verify legal`, u.trades.length > 0 && u.trades.every((t) => {
     if (t.after > E.S.tax + 0.5) return false;
-    const sides = [{ abbr: tm, outgoing: t.legs.flatMap((l) => l.outgoing), incomingTotal: t.inTot },
-      ...t.legs.map((l) => ({ abbr: l.partner, outgoing: l.incoming, incomingTotal: l.outTot }))];
+    const sides = [{ abbr: tm, outgoing: t.legs.flatMap((l) => l.outgoing), incoming: t.legs.flatMap((l) => l.incoming) },
+      ...t.legs.map((l) => ({ abbr: l.partner, outgoing: l.incoming, incoming: l.outgoing }))];
     return E.validateTrade(sides).legal;
   }));
   check(`under tax (${tm}): own cornerstones kept`, u.trades.every((t) => t.legs.every((l) => l.outgoing.every((p) => !E.isCore(tm, p)))));
@@ -119,8 +120,15 @@ for (const tm of ["PHX", "MIN"]) {
     !under.findings.some((f) => f.code === "AGGREGATION"));
   // two DEN players out, more back: still over after, so aggregating is banned
   const over = E.validateTrade([{ abbr: "DEN", outgoing: [gordon, strawther], incomingTotal: gordon.salary + strawther.salary }]);
-  check("2nd-apron team may not aggregate if it stays above the apron",
+  check("2nd-apron team may not combine salaries if it stays above the apron",
     over.findings.some((f) => f.code === "AGGREGATION"));
+  // two players out, two players back, each covered by its own outgoing salary: not aggregation
+  const a = { player: "A", salary: gordon.salary - 1000 }, b = { player: "B", salary: strawther.salary - 1000 };
+  const pairwise = E.validateTrade([{ abbr: "DEN", outgoing: [gordon, strawther], incoming: [a, b] }]);
+  check("2nd-apron team may send 2 players if each incoming one fits under a single outgoing salary",
+    !pairwise.findings.some((f) => f.code === "AGGREGATION"));
+  check("fitsWithoutAggregation: 30+10 out, 25+9 in fits; 35 in does not",
+    E.fitsWithoutAggregation([30, 10], [25, 9], (o) => o) && !E.fitsWithoutAggregation([30, 10], [35], (o) => o));
   check("Denver can get under the 1st apron by trade", E.enumerateUnder("DEN", "apron1", { maxOut: 3 }).trades.length > 0);
 }
 

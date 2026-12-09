@@ -6,7 +6,7 @@
    "https://www.hoopsrumors.com/2026/08/players-who-cant-be-traded-until-january-15-10.html",
    "https://www.hoopsrumors.com/2026/11/special-trade-eligibility-dates-for-2026-27.html"
   ],
-  "hard_caps": "https://jjnba.com/cba/hard-cap/ (updated 2026-12-07); Hoops Rumors disagrees on CLE (1st), MIL and NOP (1st)",
+  "hard_caps": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
   "repeaters": "https://www.hoopsrumors.com/2026/04/projected-nba-taxpayers-for-2025-26-2.html",
   "tax": "https://www.hoopsrumors.com/2024/11/hoops-rumors-glossary-luxury-tax-penalties-4.html",
   "matching": "https://www.hoopsrumors.com/2024/06/hoops-rumors-glossary-traded-player-exception-5.html"
@@ -16,6 +16,7 @@
   "BOS": "apron1",
   "CHA": "apron1",
   "CHI": "apron1",
+  "CLE": "apron1",
   "DAL": "apron1",
   "DET": "apron1",
   "IND": "apron1",
@@ -23,6 +24,8 @@
   "LAL": "apron1",
   "MEM": "apron1",
   "MIA": "apron1",
+  "MIL": "apron1",
+  "NOP": "apron1",
   "PHI": "apron1",
   "POR": "apron1",
   "SAC": "apron1",
@@ -30,7 +33,6 @@
   "TOR": "apron1",
   "UTA": "apron1",
   "WAS": "apron1",
-  "CLE": "apron2",
   "GSW": "apron2",
   "HOU": "apron2",
   "MIN": "apron2",
@@ -906,5 +908,6 @@
   },
   "note": "Hoops Rumors 2026/27 table for 0,1,2,3,5,7,10+ years; 4,6,8,9 derived from the 2025/26 scale at the same +6.67% raise.",
   "source": "https://www.hoopsrumors.com/2026/07/nba-minimum-salaries-for-2026-27.html"
- }
+ },
+ "hard_caps_note": "Hoops Rumors 2026/27 tracker (the original of the Yardbarker copy; more current than it and than the JJNBA list). CLE is hard-capped at the first apron (sign-and-trade for Peyton Watson), which is stricter than the second-apron trigger JJNBA listed."
 }

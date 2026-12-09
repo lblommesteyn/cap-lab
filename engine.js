@@ -87,6 +87,27 @@ function hardCapLine(team) {
 // a team can always play a replacement-level player, so value is floored at 0
 const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
 
+/* Aggregation means combining two or more outgoing salaries to take in a player. Without it,
+   every incoming player must fit under ONE outgoing salary's own allowance (each outgoing
+   salary is its own traded player exception and can cover several incoming players).
+   Exhaustive search over assignments; trades are small. */
+function fitsWithoutAggregation(outSals, inSals, allow) {
+  const ins = [...inSals].sort((a, b) => b - a), cap = outSals.map(allow);
+  const rec = (i) => {
+    if (i === ins.length) return true;
+    const tried = new Set();
+    for (let j = 0; j < cap.length; j++) {
+      if (cap[j] >= ins[i] && !tried.has(cap[j])) {
+        tried.add(cap[j]); cap[j] -= ins[i];
+        if (rec(i + 1)) return true;
+        cap[j] += ins[i];
+      }
+    }
+    return false;
+  };
+  return rec(0);
+}
+
 /* Validate a trade. sides = [{abbr, outgoing:[{player,salary}], incomingTotal, incoming?:[players]}].
    When `incoming` is given, players on minimum contracts (p.min) are acquired with the
    minimum-salary exception and don't count toward salary matching.
@@ -99,6 +120,8 @@ function validateTrade(sides) {
     const inTot = side.incoming ? side.incoming.reduce((a, p) => a + p.salary, 0) : side.incomingTotal;
     const inMin = side.incoming ? side.incoming.filter((p) => p.min).reduce((a, p) => a + p.salary, 0) : 0;
     const inMatch = inTot - inMin;            // what salary matching has to cover
+    // incoming salaries that need matching, one entry per player (or one lump if only a total is known)
+    const inSals = side.incoming ? side.incoming.filter((p) => !p.min).map((p) => p.salary) : (inMatch > 0 ? [inMatch] : []);
     const after = before - outTot + inTot;
     perTeam.push({ abbr: side.abbr, before, after, outTot, inTot,
                    tier: tierOf(after), nOut: side.outgoing.length });
@@ -117,9 +140,11 @@ function validateTrade(sides) {
         msg: `${side.abbr} takes in ${fmt(inMatch)}${inMin ? ` (plus ${fmt(inMin)} in minimum contracts, which don't need matching)` : ""} but may take in at most ${fmt(allowed)} (${rule}).`,
         clause: apron1 ? CLAUSE.APRON1 : CLAUSE.MATCH });
     }
-    if (apron2 && side.outgoing.length > 1) {
+    const outSals = side.outgoing.map((p) => p.salary);
+    const noCombining = () => fitsWithoutAggregation(outSals, inSals, (o) => (apron1 ? o : matchingCap(o)));
+    if (apron2 && side.outgoing.length > 1 && !noCombining()) {
       findings.push({ sev: "error", code: "AGGREGATION", abbr: side.abbr,
-        msg: `${side.abbr} would be over the second apron after this trade, so it cannot combine ${side.outgoing.length} salaries.`,
+        msg: `${side.abbr} would be over the second apron after this trade, so each incoming player must be covered by a single outgoing salary; this trade needs salaries combined.`,
         clause: CLAUSE.AGG });
     }
     const line = hardCapLine(side.abbr);
@@ -135,7 +160,7 @@ function validateTrade(sides) {
       if (r.kind === "ban") {
         findings.push({ sev: "error", code: "RESTRICTED", abbr: side.abbr, player: p.player, until: r.until,
           msg: `${p.player} can't be traded until ${niceDate(r.until)} (${r.why}).`, clause: CLAUSE.RESTRICT });
-      } else if (r.kind === "noagg" && side.outgoing.length > 1) {
+      } else if (r.kind === "noagg" && side.outgoing.length > 1 && !noCombining()) {
         findings.push({ sev: "error", code: "NO_AGG", abbr: side.abbr, player: p.player, until: r.until,
           msg: `${p.player} can't be combined with other salaries until ${niceDate(r.until)} (${r.why}).`, clause: CLAUSE.NOAGG });
       }
@@ -479,7 +504,7 @@ function enumerateUnder(team, line, opts = {}) {
 }
 
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
-  validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, enumerateAcquire,
+  validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
   keepReason, isCore, yearsLeft, owedTotal, contractNote };

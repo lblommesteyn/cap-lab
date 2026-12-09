@@ -1,0 +1,6 @@
+{
+ "note": "Waived contracts still on a team's books (dead money). The player is listed on two teams' contract pages; he is tradable only by the team he plays for. Detected automatically from 2026-27 minutes; overrides below are for players without minutes yet.",
+ "overrides": [
+  {"player": "Bradley Beal", "dead_team": "PHX", "plays_for": "LAC", "why": "bought out and stretched by Phoenix (2025), signed with the Clippers"}
+ ]
+}

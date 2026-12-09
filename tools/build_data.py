@@ -69,11 +69,35 @@ OPTC = {"player": "P", "team": "T", "eto": "E"}
 MIN_SCALE = list(rules["minimum_scale"]["by_years_of_service"].values())
 no_contract = []
 
+# waived contracts: a player listed on two teams is tradable only by the team he plays for
+waived_cfg = json.load(open(os.path.join(SRC, "waived_2026-27.json")))
+listed = {}
+for t, ps in ros.items():
+    for p in ps: listed.setdefault(norm(p["player"]), []).append(t)
+played = {}
+for r in val["bpm"]:
+    if not r["team"].endswith("TM"): played.setdefault(norm(r["name"]), set()).add(r["team"])
+dead = {}                                      # (team, norm name) -> reason
+for n, ts in listed.items():
+    if len(ts) < 2: continue
+    cur = [t for t in ts if t in played.get(n, set())]
+    if len(cur) == 1:
+        for t in ts:
+            if t != cur[0]: dead[(t, n)] = f"waived; now plays for {cur[0]}"
+for o in waived_cfg["overrides"]:
+    dead[(o["dead_team"], norm(o["player"]))] = o["why"]
+# Basketball-Reference marks waived and stretched contracts (italic rows): dead money, not players
+for t, cs in contracts.items():
+    for c in cs:
+        if c.get("waived"): dead.setdefault((t, norm(c["player"])), "waived or stretched (Basketball-Reference)")
+unresolved = [n for n, ts in listed.items() if len(ts) > 1 and not any((t, n) in dead for t in ts)]
+
 teams, no_value = {}, []
 for t, ps in ros.items():
     out = []
     for p in ps:
         n = norm(p["player"])
+        if (t, n) in dead: continue          # dead money, not a tradable player
         d = by_team_name.get((t, n)) or (by_name.get(n, [None])[0] if len(by_name.get(n, [])) == 1 else None)
         rec = {"player": p["player"], "salary": p["salary"]}
         pid = (d and d.get("pid")) or ids.get(n)
@@ -137,6 +161,7 @@ open(OUT, "w").write(js)
 nplayers = sum(len(v) for v in teams.values())
 print(f"players {nplayers} | with value {nplayers - len(no_value)} | with headshot id "
       f"{sum(1 for v in teams.values() for p in v if 'id' in p)}")
+print(f"waived contracts removed from rosters ({len(dead)}): " + "; ".join(f"{t} {n}" for (t, n) in dead) + (f" | UNRESOLVED duplicates: {unresolved}" if unresolved else ""))
 print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in p)} | no contract row ({len(no_contract)}): {'; '.join(no_contract[:12])}")
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
