@@ -46,6 +46,7 @@ and let a real SMT solver build the multi-team deals nobody else can.
 - `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
 - `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up
   leagues: true optimum, proven bounds, protected players, required targets, and that a timeout never yields a proof (needs z3).
+  With `--wasm` it runs the website's own solver build (`z3-built.wasm`, as the browser does) and also checks real searches against the CLI.
 - `./deploy.sh "message"` runs the tests, versions every asset URL (GitHub Pages
   caches for 10 minutes), commits and pushes. Deploy only through this script.
 

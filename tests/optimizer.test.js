@@ -7,18 +7,35 @@
 //   "no deal":    only when no legal trade exists;
 //   protected and kept players never move; the target always does;
 //   a solver that times out never yields a "proven" claim.
-// Needs the z3 command-line tool. Run: node tests/optimizer.test.js [leagues] [seed]
+// Needs the z3 command-line tool, or with --wasm runs the website's own solver build
+// (z3-built.wasm through z3-api.js and Z3.eval_smtlib2_string, exactly as trader.js does).
+// Run: node tests/optimizer.test.js [leagues] [seed] [--wasm]
 const fs = require("fs"), { execFileSync } = require("child_process"), path = require("path");
-try { console.log(execFileSync("z3", ["--version"], { encoding: "utf8" }).trim()); } catch (e) { console.log("z3 is required for this test (brew install z3 / apt-get install z3)"); process.exit(1); }
-const site = path.join(__dirname, ".."), N = +process.argv[2] || 24;
+const WASM = process.argv.includes("--wasm"), argv = process.argv.filter((a) => a !== "--wasm");
+if (!WASM) try { console.log(execFileSync("z3", ["--version"], { encoding: "utf8" }).trim()); } catch (e) { console.log("z3 is required for this test (brew install z3 / apt-get install z3)"); process.exit(1); }
+const site = path.join(__dirname, ".."), N = +argv[2] || 24;
 global.window = { CAP_TODAY: "2026-12-08" };
 for (const f of ["data.js", "engine.js", "smt.js"]) eval(fs.readFileSync(path.join(site, f), "utf8"));
 const E = window.ENG, SMT = window.SMT, S = E.S, C = 100;
-let seed = +(process.argv[3] || 11); const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+let seed = +(argv[3] || 11); const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
+/* The website's solver: one WASM context per search, as in trader.js. */
+let Z3W = null;
+async function loadWasm() {
+  globalThis.initZ3 = require(path.join(site, "z3-built.js"));
+  const mod = await import(path.join(site, "z3-api.js"));
+  Z3W = (await (mod.init || mod.default.init)()).Z3;
+  console.log("z3 WASM (website build), version " + Z3W.get_full_version());
+}
+function wasmContext() {
+  const cfg = Z3W.mk_config(), ctx = Z3W.mk_context(cfg);
+  Z3W.del_config(cfg);
+  return (txt) => Z3W.eval_smtlib2_string(ctx, txt);
+}
 /* A persistent z3 context over the CLI: text outside (push)...(pop) is kept and replayed. */
 function z3Context() {
+  if (WASM) return wasmContext();
   let kept = "";
   return async (txt) => {
     const query = txt.trimStart().startsWith("(push)");
@@ -92,6 +109,7 @@ let pass = 0, fail = 0, checked = 0;
 const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log("  FAIL " + name + (detail ? "  " + detail : "")); } };
 
 (async () => {
+  if (WASM) await loadWasm();
   for (let n = 0; n < N; n++) {
     const L = makeLeague();
     window.ROSTERS = L.R; window.ADJ = L.ADJ; window.RULES = L.RULES;
@@ -178,6 +196,34 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
       const b = await SMT.runDeal(flaky2, { ...args, mode: "best", tau: 1 });
       // only if a timeout actually happened (best mode can finish in fewer than k queries)
       if (q2 >= k) check(`timeout at query ${k}: best claims nothing`, !b.proven, JSON.stringify({ status: b.status, proven: b.proven }));
+    }
+  }
+  // ---- real rosters through the website's WASM solver: the deal is engine-legal, the search
+  // proves its bounds, and the proven fairness and gain match the command-line z3's
+  if (WASM) {
+    const data = {}; global.window = { CAP_TODAY: "2026-12-08" };
+    for (const f of ["data.js", "engine.js", "smt.js"]) eval(fs.readFileSync(path.join(site, f), "utf8"));
+    const E2 = window.ENG, SMT2 = window.SMT, R2 = window.ROSTERS;
+    let cli = false; try { execFileSync("z3", ["--version"]); cli = true; } catch (e) {}
+    const cliCtx = () => { let kept = ""; return async (txt) => { const q = txt.trimStart().startsWith("(push)"); let out; try { out = execFileSync("z3", ["-in"], { input: kept + "\n" + txt + "\n", encoding: "utf8" }); } catch (e) { out = e.stdout || ""; } if (!q) kept += "\n" + txt; return out; }; };
+    const cases = [["BKN", "ATL", "Zuby Ejiofor"], ["CHA", "MIL", "Kevin Porter Jr."], ["UTA", "SAC", "Keegan Murray"]];
+    for (const [acq, team, name] of cases) {
+      const tp = R2[team].find((p) => p.player === name) || R2[team].find((p) => !E2.restrictionFor(team, p.player) && p.salary > 5e6);
+      const args = { acq, targets: [{ team, player: tp.player, yrs: tp.yrs }], maxMoves: 4, alts: 0, stepTimeoutMs: 20000 };
+      const w = await SMT2.runDeal(wasmContext(), { ...args, mode: "fairest" });
+      const tag = `real: ${acq} gets ${tp.player}`;
+      check(`${tag}: WASM finds a deal`, w.status === "sat", w.status);
+      if (w.status !== "sat") continue;
+      check(`${tag}: engine-legal`, SMT2.verifyDeal(w.deal.moves, w.model.K).legal);
+      check(`${tag}: proven`, w.proven && w.gainProven, JSON.stringify({ proven: w.proven, gainProven: w.gainProven }));
+      if (cli) {
+        const c = await SMT2.runDeal(cliCtx(), { ...args, mode: "fairest" });
+        // each proves floor <= true optimum <= bound (gap <= 0.1 wins), so the ranges must overlap,
+        // and at the same bound the proven best gain must be the same
+        check(`${tag}: WASM and CLI proofs agree`, c.status === "sat" && Math.max(c.floor, w.floor) <= Math.min(c.bound, w.bound) && (c.bound !== w.bound || c.deal.dv[0] === w.deal.dv[0]),
+          JSON.stringify({ wasm: [w.floor, w.bound, w.deal.dv[0]], cli: c.status === "sat" ? [c.floor, c.bound, c.deal.dv[0]] : c.status }));
+      }
+      checked++;
     }
   }
   console.log(`optimizer: ${pass} passed, ${fail} failed over ${checked} leagues`);

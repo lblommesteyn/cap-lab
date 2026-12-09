@@ -309,5 +309,23 @@ for (const tm of ["PHX", "MIN"]) {
   check("every real player record passes the schema", Object.entries(R).every(([t, ps]) => !E.shapeProblem([{ abbr: t, outgoing: ps, incoming: ps }])));
 }
 
+// ---- eighth audit (Dec 9): a team selected but not taking part doesn't change the verdict
+{
+  const z = T("ATL", "Zuby Ejiofor");
+  const two = [{ abbr: "ATL", outgoing: [z], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [z] }];
+  const base = E.validateTrade(two).legal;
+  const saved = window.ADJ.BOS, savedHC = window.RULES.hardCaps.BOS;
+  window.ADJ.BOS = { ...(saved || {}), official_salary: E.S.apron1 + 5e6, apron_salary: E.S.apron1 + 5e6 };
+  window.RULES.hardCaps.BOS = "apron1";
+  const withIdle = E.validateTrade([...two, { abbr: "BOS", outgoing: [], incoming: [] }]);
+  check("idle team over its hard cap doesn't block a trade it isn't in", base === true && withIdle.legal === true, JSON.stringify(withIdle.findings.map((f) => f.code)));
+  check("idle team gets no per-team result", !withIdle.perTeam.some((p) => p.abbr === "BOS"));
+  // but if Boston takes part, its hard cap applies
+  const b = R.BOS.find((p) => p.salary < 3e6 && !E.restrictionFor("BOS", p.player));
+  const inBos = E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [b] }, { abbr: "BOS", outgoing: [b], incoming: [z] }]);
+  check("a taking-part team over its hard cap is still checked", inBos.findings.some((f) => f.code === "HARD_CAP" && f.abbr === "BOS"));
+  window.ADJ.BOS = saved; window.RULES.hardCaps.BOS = savedHC;
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -270,6 +270,9 @@ function validateTrade(sidesIn, opts = {}) {
     err("BAD_INPUT", "", `Malformed trade (${bad}).`);
     return { legal: false, findings, perTeam };
   }
+  // a whole trade is about the teams that take part: a team the UI shows but that sends and
+  // receives nobody is not in the transaction, so none of its rules (e.g. a hard cap) apply
+  if (!opts.side) sides = sides.filter((x) => x.outgoing.length || (x.incoming && x.incoming.length));
   if (!validDate(d)) {
     err("BAD_DATE", "", `${d} is not a real date.`);
     return { legal: false, findings, perTeam };

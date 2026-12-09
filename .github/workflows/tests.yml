@@ -18,3 +18,5 @@ jobs:
         run: node tests/z3-agree.test.js 300
       - name: Optimizer vs brute force (small leagues)
         run: node tests/optimizer.test.js 60
+      - name: Website's own z3 WASM build vs brute force and CLI
+        run: node tests/optimizer.test.js 30 --wasm
