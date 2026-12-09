@@ -168,7 +168,7 @@
       best = await ask("", "is any legal deal possible?");
       if (best.status !== "sat") return { model, log, status: best.status, proven: best.status === "unsat" };
       let lo = 0, hi = best.worstAll;
-      for (let step = 0; step < 8 && hi - lo > 10; step++) {          // ±0.1 wins
+      for (let step = 0; step < 16 && hi - lo > 10; step++) {         // ±0.1 wins; stops as soon as it closes
         const mid = Math.floor((lo + hi) / 2);
         const r = await ask(`(assert (<= worstAll ${mid}))`, `can every team lose ≤ ${(mid / C).toFixed(2)} wins?`);
         if (r.status === "sat") { best = r; hi = r.worstAll; }

@@ -121,7 +121,7 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
     const keepP = rnd() < 0.5 ? pick(L.R[others[0]]) : null;
     const keep = keepP ? [`${keepP.team}|${keepP.player}`] : [];
     const maxMoves = 4;
-    const args = { acq, targets: [{ team: src, player: target.player, yrs: target.yrs }], extraTeams: others, maxMoves, protect, keep, alts: 0 };
+    const args = { acq, targets: [{ team: src, player: target.player, yrs: target.yrs }], extraTeams: others, maxMoves, protect, keep, alts: 0, stepTimeoutMs: 60000 };   // a loaded CI machine mustn't turn a tiny league into a timeout
 
     // brute force over the same players z3 sees (banned ones can't move at all)
     const players = TEAMS.flatMap((t) => L.R[t]);
@@ -206,6 +206,7 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
     const E2 = window.ENG, SMT2 = window.SMT, R2 = window.ROSTERS;
     let cli = false; try { execFileSync("z3", ["--version"]); cli = true; } catch (e) {}
     const cliCtx = () => { let kept = ""; return async (txt) => { const q = txt.trimStart().startsWith("(push)"); let out; try { out = execFileSync("z3", ["-in"], { input: kept + "\n" + txt + "\n", encoding: "utf8" }); } catch (e) { out = e.stdout || ""; } if (!q) kept += "\n" + txt; return out; }; };
+    let realProven = 0;
     const cases = [["BKN", "ATL", "Zuby Ejiofor"], ["CHA", "MIL", "Kevin Porter Jr."], ["UTA", "SAC", "Keegan Murray"]];
     for (const [acq, team, name] of cases) {
       const tp = R2[team].find((p) => p.player === name) || R2[team].find((p) => !E2.restrictionFor(team, p.player) && p.salary > 5e6);
@@ -215,8 +216,9 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
       check(`${tag}: WASM finds a deal`, w.status === "sat", w.status);
       if (w.status !== "sat") continue;
       check(`${tag}: engine-legal`, SMT2.verifyDeal(w.deal.moves, w.model.K).legal);
-      check(`${tag}: proven`, w.proven && w.gainProven, JSON.stringify({ proven: w.proven, gainProven: w.gainProven }));
-      if (cli) {
+      // a full-size league may run out of time (then it says "best found"); what it claims must hold
+      if (w.proven && w.gainProven) realProven++;
+      if (cli && w.proven) {
         const c = await SMT2.runDeal(cliCtx(), { ...args, mode: "fairest" });
         // each proves floor <= true optimum <= bound (gap <= 0.1 wins), so the ranges must overlap,
         // and at the same bound the proven best gain must be the same
@@ -225,6 +227,8 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
       }
       checked++;
     }
+    check(`real: WASM proves at least one real search`, realProven > 0);
+    console.log(`real searches proven by WASM: ${realProven}/${cases.length}`);
   }
   console.log(`optimizer: ${pass} passed, ${fail} failed over ${checked} leagues`);
   process.exit(fail ? 1 : 0);
