@@ -41,9 +41,11 @@ function teamSalary(abbr) {
   const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null;
   return a && a.official_salary ? a.official_salary : rosterSum(abbr);
 }
-/* Apron Team Salary (2(e)(1)) adds unlikely incentives and some other items to Team Salary.
-   Our sources only publish Team Salary, so ADJ.apron_salary is used when present and Team
-   Salary otherwise. */
+/* Apron Team Salary (2(e)(1)) counts unlikely incentives too (Team Salary counts only likely
+   ones). No public source we can read publishes it per team or the incentives per player, so
+   ADJ.apron_salary is used when present and Team Salary otherwise: an approximation, flagged in
+   the UI (APRON_NOTE). */
+const APRON_NOTE = "Apron status uses Team Salary. Apron Team Salary also counts unlikely incentives, which aren't public, so a team close to an apron may be on the other side.";
 function apronSalary(abbr) {
   const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null;
   return a && a.apron_salary ? a.apron_salary : teamSalary(abbr);
@@ -76,7 +78,8 @@ function matchingCap(out) {
 const ROOM_CUSHION = 250000;  // a team may end a trade up to $250K over the cap without matching
 const TRADE_DEADLINE = "2027-02-11";
 // After the deadline a team can trade again once its own season is over (RULES.seasonOver, the
-// day its last game is played); until we know, assume after the Finals. Expiring contracts
+// day its last game is played, from sources/rules_2026-27.json season_over); until a team's date
+// is entered, assume after the Finals. Expiring contracts
 // can't be traded after the deadline at all (8(c)). The new league year starts July 1.
 const TRADES_REOPEN = "2027-06-25", SEASON_END = "2027-07-01", SEASON_OPEN = "2026-07-01";
 const MIN_AGG_OPEN = "2026-12-15";   // 6(j)(4)(ii) minimum-contract aggregation limit is off from here to the deadline
@@ -775,7 +778,7 @@ function enumerateUnder(team, line, opts = {}) {
   return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
 
-window.ENG = { shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
+window.ENG = { shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,

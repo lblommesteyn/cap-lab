@@ -114,7 +114,7 @@ const destSel = (p) => others(p.team).length > 1
   ? `<select class="dsel" data-k="${esc(k(p.team, p.player))}">${others(p.team).map((x) => `<option ${x === ST.send[k(p.team, p.player)] ? "selected" : ""}>${x}</option>`).join("")}</select>`
   : `<span class="dto">→ ${others(p.team)[0]}</span>`;
 const rbadge = (t, n) => { const r = restr(t, n); return r ? `<span class="vr">${r.kind === "ban" ? "from " + E.niceDate(r.until) : "alone until " + E.niceDate(r.until)}</span>` : ""; };
-const tierTag = (tier) => `<span class="vtier t-${tier}">${E.TIER_LABEL[tier]}</span>`;
+const tierTag = (tier) => `<span class="vtier t-${tier}" title="${E.APRON_NOTE}">${E.TIER_LABEL[tier]}</span>`;
 const dW = (x) => `<span class="vdw ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>`;
 function fixList(fx) {
   return fx.length ? `<div class="vfix">${fx.map((f) => f.add ? `<button class="fxb" data-add="${esc(f.add)}">+ ${esc(f.text.slice(4))}</button>`

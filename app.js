@@ -255,8 +255,9 @@ function renderBuilt(res, secs) {
 
 /* ================= LEAGUE ================= */
 const tierChip = t => `<span class="tierchip t-${t}">${E.TIER_LABEL[t]}</span>`;
-const hcChip = a => { const l = E.hardCapLine(a); return l ? `<span class="hcchip" title="Hard-capped: salary may not exceed ${fmtM(l)} this season">hard cap · ${l === E.S.apron2 ? "2nd" : "1st"}</span>` : ""; };
-function isStale(abbr) { return Math.abs(E.teamSalary(abbr) - E.rosterSum(abbr)) > 8e6; }
+const hcChip = a => { const l = E.hardCapLine(a), why = (window.RULES.hardCapWhy || {})[a]; return l ? `<span class="hcchip" title="Hard-capped: salary may not exceed ${fmtM(l)} this season${why ? ". Trigger: " + why : ""}">hard cap · ${l === E.S.apron2 ? "2nd" : "1st"}</span>` : ""; };
+// a team whose total is the Spotrac snapshot (no contract rows to rebuild it from)
+function isStale(abbr) { return (ADJ[abbr] || {}).src === "snapshot"; }
 function buildTiles() {
   const sals = TEAMS.map(E.teamSalary);
   const a2 = sals.filter(s => s > E.S.apron2).length, a1 = sals.filter(s => s > E.S.apron1).length;
@@ -273,7 +274,7 @@ function renderLeague() {
   const head = `<div class="row head"><div class="th">#</div><div class="th">TM</div><div class="th">TIER</div><div class="th" style="text-align:right">CAP SALARY</div><div class="th col-bar">VS APRONS</div><div class="th col-dead" style="text-align:right">DEAD $</div></div>`;
   const body = rows.map((r, i) => {
     const pct = Math.min(100, r.sal / E.S.apron2 * 100);
-    const flag = isStale(r.a) ? `<span class="flag">live ${fmtM(E.rosterSum(r.a))}</span>` : "";
+    const flag = isStale(r.a) ? `<span class="flag" title="No contract rows; total from the Spotrac snapshot">snapshot</span>` : "";
     return `<div class="row" data-team="${r.a}"><div class="rank">${i + 1}</div><div class="abbr">${r.a}</div><div class="tags">${tierChip(r.tier)}${hcChip(r.a)}${flag}</div><div class="sal">${fmt(r.sal)}</div><div class="col-bar"><div class="bar"><i class="t-${r.tier}" style="width:${pct}%"></i></div></div><div class="td-mono col-dead">${r.dead ? fmt(r.dead) : "--"}</div><div class="roster"></div></div>`;
   }).join("");
   $("#leagueTable").innerHTML = `<div class="tbl">${head}${body}</div>`;
@@ -288,7 +289,7 @@ function toggleRoster(row) {
   }
 }
 $("#sortPills").addEventListener("click", e => { if (e.target.tagName !== "BUTTON") return; $("#sortPills .on").classList.remove("on"); e.target.classList.add("on"); sortKey = e.target.dataset.sort; renderLeague(); });
-$("#leagueNote").innerHTML = `Cap salary = official (contracts + dead money, two-ways out), Spotrac-derived. A “hard cap” chip means the team may not exceed that apron this season. Teams whose live roster shifted >$8M since the snapshot show their live sum.`;
+$("#leagueNote").innerHTML = `Cap salary = every contract this season + dead money (waived and stretched players), two-ways out, added up from Basketball-Reference contracts${((window.DATA_META || {}).payroll || {}).contracts ? " (" + E.niceDate(window.DATA_META.payroll.contracts) + ")" : ""}. Apron tiers use the same number: public data doesn't show Apron Team Salary (it differs by incentives), so a team near an apron may be a little off. A “hard cap” chip means the team may not exceed that apron this season.`;
 
 /* ================= TRADE MACHINE ================= */
 let TT = ["BOS", "BKN"], SEND = {};

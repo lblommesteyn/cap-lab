@@ -79,14 +79,24 @@ const fs = require('fs');
 eval(fs.readFileSync('data.js', 'utf8')); eval(fs.readFileSync('engine.js', 'utf8'));
 const R = window.ROSTERS, E = window.ENG;
 console.log(JSON.stringify({ teams: Object.keys(R).length, players: Object.values(R).flat().length,
-  payroll: Object.fromEntries(Object.keys(R).map((t) => [t, E.teamSalary(t)])) }));
+  payroll: Object.fromEntries(Object.keys(R).map((t) => [t, E.teamSalary(t)])),
+  snapshot: Object.keys(R).filter((t) => (window.ADJ[t] || {}).src === "snapshot") }));
 """], REPO)
     now = json.loads(out.strip().splitlines()[-1])
+    now.setdefault("snapshot", [])
     if now["teams"] != 30:
         raise RuntimeError(f"sanity: {now['teams']} teams")
     if not 380 <= now["players"] <= 500:
         raise RuntimeError(f"sanity: {now['players']} players")
+    # Team Salary is rebuilt from the fetched contracts (build_data.py), so a broken fetch shows up here:
+    # every team should sit between well under the salary floor and well over the second apron
+    odd = [t for t, p in now["payroll"].items() if not 120e6 <= p <= 300e6]
+    if odd:
+        raise RuntimeError(f"sanity: payroll outside $120M-$300M for {odd}")
+    if now["snapshot"]:
+        log(f"sanity: payroll from the Spotrac snapshot (no contract rows) for {now['snapshot']}")
     if before:
+        # a day's moves rarely shift a payroll by $40M; a bigger jump usually means a bad fetch
         jumps = [t for t in now["payroll"] if abs(now["payroll"][t] - before["payroll"].get(t, 0)) > 40e6]
         if jumps:
             raise RuntimeError(f"sanity: payroll moved by more than $40M for {jumps}")
@@ -120,6 +130,7 @@ def main():
     fetch()
     run([PY, os.path.join(REPO, "tools", "build_data.py")], REPO)
     run(["node", os.path.join("tests", "engine.test.js")], REPO)
+    run(["node", os.path.join("tests", "payroll.test.js")], REPO)
     sanity(before)
     changed = subprocess.run(["git", "status", "--porcelain", "--", "data.js"], cwd=REPO, capture_output=True, text=True).stdout.strip()
     if not changed:

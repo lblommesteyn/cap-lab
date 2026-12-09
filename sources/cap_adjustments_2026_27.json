@@ -127,5 +127,243 @@
    "dead_money": 0.0
   }
  },
- "note": "Totals from reedrosenbacher.com (Spotrac, Sept-10 snapshot); BKN/CHA/DET/SAC refreshed live from Spotrac 2026-12-08."
+ "note": "Totals from reedrosenbacher.com (Spotrac, Sept-10 snapshot); BKN/CHA/DET/SAC refreshed live from Spotrac 2026-12-08.",
+ "role": "Fallback only since 2026-12-09: build_data.py rebuilds Team Salary from contracts_full + dead money and uses these snapshot totals only for a team with no contract rows. They are kept for the comparison table it prints.",
+ "reference_totals": [
+  {
+   "team": "BKN",
+   "total": 160056358,
+   "source": "Spotrac team cap page (labelled apron salary)",
+   "checked": "2026-12-08"
+  },
+  {
+   "team": "CHA",
+   "total": 171530614,
+   "source": "Spotrac team cap page (labelled apron salary)",
+   "checked": "2026-12-08"
+  },
+  {
+   "team": "DET",
+   "total": 194498178,
+   "source": "Spotrac team cap page (labelled apron salary)",
+   "checked": "2026-12-08"
+  },
+  {
+   "team": "SAC",
+   "total": 200483645,
+   "source": "Spotrac team cap page (labelled apron salary)",
+   "checked": "2026-12-08"
+  },
+  {
+   "team": "ATL",
+   "total": 198669512,
+   "dead": 5158080,
+   "source": "https://fanspo.com/nba/teams/x/1/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "BOS",
+   "total": 198722406,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/2/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "BKN",
+   "total": 160056358,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/3/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "CHA",
+   "total": 170732110,
+   "dead": 9040237,
+   "source": "https://fanspo.com/nba/teams/x/4/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "CHI",
+   "total": 167895730,
+   "dead": 1075459,
+   "source": "https://fanspo.com/nba/teams/x/5/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "CLE",
+   "total": 208969955,
+   "dead": 2244109,
+   "source": "https://fanspo.com/nba/teams/x/6/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DAL",
+   "total": 189066095,
+   "dead": 11871533,
+   "source": "https://fanspo.com/nba/teams/x/7/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DEN",
+   "total": 218127179,
+   "dead": 666667,
+   "source": "https://fanspo.com/nba/teams/x/8/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DET",
+   "total": 194498178,
+   "dead": 3815861,
+   "source": "https://fanspo.com/nba/teams/x/9/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "GSW",
+   "total": 220838432,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/10/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "HOU",
+   "total": 200413923,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/11/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "IND",
+   "total": 206299934,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/12/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "LAC",
+   "total": 183348095,
+   "dead": 2291688,
+   "source": "https://fanspo.com/nba/teams/x/13/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "LAL",
+   "total": 200897322,
+   "dead": 4201080,
+   "source": "https://fanspo.com/nba/teams/x/14/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MEM",
+   "total": 161113773,
+   "dead": 40562721,
+   "source": "https://fanspo.com/nba/teams/x/15/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MIA",
+   "total": 206189256,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/16/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MIL",
+   "total": 187760790,
+   "dead": 27368420,
+   "source": "https://fanspo.com/nba/teams/x/17/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MIN",
+   "total": 214930954,
+   "dead": 2055000,
+   "source": "https://fanspo.com/nba/teams/x/18/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "NOP",
+   "total": 196369877,
+   "dead": 148828,
+   "source": "https://fanspo.com/nba/teams/x/19/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "NYK",
+   "total": 220876653,
+   "dead": 15000,
+   "source": "https://fanspo.com/nba/teams/x/20/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "OKC",
+   "total": 217648521,
+   "dead": 105629,
+   "source": "https://fanspo.com/nba/teams/x/21/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "ORL",
+   "total": 217865321,
+   "dead": 8000000,
+   "source": "https://fanspo.com/nba/teams/x/22/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "PHI",
+   "total": 207186472,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/23/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "PHX",
+   "total": 213776085,
+   "dead": 23197051,
+   "source": "https://fanspo.com/nba/teams/x/24/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "POR",
+   "total": 192093473,
+   "dead": 268032,
+   "source": "https://fanspo.com/nba/teams/x/25/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "SAC",
+   "total": 196156482,
+   "dead": 3333333,
+   "source": "https://fanspo.com/nba/teams/x/26/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "SAS",
+   "total": 198279967,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/27/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "TOR",
+   "total": 201188888,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/28/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "UTA",
+   "total": 180515680,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/29/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "WAS",
+   "total": 194462525,
+   "dead": 0,
+   "source": "https://fanspo.com/nba/teams/x/30/cap-sheet (Fanspo team salary)",
+   "checked": "2026-12-09"
+  }
+ ],
+ "reference_note": "Published totals used only to cross-check the rebuilt Team Salary (build_data.py prints the comparison, tests/payroll.test.js checks the recent ones). Fanspo pages carry no update date; several match the Sept Spotrac snapshot to the dollar, so they are not all current."
 }

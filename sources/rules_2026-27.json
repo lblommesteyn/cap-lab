@@ -914,5 +914,210 @@
  "taxpayer_mle": [
   "GSW",
   "HOU"
- ]
+ ],
+ "hard_cap_entries": {
+  "ATL": {
+   "line": "apron1",
+   "why": "used a trade exception (Clint Capela) to acquire Devin Carter",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "BOS": {
+   "line": "apron1",
+   "why": "signed Mitchell Robinson with the non-taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "CHA": {
+   "line": "apron1",
+   "why": "acquired Dorian Finney-Smith with the non-taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "CHI": {
+   "line": "apron1",
+   "why": "used a trade exception (Coby White) to acquire Kam Jones",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "CLE": {
+   "line": "apron1",
+   "why": "acquired Peyton Watson via sign-and-trade; expanded TPE; trade exception (De'Andre Hunter) for Cam Whitmore",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "DAL": {
+   "line": "apron1",
+   "why": "acquired Santi Aldama with the expanded TPE; Marcus Sasser with the bi-annual exception",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "DET": {
+   "line": "apron1",
+   "why": "acquired Isaiah Joe with the non-taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "GSW": {
+   "line": "apron2",
+   "why": "signed De'Anthony Melton with the taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "HOU": {
+   "line": "apron2",
+   "why": "signed Marcus Smart with the taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "IND": {
+   "line": "apron1",
+   "why": "signed Kelly Oubre Jr. with the non-taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "LAC": {
+   "line": "apron1",
+   "why": "signed Rui Hachimura with the non-taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "LAL": {
+   "line": "apron1",
+   "why": "acquired Walker Kessler via sign-and-trade",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "MEM": {
+   "line": "apron1",
+   "why": "acquired Isaiah Stewart, D'Angelo Russell and AJ Johnson with the expanded TPE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "MIA": {
+   "line": "apron1",
+   "why": "acquired Giannis Antetokounmpo with the expanded TPE; Bobby Portis with a trade exception (Duncan Robinson)",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "MIL": {
+   "line": "apron1",
+   "why": "acquired Caris LeVert with the expanded TPE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "MIN": {
+   "line": "apron2",
+   "why": "aggregated Julius Randle and Naz Reid's salaries in a trade",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "NOP": {
+   "line": "apron1",
+   "why": "acquired AJ Johnson with the expanded TPE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "PHI": {
+   "line": "apron1",
+   "why": "signed Dean Wade with the non-taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "PHX": {
+   "line": "apron2",
+   "why": "sent cash in a trade",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "POR": {
+   "line": "apron1",
+   "why": "acquired Ja Morant with the expanded TPE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "SAC": {
+   "line": "apron1",
+   "why": "signed Precious Achiuwa with the bi-annual exception",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "SAS": {
+   "line": "apron1",
+   "why": "signed Tobias Harris with the non-taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "TOR": {
+   "line": "apron1",
+   "why": "acquired Kawhi Leonard with the expanded TPE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "UTA": {
+   "line": "apron1",
+   "why": "signed Jaxson Hayes with the non-taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "WAS": {
+   "line": "apron1",
+   "why": "acquired Deandre Ayton with a trade exception (Kelly Olynyk)",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  }
+ },
+ "taxpayer_mle_entries": {
+  "GSW": {
+   "why": "signed De'Anthony Melton with the taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  },
+  "HOU": {
+   "why": "signed Marcus Smart with the taxpayer MLE",
+   "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+   "source_date": "2026-07-10",
+   "checked": "2026-12-09"
+  }
+ },
+ "hard_caps_no_cap": {
+  "teams": [
+   "BKN",
+   "DEN",
+   "NYK",
+   "OKC",
+   "ORL"
+  ],
+  "source": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
+  "checked": "2026-12-09"
+ },
+ "season_over": {},
+ "season_over_note": "Day each team's season ends (its last regular-season or playoff game), yyyy-mm-dd. After the trade deadline a team may trade again from the day after. Empty until the dates are known; build_data.py checks the format and the engine assumes 2027-06-24 (after the Finals) for any team not listed. Add e.g. \"WAS\": \"2027-04-11\" with a source in season_over_source.",
+ "season_over_source": ""
 }
