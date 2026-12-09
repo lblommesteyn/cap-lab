@@ -35,21 +35,21 @@ const fmtM = (x) => "$" + (x / 1e6).toFixed(1) + "M";
 
 // ---- team salary & tier -------------------------------------------------
 function rosterSum(abbr) {
-  return (window.ROSTERS[abbr] || []).reduce((a, p) => a + p.salary, 0);
+  return (Object.hasOwn(window.ROSTERS, abbr) ? window.ROSTERS[abbr] : []).reduce((a, p) => a + p.salary, 0);
 }
 function teamSalary(abbr) {
-  const a = window.ADJ[abbr];
+  const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null;
   return a && a.official_salary ? a.official_salary : rosterSum(abbr);
 }
 /* Apron Team Salary (2(e)(1)) adds unlikely incentives and some other items to Team Salary.
    Our sources only publish Team Salary, so ADJ.apron_salary is used when present and Team
    Salary otherwise. */
 function apronSalary(abbr) {
-  const a = window.ADJ[abbr];
+  const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null;
   return a && a.apron_salary ? a.apron_salary : teamSalary(abbr);
 }
 function deadMoney(abbr) {
-  const a = window.ADJ[abbr];
+  const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null;
   return (a && a.dead_money) || 0;
 }
 function tierOf(sal) {
@@ -90,6 +90,12 @@ function today() {
   if (window.CAP_TODAY) return window.CAP_TODAY;
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+/* yyyy-mm-dd that is a real calendar day (dates are compared as strings, so check first) */
+function validDate(iso) {
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const [y, m, d] = iso.split("-").map(Number), t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
 }
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function niceDate(iso) { const [y, m, d] = iso.split("-").map(Number); return `${MONTHS[m - 1]} ${d}`; }
@@ -226,6 +232,10 @@ function validateTrade(sidesIn, opts = {}) {
   const findings = [], perTeam = [];
   const d = today();
   const err = (code, abbr, msg, extra = {}) => findings.push({ sev: "error", code, abbr, msg, clause: CLAUSE.RESTRICT, ...extra });
+  if (!validDate(d)) {
+    err("BAD_DATE", "", `${d} is not a real date.`);
+    return { legal: false, findings, perTeam };
+  }
   if (d < SEASON_OPEN || d >= SEASON_END) err("OUT_OF_SEASON", sides[0] ? sides[0].abbr : "",
     `Cap Lab models the 2026-27 league year (Jul 1, 2026 to Jun 30, 2027); ${niceDate(d)} ${d.slice(0, 4)} is outside it.`);
   const afterDeadline = d > TRADE_DEADLINE && d < SEASON_END;
@@ -260,7 +270,8 @@ function validateTrade(sidesIn, opts = {}) {
       seen.set(key, side.abbr);
     }
   }
-  for (const side of sides) if (!window.ROSTERS[side.abbr]) err("UNKNOWN_TEAM", side.abbr, `${side.abbr} is not an NBA team.`);
+  for (const side of sides) if (!Object.hasOwn(window.ROSTERS, side.abbr)) err("UNKNOWN_TEAM", String(side.abbr), `${side.abbr} is not an NBA team.`);
+  if (findings.some((f) => f.code === "UNKNOWN_TEAM")) return { legal: false, findings, perTeam };
   if (!opts.side) {
     // a whole trade: at least two teams, every team lists who it gets, and every player sent
     // goes to exactly one other team in the trade (single-team what-ifs use { side: true })
@@ -390,7 +401,7 @@ function* combosUpTo(arr, k) {
 /* Cheapest legal outgoing package so `abbr` can take in `incomingTotal`.
    Returns {feasible, outgoing, outTot, after, tier} or {feasible:false}. */
 function findAcquisition(abbr, incomingTotal, { maxOut = 4, mustKeep = [] } = {}) {
-  const roster = (window.ROSTERS[abbr] || []).filter((p) => !mustKeep.includes(p.player));
+  const roster = (Object.hasOwn(window.ROSTERS, abbr) ? window.ROSTERS[abbr] : []).filter((p) => !mustKeep.includes(p.player));
   let best = null;
   for (const combo of combosUpTo(roster, maxOut)) {
     const outgoing = combo.map((i) => roster[i]);
@@ -544,7 +555,7 @@ function initials(name) {
 const SEASON_START = 2026;
 function keepReason(team, p) {
   if (!p) return null;
-  const roster = [...(window.ROSTERS[team] || [])].sort((a, b) => valOf(b) - valOf(a));
+  const roster = [...(Object.hasOwn(window.ROSTERS, team) ? window.ROSTERS[team] : [])].sort((a, b) => valOf(b) - valOf(a));
   const rank = roster.findIndex((x) => x.player === p.player);
   const why = []; let level = 0;
   if (p.dr && p.dr[0] >= SEASON_START - 2 && p.dr[1] <= 10) { level = 2; why.push(`No. ${p.dr[1]} pick in ${p.dr[0]}`); }
@@ -588,7 +599,7 @@ const teamTax = (team, payroll) => taxBill(payroll, isRepeater(team));
 const LINES = { cap: () => S.cap, tax: () => S.tax, apron1: () => S.apron1, apron2: () => S.apron2 };
 const LINE_LABEL = { cap: "the cap", tax: "the tax", apron1: "the 1st apron", apron2: "the 2nd apron" };
 
-const eligible = (team, protect, keep) => (window.ROSTERS[team] || []).filter((p) => !(protect && protect.has(p.player)) &&
+const eligible = (team, protect, keep) => (Object.hasOwn(window.ROSTERS, team) ? window.ROSTERS[team] : []).filter((p) => !(protect && protect.has(p.player)) &&
   !(keep && keep.has(team + "|" + p.player)) && restrictionFor(team, p.player)?.kind !== "ban");
 const partnerPool = (team, opts) => eligible(team, null, opts.keepSet).filter((p) => opts.allowCore || !isCore(team, p));
 const sumSal = (ps) => ps.reduce((a, p) => a + p.salary, 0);

@@ -274,5 +274,20 @@ for (const tm of ["PHX", "MIN"]) {
   check("single-team what-ifs still work in side mode", E.validateTrade([{ abbr: "BKN", outgoing: [], incoming: [z] }], { side: true }).legal);
 }
 
+
+// ---- sixth audit (Dec 8): hostile inputs ----
+{
+  const z = T("ATL", "Zuby Ejiofor");
+  let threw = false, r;
+  try { r = E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [] }, { abbr: "toString", outgoing: [], incoming: [z] }]); } catch (e) { threw = true; }
+  check("team code 'toString' is rejected, not a crash", !threw && r && !r.legal && r.findings.some((f) => f.code === "UNKNOWN_TEAM"));
+  window.CAP_TODAY = "2026-13-99";
+  const bad = E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [z] }]);
+  check("impossible date 2026-13-99 is rejected", !bad.legal && bad.findings.some((f) => f.code === "BAD_DATE"));
+  window.CAP_TODAY = "2027-02-29";
+  check("Feb 29, 2027 (not a leap year) is rejected", !E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [z] }]).legal);
+  window.CAP_TODAY = "2026-12-08";
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

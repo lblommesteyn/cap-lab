@@ -179,18 +179,35 @@
       if (hi - lo > 10) proven = false;
       const polish = await ask(`(assert (<= worstAll ${hi}))\n(maximize dv0)\n(minimize moved)`, "polish: best for you at that fairness");
       if (polish.status === "sat") best = polish;
+      // explicit check that nothing at this fairness is better for you (don't trust the optimiser's word)
+      const gainProven = await confirmBest(ask, best, `(assert (<= worstAll ${hi}))`, (b) => { best = b; });
       const alts = await alternatives(ask, model, best, `(assert (<= worstAll ${hi + 50}))`, args.alts ?? 3);
-      return { model, log, status: "sat", proven, deal: best, bound: hi, floor: lo, gap: hi - lo, alts, rejected };
+      return { model, log, status: "sat", proven, gainProven, deal: best, bound: hi, floor: lo, gap: hi - lo, alts, rejected };
     }
     const tau = Math.round((args.tau ?? 1) * C);
     let r = await ask(`(assert (<= worst ${tau}))\n(maximize dv0)\n(minimize moved)`, `best for you with others losing ≤ ${(tau / C).toFixed(2)} wins`);
-    // an interrupted optimisation answers "unknown", not "sat", so sat here means optimal
+    if (r.status === "sat") proven = await confirmBest(ask, r, `(assert (<= worst ${tau}))`, (b) => { r = b; });
     if (r.status !== "sat") {
       const f = await ask(`(assert (<= worst ${tau}))`, "fallback: any deal within that fairness");
       if (f.status !== "sat") return { model, log, status: f.status, proven: f.status === "unsat" };
       r = f; proven = false;
     }
     return { model, log, status: "sat", proven, deal: r };
+  }
+
+  /* Independent optimality check: ask for a deal strictly better for the acquirer (dv0) under the
+     same bound. unsat proves the incumbent optimal; sat means the optimiser stopped short, so take
+     the better deal and ask again (a few times); anything else is unproven. */
+  async function confirmBest(ask, incumbent, bound, adopt) {
+    let cur = incumbent;
+    for (let k = 0; k < 5; k++) {
+      const v = cur.dv[0];
+      const r = await ask(`${bound}\n(assert (> dv0 ${v}))`, `is any deal better for you than ${(v / C).toFixed(2)} wins?`);
+      if (r.status === "unsat") return true;
+      if (r.status !== "sat") return false;
+      cur = r; adopt(r);
+    }
+    return false;
   }
 
   /* verify with the engine; returns {legal, findings, sides, delta} */

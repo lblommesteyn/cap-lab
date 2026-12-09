@@ -1,0 +1,18 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04      # pinned image, so a pinned z3 from its package archive
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install z3
+        run: sudo apt-get update && sudo apt-get install -y z3 && z3 --version
+      - name: Engine tests
+        run: node tests/engine.test.js
+      - name: Matching search vs Lean spec (differential)
+        run: node tests/differential.test.js 20000
+      - name: z3 encoding vs engine
+        run: node tests/z3-agree.test.js 300
