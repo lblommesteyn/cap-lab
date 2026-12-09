@@ -24,6 +24,10 @@ SRC = os.path.join(REPO, "sources")
 LOG = os.path.join(REPO, "refresh.log")
 PY = sys.executable
 PUSH = "--no-push" not in sys.argv
+try:                                   # Windows consoles default to cp1252; player names and test marks need UTF-8
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
 ASSETS = ["fonts.css", "styles.css", "data.js", "engine.js", "smt.js", "app.js", "tm-variants.css", "tm-variants.js",
           "solver-variants.css", "solver-variants.js", "rg-theme.css", "goals.js", "fuzzy.js", "analytics.js",
