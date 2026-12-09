@@ -164,6 +164,32 @@ js += "window.DATA_META=%s;\n" % json.dumps({
     "season": "2026-27",
     "value": {"model": "Cap Lab APM + BPM", "through": val["built"], "file": os.path.basename(val_file),
               "apm": val["apm_meta"]}})
+
+# ---- multi-year books (multiyear.js) ----
+# Future dead money: every contract row for a waived/stretched player (Basketball-Reference italic
+# rows, or a player now on another team), salary per season from 2026-27. Minutes per game and
+# games left feed the long-term value model; the rest of the record is already in ROSTERS.
+def future_block():
+    fdead = {}
+    for t, cs in contracts.items():
+        for c in cs:
+            if (t, norm(c["player"])) not in dead: continue
+            yrs = [round(y) for y in c["years"]]
+            while yrs and not yrs[-1]: yrs.pop()
+            if any(yrs[1:]): fdead.setdefault(t, []).append({"player": c["player"], "yrs": yrs})
+    mpg = {}
+    for t, ps in teams.items():
+        for p in ps:
+            n = norm(p["player"])
+            b = bpm_n.get(n) if n in bpm_n and bpm_n[n]["team"].endswith("TM") else (bpm_tn.get((t, n)) or bpm_n.get(n))
+            if b and b["g"] > 0: mpg[t + "|" + p["player"]] = round(b["mp"] / b["g"], 1)
+    left = {t: max(0, 82 - team_gp.get(t, max(team_gp.values()))) for t in teams}
+    avg = sum(p["salary"] for ps in teams.values() for p in ps) / max(1, sum(len(ps) for ps in teams.values()))
+    meta = json.load(open(_cf[-1], encoding="utf-8")) if _cf else {}
+    return {"seasons": meta.get("seasons", []), "fetched": meta.get("fetched"),
+            "dead": fdead, "mpg": mpg, "left": left, "avgSalary": round(avg)}
+FUTURE = future_block()
+js += "window.FUTURE=%s;\n" % json.dumps(FUTURE, separators=(",", ":"))
 open(OUT, "w").write(js)
 
 nplayers = sum(len(v) for v in teams.values())
@@ -175,4 +201,5 @@ print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in 
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
 if no_value: print(f"no value, no 2026-27 minutes ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
+print(f"future books: dead money rows past 2026-27 {sum(len(v) for v in FUTURE['dead'].values())} | minutes for {len(FUTURE['mpg'])} players")
 print(f"wrote {OUT} ({os.path.getsize(OUT)} bytes)")

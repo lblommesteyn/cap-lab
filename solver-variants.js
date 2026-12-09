@@ -13,7 +13,7 @@ const fmtW = (x) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "±") + Math.abs(x).to
 const dW = (x) => `<span class="vdw ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>`;
 const real = (f) => (f <= 0.5 ? ["ok", "even"] : f <= 1.5 ? ["meh", "tilted"] : ["bad", "one-sided"]);
 const realTag = (f) => { const [c, l] = real(f); return `<span class="real ${c}" title="Biggest win swing for any team this season: ${f.toFixed(1)}W">${l}</span>`; };
-const EVEN_NOTE = `<p class="even-note"><b>How to read these.</b> Every deal is legal under the CBA. <span class="real ok">even</span> means no team gives up more than half a win of value <i>this season</i>. It does not mean a team would say yes: value ignores age, contract and draft picks, so check <b>why they might say no</b>. Click any player to keep him off the table.</p>`;
+const EVEN_NOTE = `<p class="even-note"><b>How to read these.</b> Every deal is legal under the CBA. <span class="real ok">even</span> means no team gives up more than half a win of value <i>this season</i>. It does not mean a team would say yes: it ignores draft picks, so check <b>why they might say no</b>. The grey <span class="my-lt">contract</span> figure is wins over each player's remaining contract, with a simple aging curve. Click any player to keep him off the table.</p>`;
 
 /* ---------------- keep list: players you say a team won't move ---------------- */
 let KEEP = new Set(JSON.parse(localStorage.getItem("sv-keep") || "[]"));
@@ -67,6 +67,15 @@ function solve() {
   return res;
 }
 const destOf = (t) => { const d = {}; Object.entries(t.routing).forEach(([tm, ps]) => ps.forEach((p) => (d[p.player] = tm))); return d; };
+/* long-term (contract) win change per team, shown next to this season's (multiyear.js) */
+const _lt = new WeakMap();
+function ltOf(t) {
+  if (!window.MY) return null;
+  if (!_lt.has(t)) _lt.set(t, MY.ltDeltas(Object.keys(t.delta).map((tm) => tm === Q.acq ? { team: tm, gets: targets(), sends: t.outgoing }
+    : { team: tm, gets: t.routing[tm], from: Q.acq, sends: targets().filter((p) => p.team === tm) })));
+  return _lt.get(t);
+}
+const lt = (t, tm) => { const d = ltOf(t); return d && tm in d ? MY.ltTag(d[tm]) : ""; };
 const otherWorst = (t) => Math.min(...Object.entries(t.delta).filter(([k]) => k !== Q.acq).map(([, v]) => v));
 
 /* ---------------- shared search box (any player in the league) ---------------- */
@@ -192,7 +201,7 @@ function viewA() {
   const trs = rows.slice(0, 60).map((t, i) => {
     const d = destOf(t), open = aOpen === i;
     return `<tr class="${open ? "open" : ""}" data-i="${i}"><td class="rk">${i + 1}</td><td class="pk">${faces(t.outgoing)}<span>${names(t.outgoing)}${t.multi ? `<small>${t.outgoing.map((p) => `${esc(p.player.split(" ").pop())} → ${d[p.player]}`).join(" · ")}</small>` : ""}</span></td>
-      <td class="num" data-l="out">${E.fmtM(t.outTot)}</td>${Object.keys(t.delta).map((k) => `<td class="num" data-l="${k}">${dW(t.delta[k])}</td>`).join("")}<td>${realTag(t.fairness)}</td></tr>
+      <td class="num" data-l="out">${E.fmtM(t.outTot)}</td>${Object.keys(t.delta).map((k) => `<td class="num" data-l="${k}">${dW(t.delta[k])}${lt(t, k)}</td>`).join("")}<td>${realTag(t.fairness)}</td></tr>
       ${open ? `<tr class="det"><td></td><td colspan="${3 + Object.keys(t.delta).length}">${detail(t, res)}</td></tr>` : ""}`;
   }).join("");
   const teamsH = res.trades[0] ? Object.keys(res.trades[0].delta).map((k) => `<th class="num">${k}</th>`).join("") : "";
@@ -203,9 +212,13 @@ function detail(t, res) {
   const after = (tm) => E.teamSalary(tm) - (tm === Q.acq ? t.outTot : targets().filter((p) => p.team === tm).reduce((a, p) => a + p.salary, 0)) + (tm === Q.acq ? res.totalIn : t.routing[tm].reduce((a, p) => a + p.salary, 0));
   return `<div class="det-in">${Object.keys(t.delta).map((tm) => `<div><b>${tm}</b> payroll ${E.fmtM(E.teamSalary(tm))} → ${E.fmtM(after(tm))} <span class="vtier t-${E.tierOf(after(tm))}">${E.TIER_LABEL[E.tierOf(after(tm))]}</span></div>`).join("")}
     <a class="btn" href="machine.html">Open the Trade Machine</a></div>
-    <div class="det-p">${t.outgoing.map((p) => prow(p, Q.acq, 24)).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}`;
+    <div class="det-p">${t.outgoing.map((p) => prow(p, Q.acq, 24)).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}${futureOf(t)}`;
 }
+/* next seasons' books for every team in the deal (multiyear.js) */
+const futureOf = (t) => window.MY ? MY.tradeHTML(Object.keys(t.delta).map((tm) => tm === Q.acq ? { abbr: tm, outgoing: t.outgoing, incoming: targets() }
+  : { abbr: tm, outgoing: targets().filter((p) => p.team === tm), incoming: t.routing[tm].map((p) => ({ team: Q.acq, ...p })) })) : "";
 function wireA(root) {
+  if (window.MY) MY.wirePicker(root, render);
   root.querySelectorAll(".a-filt [data-k]").forEach((b) => (b.onclick = () => { aFilter.k = +b.dataset.k; aOpen = -1; render(); }));
   root.querySelectorAll(".a-filt [data-r]").forEach((b) => (b.onclick = () => { aFilter.real = b.dataset.r; aOpen = -1; render(); }));
   root.querySelectorAll(".a-t tr[data-i]").forEach((r) => (r.onclick = () => { aOpen = aOpen === +r.dataset.i ? -1 : +r.dataset.i; render(); }));
@@ -266,7 +279,7 @@ function viewC() {
       <div class="cd-teams">${teamsIn.map((tm) => {
         const gets = tm === Q.acq ? targets() : t.routing[tm], sends = tm === Q.acq ? t.outgoing : targets().filter((p) => p.team === tm);
         const after = E.teamSalary(tm) + gets.reduce((a, p) => a + p.salary, 0) - sends.reduce((a, p) => a + p.salary, 0);
-        return `<div class="cd-team"><div class="cd-th"><b>${tm}</b>${dW(t.delta[tm])}</div>
+        return `<div class="cd-team"><div class="cd-th"><b>${tm}</b>${dW(t.delta[tm])}${lt(t, tm)}</div>
           <div class="bc-l">gets</div>${gets.map((p) => prow(p, tm === Q.acq ? p.team : Q.acq, 34)).join("")}
           <div class="cd-pay">Payroll ${E.fmtM(E.teamSalary(tm))} → <b>${E.fmtM(after)}</b> <span class="vtier t-${E.tierOf(after)}">${E.TIER_LABEL[E.tierOf(after)]}</span></div></div>`;
       }).join("")}</div>
@@ -305,7 +318,7 @@ function viewD() {
     pick = res.blocked ? blockedMsg(res) : `<div class="d-pick"><h3>${Q.acq}'s best options</h3><div class="d-cards">${res.trades.slice(0, 3).map((t, i) => {
       const d = destOf(t);
       return `<div class="d-card"><div class="d-rank">${["Most even", "2nd", "3rd"][i]}</div>${t.outgoing.map((p) => prow(p, Q.acq, 34, t.multi ? ` <em>→ ${d[p.player]}</em>` : "")).join("")}
-        <div class="bc-d">${realTag(t.fairness)}${Object.entries(t.delta).map(([k, v]) => `<span>${k} ${dW(v)}</span>`).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}</div>`;
+        <div class="bc-d">${realTag(t.fairness)}${Object.entries(t.delta).map(([k, v]) => `<span>${k} ${dW(v)}${lt(t, k)}</span>`).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}</div>`;
     }).join("") || `<div class="sv-empty">No legal two-team deal for ${Q.acq}.</div>`}</div>${res.trades.length > 3 ? `<p class="note">+ ${res.trades.length - 3} more legal deals.</p>` : ""}${builderBlock(res, true)}</div>`;
   }
   const keyTxt = `<div class="d-key"><span><i class="ok"></i>an even deal exists</span><span><i class="meh"></i>best is tilted</span><span><i class="bad"></i>only one-sided</span><span><i class="none"></i>no legal deal</span></div>`;

@@ -300,6 +300,8 @@ function render(keepFocus) {
   root.innerHTML = view(A);
   $("#vblurb").textContent = blurb;
   wireCommon(root); wire && wire(root);
+  // next seasons' books for every team in the deal, before and after (multiyear.js)
+  if (window.MY) MY.renderTrade($("#vfuture"), ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incoming: inOf(t) })));
   if (pos !== null) { const q = $("#bq"); q.focus(); q.setSelectionRange(pos, pos); }
   document.querySelectorAll("#vtabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === V));
 }
