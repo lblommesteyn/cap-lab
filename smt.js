@@ -109,7 +109,9 @@
         L.push(`(assert (or ${room} (= ni${j}_${k} 0) (and ${fits} (or (<= no${j}_${k} 1) (and ${limits.join(" ")}))))) ; group ${k}`);
       }
       const line = E.hardCapLine(team);
-      if (line) L.push(`(assert (<= afterA${j} ${line})) ; hard cap`);
+      // like the engine, the hard cap binds teams that take part: one already over its line
+      // (stale books) must not make every deal impossible for the others
+      if (line) L.push(`(assert (or (and (= out${j} 0) (= in${j} 0)) (<= afterA${j} ${line}))) ; hard cap`);
     });
     L.push(`(define-fun moved () Int ${sum(P.map((p) => `(ite (= d${p.i} ${p.own}) 0 1)`))})`);
     L.push(`(assert (<= moved ${maxMoves}))`);

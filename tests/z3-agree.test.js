@@ -25,8 +25,10 @@ for (let n = 0; n < N; n++) {
   const eng = E.validateTrade(sides).legal;
   const model = SMT.buildDeal({ acq: ts[0], targets: [], extraTeams: ts.slice(1), maxMoves: moves.length });
   const pin = model.P.map((p) => { const m = moves.find((x) => x.p === p.ref); return `(assert (= d${p.i} ${m ? ts.indexOf(m.to) : p.own}))`; }).join("\n");
-  let out; try { out = execFileSync("z3", ["-in", "-T:60"], { input: model.base + "\n" + pin + "\n(check-sat)\n", encoding: "utf8" }); } catch (e) { out = (e.stdout || "") + " error"; }
-  const status = (out || "").trim().split(/\s+/)[0];
+  // only (check-sat) is sent, so z3 exiting nonzero is always a failure, whatever it printed first
+  let out; try { out = execFileSync("z3", ["-in", "-T:60"], { input: model.base + "\n" + pin + "\n(check-sat)\n", encoding: "utf8" }); }
+  catch (e) { inconclusive.push({ status: "error", out: String(e.stderr || e.stdout || e.message).slice(0, 200), moves: moves.map((m) => `${m.p.player} ${m.from}->${m.to}`).join("; ") }); continue; }
+  const status = out.trim().split(/\s+/)[0];
   // sat / unsat are verdicts; anything else (unknown, a solver error) is a failure, never agreement
   if (status !== "sat" && status !== "unsat") { inconclusive.push({ status, out: (out || "").slice(0, 200), moves: moves.map((m) => `${m.p.player} ${m.from}->${m.to}`).join("; ") }); continue; }
   // a move whose player z3's model leaves out (can't be traded today) can't be expressed: illegal

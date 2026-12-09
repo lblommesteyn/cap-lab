@@ -231,7 +231,7 @@ for (const tm of ["PHX", "MIN"]) {
   check("player sent to his own team rejected", E.validateTrade([{ abbr: "ATL", outgoing: [d], incoming: [d] }, { abbr: "BKN", outgoing: [m], incoming: [m] }]).findings.some((f) => f.code === "OWN_TEAM"));
   check("incoming player nobody sends rejected", E.validateTrade([{ abbr: "ATL", outgoing: [d], incoming: [m] }, { abbr: "BKN", outgoing: [], incoming: [d] }]).findings.some((f) => f.code === "NOT_SENT"));
   check("duplicate team side rejected", E.validateTrade([{ abbr: "ATL", outgoing: [d], incoming: [] }, { abbr: "ATL", outgoing: [], incoming: [d] }]).findings.some((f) => f.code === "DUPLICATE_SIDE"));
-  check("negative salary rejected", E.validateTrade([{ abbr: "ATL", outgoing: [{ salary: -5 }], incoming: [] }], { side: true }).findings.some((f) => f.code === "BAD_SALARY"));
+  check("negative salary rejected", E.validateTrade([{ abbr: "ATL", outgoing: [{ salary: -5 }], incoming: [] }], { side: true }).findings.some((f) => f.code === "BAD_SALARY" || f.code === "BAD_INPUT"));
   window.CAP_TODAY = "2027-07-01";
   check("dates outside the 2026-27 league year are rejected", E.validateTrade([{ abbr: "ATL", outgoing: [d], incoming: [m] }, { abbr: "BKN", outgoing: [m], incoming: [d] }]).findings.some((f) => f.code === "OUT_OF_SEASON"));
   window.CAP_TODAY = "2026-12-08";
@@ -287,6 +287,26 @@ for (const tm of ["PHX", "MIN"]) {
   window.CAP_TODAY = "2027-02-29";
   check("Feb 29, 2027 (not a leap year) is rejected", !E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [z] }]).legal);
   window.CAP_TODAY = "2026-12-08";
+}
+
+// ---- seventh audit (Dec 9): malformed input is rejected by the schema check, never accepted or thrown
+{
+  const z = T("ATL", "Zuby Ejiofor"), a = { abbr: "ATL", outgoing: [z], incoming: [] };
+  const rejects = (name, sides, opts) => {
+    let r, threw = false;
+    try { r = E.validateTrade(sides, opts); } catch (e) { threw = true; }
+    check(name, !threw && r && !r.legal && r.findings.some((f) => f.code === "BAD_INPUT"), threw ? "threw" : JSON.stringify(r && r.findings.map((f) => f.code)));
+  };
+  rejects("abbr given as a list is rejected", [a, { abbr: ["BKN"], outgoing: [], incoming: [z] }]);
+  rejects("incoming given as an object is rejected", [a, { abbr: "BKN", outgoing: [], incoming: {} }]);
+  rejects("incomingTotal NaN is rejected", [{ abbr: "ATL", outgoing: [z], incomingTotal: NaN }], { side: true });
+  rejects("incomingTotal -1 is rejected", [{ abbr: "ATL", outgoing: [z], incomingTotal: -1 }], { side: true });
+  rejects("a trade that is not a list is rejected", { abbr: "ATL" });
+  rejects("a null player is rejected", [{ abbr: "ATL", outgoing: [null], incomingTotal: 0 }], { side: true });
+  rejects("a string salary is rejected", [{ abbr: "ATL", outgoing: [{ salary: "5000000" }], incomingTotal: 0 }], { side: true });
+  rejects("min given as a string is rejected", [{ abbr: "ATL", outgoing: [{ ...z, min: "yes" }], incomingTotal: 0 }], { side: true });
+  // and every real roster passes the schema
+  check("every real player record passes the schema", Object.entries(R).every(([t, ps]) => !E.shapeProblem([{ abbr: t, outgoing: ps, incoming: ps }])));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

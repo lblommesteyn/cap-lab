@@ -227,11 +227,49 @@ function rosterEntry(team, p) {
   return hit && hit.team === team ? hit.rec : null;
 }
 const pkey = (p) => p.player || p.id;
+/* Input schema, checked before anything else reads the input: returns the first problem found
+   ("where: what"), or null. A trade is a non-empty list of sides; a side is a plain object with
+   a team code string, an outgoing list of player objects and either an incoming list of player
+   objects or (single-team what-ifs) a finite, non-negative incomingTotal. A player object names
+   a player (string player and/or id) or, in side mode, gives a bare salary; any salary, flag or
+   contract list it carries has the right type. */
+function shapeProblem(sides, opts = {}) {
+  const obj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  const money = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0;
+  const player = (p, where) => {
+    if (!obj(p)) return `${where}: a player must be an object`;
+    if (p.player !== undefined && typeof p.player !== "string") return `${where}: player must be a string`;
+    if (p.id !== undefined && !(typeof p.id === "string" || Number.isInteger(p.id))) return `${where}: id must be a number or string`;
+    if (p.salary !== undefined && !money(p.salary)) return `${where}: salary must be a non-negative number`;
+    for (const k of ["min", "ms"]) if (p[k] !== undefined && typeof p[k] !== "boolean") return `${where}: ${k} must be true or false`;
+    if (p.yrs !== undefined && !(Array.isArray(p.yrs) && p.yrs.every(money))) return `${where}: yrs must be a list of salaries`;
+    if (p.player === undefined && p.id === undefined && p.salary === undefined) return `${where}: a player needs a name, an id or a salary`;
+    return null;
+  };
+  if (!Array.isArray(sides) || !sides.length) return "trade: must be a non-empty list of sides";
+  for (let i = 0; i < sides.length; i++) {
+    const s = sides[i], w = `side ${i + 1}`;
+    if (!obj(s)) return `${w}: must be an object`;
+    if (typeof s.abbr !== "string" || !s.abbr) return `${w}: abbr must be a team code string`;
+    if (!Array.isArray(s.outgoing)) return `${w}: outgoing must be a list`;
+    if (s.incoming !== undefined && !Array.isArray(s.incoming)) return `${w}: incoming must be a list`;
+    if (s.incoming === undefined && s.incomingTotal !== undefined && !money(s.incomingTotal)) return `${w}: incomingTotal must be a non-negative number`;
+    if (s.incoming === undefined && s.incomingTotal === undefined && opts.side) return `${w}: needs incoming or incomingTotal`;
+    for (const [k, list] of [["outgoing", s.outgoing], ["incoming", s.incoming || []]])
+      for (let j = 0; j < list.length; j++) { const e = player(list[j], `${w} ${k} ${j + 1}`); if (e) return e; }
+  }
+  return null;
+}
 function validateTrade(sidesIn, opts = {}) {
   let sides = sidesIn;
   const findings = [], perTeam = [];
   const d = today();
   const err = (code, abbr, msg, extra = {}) => findings.push({ sev: "error", code, abbr, msg, clause: CLAUSE.RESTRICT, ...extra });
+  const bad = shapeProblem(sidesIn, opts);
+  if (bad) {
+    err("BAD_INPUT", "", `Malformed trade (${bad}).`);
+    return { legal: false, findings, perTeam };
+  }
   if (!validDate(d)) {
     err("BAD_DATE", "", `${d} is not a real date.`);
     return { legal: false, findings, perTeam };
@@ -734,7 +772,7 @@ function enumerateUnder(team, line, opts = {}) {
   return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
 
-window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
+window.ENG = { shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,

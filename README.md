@@ -42,6 +42,10 @@ and let a real SMT solver build the multi-team deals nobody else can.
 ## Develop and deploy
 
 - `node tests/engine.test.js` runs the engine regression tests.
+- `node tests/differential.test.js 5000` checks the matching search against a brute-force copy of the Lean spec.
+- `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
+- `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up
+  leagues: true optimum, proven bounds, protected players, required targets, and that a timeout never yields a proof (needs z3).
 - `./deploy.sh "message"` runs the tests, versions every asset URL (GitHub Pages
   caches for 10 minutes), commits and pushes. Deploy only through this script.
 
