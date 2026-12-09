@@ -12,6 +12,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y z3 && z3 --version
       - name: Engine tests
         run: node tests/engine.test.js
+      - name: Draft picks (ownership, seven-year, Stepien, protections, value)
+        run: node tests/picks.test.js
       - name: Matching search vs Lean spec (differential)
         run: node tests/differential.test.js 20000
       - name: z3 encoding vs engine

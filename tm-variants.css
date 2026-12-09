@@ -139,3 +139,16 @@ tr.on .box{background:var(--accent);border-color:var(--accent)}
 .dc-t{display:flex;flex-direction:column;min-width:0}.dc-t small{color:var(--mut)}
 .dcol-add{min-width:64px;align-self:stretch;border:1.5px dashed #c6cbd6;background:none;border-radius:14px;color:var(--mut);font-weight:700;cursor:pointer;line-height:1.4}
 .dc-t .vr{align-self:flex-start;margin:2px 0 0}
+
+/* ---------- draft picks (every view) ---------- */
+.pk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px 12px;font-size:12.5px}
+.pk-h{flex-basis:100%;font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em;font-weight:600;display:flex;gap:8px;align-items:center}
+.pk-dv{text-transform:none;letter-spacing:0;color:var(--mut);font-variant-numeric:tabular-nums}
+.pk-chip{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:3px 6px 3px 10px;font-size:12px}
+.pk-chip.out{background:#fdf0ee}.pk-chip.in{background:var(--accent-weak);padding-right:10px}
+.pk-chip small{color:var(--mut);font-variant-numeric:tabular-nums}
+.pk select{width:auto;padding:2px 6px;font-size:12px;border-radius:6px}
+.pk-none{color:var(--mut2);font-size:12px}
+.pk-foot{font-size:12px;color:var(--mut2);margin:14px 0 0;max-width:900px}
+.crow .pk,.bline .pk{padding:8px 0 0}
+.dcol .pk{padding:8px 4px}

@@ -306,3 +306,19 @@ select:focus,input:focus{outline:2px solid var(--accent-weak);border-color:var(-
 .smt{margin-top:12px;font-size:12.5px}
 .smt summary{cursor:pointer;color:var(--accent-d);font-weight:600}
 .smt pre{max-height:340px;overflow:auto;background:#0f1218;color:#cfd6e4;border-radius:10px;padding:14px;font-size:11px;line-height:1.5;margin-top:8px}
+
+/* ---------- draft picks (league page, team rows) ---------- */
+.pks{margin-top:14px}
+.pks-h{font-weight:700;font-size:13px;margin-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pks-h .note{margin:0;font-weight:400;font-size:11.5px}
+.pkt{width:100%;border-collapse:collapse;font-size:12px}
+.pkt th{text-align:left;font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line2)}
+.pkt td{padding:5px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+.pkt td:first-child{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;width:150px}
+.pkc{display:inline-block;margin:0 6px 3px 0;padding:1px 8px;border-radius:5px;background:#f3f5f8;white-space:nowrap}
+.pkc em{font-style:normal;color:var(--mut)}.pkc small{color:var(--mut);font-variant-numeric:tabular-nums}
+.pkc.in{background:var(--accent-weak);color:var(--accent-d)}
+.pkc.owed{background:#fdf0ee;color:#b03a2e}
+.pkc.pend{background:#fdf4e3;color:#9a5b12;cursor:help}
+.pkc.warn{background:none;color:#b03a2e;font-size:10.5px;font-weight:600;padding:0}
+.pkc.none{background:none;color:var(--mut2)}

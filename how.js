@@ -156,7 +156,8 @@
 
   /* ---------- limits + data ---------- */
   $("#hLimits").innerHTML = [
-    `<b>No draft picks or cash.</b> Real deals often balance value with picks. Cap Lab can't yet, so dumps show who <i>could</i> take a contract, not who would.`,
+    `<b>Draft picks: Trade Machine only.</b> You can add picks there, checked against ownership, the seven-year rule and the Stepien rule (worst case: a protected or conditional first counts as possibly gone). Swaps and "more or less favorable of" picks are shown as published text and can't be traded. The searches and the deal builder move players only, and cash isn't modeled, so dumps show who <i>could</i> take a contract, not who would.`,
+    `<b>Pick value is a rough scale.</b> Expected wins above replacement over a rookie deal, from a simple standings projection (roster value, pulled toward average for later drafts) and the lottery odds. It ignores trades, injuries and draft class strength.`,
     `<b>Value is this season only.</b> No premium for youth, contract value or playoff impact beyond the flags above.`,
     `<b>No roster limits or trade exceptions.</b> A search can leave a team above 15 players, and traded player exceptions aren't used.`,
     `<b>No-trade clauses and player consent</b> aren't modeled.`,
@@ -168,6 +169,7 @@
     `Official cap totals and dead money: Spotrac`,
     `Trade restrictions and repeat taxpayers: <a href="https://www.hoopsrumors.com/">Hoops Rumors</a>`,
     `Hard caps: JJNBA hard-cap tracker (Dec 7, 2026)`,
+    window.PICKS ? `Future draft picks, 2027 to 2033: <a href="https://www.salaryswish.com/draft/2027">SalarySwish</a> (${E.niceDate(window.PICKS.fetched)}, ${window.PICKS.fetched.slice(0, 4)})` : "",
     `Player value: Cap Lab APM from this season's play-by-play, plus <a href="https://www.basketball-reference.com/leagues/NBA_2027_advanced.html">Basketball-Reference BPM</a>${meta ? ` (built ${E.niceDate(meta.through)})` : ""}`,
     `Solver: <a href="https://github.com/Z3Prover/z3">z3</a> compiled to WebAssembly. Headshots: NBA.`,
     `The rules are also formalised in Lean 4, with machine-checked proofs: <a href="lean.html?ref=how">github.com/lblommesteyn/cap-lab-lean</a>`,

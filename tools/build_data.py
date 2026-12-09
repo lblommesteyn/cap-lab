@@ -9,6 +9,7 @@ Inputs (sources/):
   value_*.json                 player value: in-house APM (court-live play-by-play) + Basketball-Reference BPM
   nba_stats_2025-26.csv        fallback NBA person ids for headshots
   rules_2026-27.json           hard caps + per-player trade restrictions
+  picks.json                   future draft picks 2027-2033 (SalarySwish, via tools/fetch_picks.py)
 """
 import csv, glob, json, os, re, unicodedata
 
@@ -164,6 +165,22 @@ js += "window.DATA_META=%s;\n" % json.dumps({
     "season": "2026-27",
     "value": {"model": "Cap Lab APM + BPM", "through": val["built"], "file": os.path.basename(val_file),
               "apm": val["apm_meta"]}})
+# ---- future draft picks (sources/picks.json, from tools/fetch_picks.py) -----------------------
+# One record per pick slot. Per-team coverage counts the slots we model as a structure (own, owned,
+# protected) and the ones left as published text (swaps, "more/less favorable of" conditions).
+_pk_path = os.path.join(SRC, "picks.json")
+if os.path.exists(_pk_path):
+    _pk = json.load(open(_pk_path))
+    _cov = {t: {"modelled": 0, "text": 0} for t in teams}
+    for s in _pk["picks"]:
+        for t in {s["orig"], s["holder"], *s.get("cands", [])}:
+            if t in _cov: _cov[t]["text" if s["kind"] in ("swap", "cond") else "modelled"] += 1
+    js += "window.PICKS=%s;\n" % json.dumps({"source": _pk["source"], "fetched": _pk["fetched"], "years": [2027, 2033],
+                                             "picks": _pk["picks"], "coverage": _cov}, separators=(",", ":"))
+    print(f"picks {len(_pk['picks'])} slots ({_pk['fetched']}) | conditional, kept as text: {sum(1 for s in _pk['picks'] if s['kind'] in ('swap', 'cond'))}")
+else:
+    print("picks: sources/picks.json missing (run tools/fetch_picks.py); window.PICKS not written")
+
 open(OUT, "w").write(js)
 
 nplayers = sum(len(v) for v in teams.values())

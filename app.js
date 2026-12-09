@@ -190,7 +190,7 @@ function builderPanel(acq) {
   const opt = (sel) => `<option value="">--</option>` + room.map(t => `<option value="${t}" ${t === sel ? "selected" : ""}>${t} · ${fmtM(E.teamSalary(t))}</option>`).join("");
   return `<div class="card builder" id="builder">
     <div class="b-head"><h3>Deal builder</h3><span class="tag">z3</span></div>
-    <p class="b-help">The list above only lets ${acq} send players. The deal builder lets players move <b>in every direction</b> between up to four teams (a search space of roughly |teams|<sup>players</sup>, far too big to enumerate) and asks z3 for the fairest legal deal. When none exists, z3 <b>proves</b> it.</p>
+    <p class="b-help">The list above only lets ${acq} send players. The deal builder lets players move <b>in every direction</b> between up to four teams (a search space of roughly |teams|<sup>players</sup>, far too big to enumerate) and asks z3 for the fairest legal deal. When none exists, z3 <b>proves</b> it. It moves players only; draft picks aren't part of its search.</p>
     <div class="b-row">
       <label>Goal <select id="bMode"><option value="fairest">Fairest possible deal</option><option value="best">Best for ${acq}, others lose at most…</option></select></label>
       <label id="bTauWrap" style="display:none"><input id="bTau" type="number" min="0" max="5" step="0.25" value="0.5"> wins</label>
@@ -283,9 +283,26 @@ function toggleRoster(row) {
   const open = row.classList.toggle("open"), box = $(".roster", row);
   if (open && !box.dataset.done) {
     const a = row.dataset.team, ps = [...R[a]].sort((x, y) => y.salary - x.salary);
-    box.innerHTML = `<div class="rgrid">${ps.map(p => `<div class="rcard">${avatar(p, 40)}<div class="rc-n">${p.player}</div><div class="rc-s">${fmt(p.salary)} · ${pW(p)}</div>${restrictBadge(a, p.player)}</div>`).join("")}</div>`;
+    box.innerHTML = `<div class="rgrid">${ps.map(p => `<div class="rcard">${avatar(p, 40)}<div class="rc-n">${p.player}</div><div class="rc-s">${fmt(p.salary)} · ${pW(p)}</div>${restrictBadge(a, p.player)}</div>`).join("")}</div>` + teamPicksHTML(a);
     box.dataset.done = "1";
   }
+}
+/* a team's future draft picks, 2027-2033 (picks.js): held, owed, and pending conditions as published */
+function teamPicksHTML(a) {
+  const PE = window.PICKS_ENG, PK = window.PICKS;
+  if (!PE || !PK) return `<p class="note">Draft pick data unavailable.</p>`;
+  const tp = PE.teamPicks(a), sure = PE.sureFirsts(a), cov = PK.coverage[a] || { modelled: 0, text: 0 };
+  const w = (s) => "≈" + PE.pickValue(s).value.toFixed(1) + "W";
+  const cell = (y, r) => {
+    const held = tp.held.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc ${s.orig === a ? "own" : "in"}">${s.orig === a ? "own" : s.orig}${s.prot ? ` <em>${PE.protText(s.prot)}</em>` : ""} <small>${w(s)}</small></span>`);
+    const owed = tp.owed.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc owed">to ${s.holder}${s.prot ? ` <em>${PE.protText(s.prot)}</em>` : ""}</span>`);
+    const pend = tp.pending.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc pend" title="${(s.notes || ["Depends on another pick"]).join(" ").replace(/"/g, "&quot;")}">${s.orig === a ? "own" : s.orig} · ${s.kind === "swap" ? "swap" : "conditional"}${s.cands ? " (" + s.cands.join("/") + ")" : ""}</span>`);
+    return [...held, ...owed, ...pend].join("") || `<span class="pkc none">--</span>`;
+  };
+  const rows = [];
+  for (let y = PE.FIRST; y <= PE.LAST; y++) rows.push(`<tr><td>${y}${sure.has(y) ? "" : ` <span class="pkc warn" title="No certain first this draft (protected or conditional picks count as possibly gone)">no sure 1st</span>`}</td><td>${cell(y, 1)}</td><td>${cell(y, 2)}</td></tr>`);
+  return `<div class="pks"><div class="pks-h">Draft picks <span class="note">SalarySwish, fetched ${E.niceDate(PK.fetched)}, ${PK.fetched.slice(0, 4)}. ${cov.modelled} picks modelled, ${cov.text} swaps or conditions shown as published text (hover). W ≈ rookie-deal wins, an approximation.</span></div>
+    <table class="pkt"><thead><tr><th>Draft</th><th>1st round</th><th>2nd round</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 }
 $("#sortPills").addEventListener("click", e => { if (e.target.tagName !== "BUTTON") return; $("#sortPills .on").classList.remove("on"); e.target.classList.add("on"); sortKey = e.target.dataset.sort; renderLeague(); });
 $("#leagueNote").innerHTML = `Cap salary = official (contracts + dead money, two-ways out), Spotrac-derived. A “hard cap” chip means the team may not exceed that apron this season. Teams whose live roster shifted >$8M since the snapshot show their live sum.`;

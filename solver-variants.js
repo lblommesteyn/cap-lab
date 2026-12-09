@@ -113,7 +113,7 @@ function builderBlock(res, compact) {
   const pool = TEAMS.filter((t) => !used.has(t)).sort((a, b) => E.teamSalary(a) - E.teamSalary(b));
   return `<div class="zb ${compact ? "compact" : ""}">
     <div class="zb-h"><b>Bring in more teams</b><span class="tag">z3</span></div>
-    <p>Players can move in every direction between up to four teams. z3 looks for the most even legal deal, then a few genuinely different alternatives. It leaves every team's cornerstones alone unless you allow them, and skips anyone you've taken off the table.</p>
+    <p>Players can move in every direction between up to four teams. z3 looks for the most even legal deal, then a few genuinely different alternatives. It leaves every team's cornerstones alone unless you allow them, and skips anyone you've taken off the table. Draft picks aren't part of its search.</p>
     <div class="zb-row">Bring in <select class="zx">${pool.map((t, i) => `<option ${i === 0 ? "selected" : ""}>${t}</option>`).join("")}</select>
       <select class="zx"><option value="">and no one else</option>${pool.map((t) => `<option>${t}</option>`).join("")}</select>
       <button class="btn primary zgo">Build deal</button></div>
