@@ -146,15 +146,18 @@ function wireBuilder(root) {
   });
 }
 function builtResult(r, secs) {
-  if (r.status === "unsat") return `<div class="sv-empty"><b>No deal found</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table. z3 proved none exists when each team's salaries are matched as one pool; a deal matched in separate pieces is outside its search.</div>`;
+  if (r.status === "unsat") return `<div class="sv-empty"><b>No deal found</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table. z3 proved it.</div>`;
   if (r.status !== "sat") return `<div class="sv-empty">Ran out of time (${secs}s) without a deal. Try fewer teams.</div>`;
   const opts = [{ deal: r.deal, without: [] }, ...(r.alts || [])];
   const head = r.proven
-    ? (r.bound <= 50 ? `The most even legal deal: no team loses more than ${(r.bound / 100).toFixed(2)} wins this season.` : `The most even legal deal still costs one team ${(r.bound / 100).toFixed(1)} wins this season. z3 proved nothing more even exists with these teams.`)
-    : `The most even deal z3 found in time (some steps timed out, so a more even one may exist).`;
+    ? `The most even legal deal with these teams, to within ${((r.gap || 0) / 100 + 0.01).toFixed(2)} wins: no team loses more than ${(r.bound / 100).toFixed(2)} wins this season, and z3 proved no deal keeps every team's loss under ${(r.floor / 100).toFixed(2)}.`
+    : `The most even deal z3 found in time (the search didn't finish, so a more even one may exist).`;
   const cards = opts.map((o, i) => {
     const v = window.SMT.verifyDeal(o.deal.moves, r.model.K);
-    if (!v.legal) return "";
+    if (!v.legal) {   // shouldn't happen: z3 and the engine encode the same rules. Say so instead of hiding it.
+      window.capTrack && capTrack("z3_mismatch", { acq: Q.acq, codes: v.findings.filter((f) => f.sev === "error").map((f) => f.code).join(",") });
+      return i ? "" : `<div class="sv-empty">z3 proposed a deal the rules engine rejects (${v.findings.filter((f) => f.sev === "error").map((f) => f.msg).join(" ")}). This is a bug; it has been logged.</div>`;
+    }
     const mv = o.deal.moves;
     const cols = r.model.K.filter((t) => mv.some((m) => m.from === t || m.to === t)).map((t) => {
       const gets = mv.filter((m) => m.to === t);

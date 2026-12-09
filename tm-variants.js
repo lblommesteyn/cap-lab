@@ -48,7 +48,7 @@ const restr = (t, n) => E.restrictionFor(t, n);
 /* biggest incoming salary this team can legally take for a given outgoing total
    (matching + aprons + hard cap, straight from the engine, by bisection) */
 function maxIn(t, outTot) {
-  const ok = (x) => !E.validateTrade([{ abbr: t, outgoing: outTot ? [{ salary: outTot }] : [], incomingTotal: x }])
+  const ok = (x) => !E.validateTrade([{ abbr: t, outgoing: outTot ? [{ salary: outTot }] : [], incomingTotal: x }], { side: true })
     .findings.some((f) => f.sev === "error" && (f.code === "TRADE_MATCH" || f.code === "HARD_CAP"));
   if (!ok(0)) return 0;
   let lo = 0, hi = 2e8;

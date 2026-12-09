@@ -5,9 +5,14 @@
    so players can flow in ANY direction. The search space is |K|^n
    (e.g. 4 teams × 55 players ≈ 4^55), far beyond enumeration.
 
-   Per-team constraints mirror engine.js: cap-room absorption, tiered / 100%
-   matching, second-apron aggregation ban, hard-cap line, no-aggregation for
-   recently traded players. Value: rest-of-season wins from Cap Lab APM + BPM (floored at 0).
+   Per-team constraints mirror engine.js exactly: cap-room absorption, and otherwise salary
+   matching group by group. Every moved player gets a group label at the team sending him
+   (g) and at the team receiving him (h; -1 = a minimum contract using the minimum-salary
+   exception). Each group's incoming salary must fit its outgoing salary's allowance (100% if
+   the team ends over the first apron, the expanded formula otherwise), and a group that
+   aggregates (2+ outgoing) may not do so above the second apron, with a recently acquired
+   player, or (outside Dec 15 to the deadline) with 2+ minimum contracts for fewer players.
+   Plus hard caps and the move limit. Value: rest-of-season wins from Cap Lab APM + BPM (floored at 0).
 
    Modes
      fairest. Binary-search the smallest W such that no other team loses more
@@ -47,29 +52,43 @@
       if (p.target) L.push(`(assert (= d${p.i} 0)) ; target → ${acq}`);
       else if (p.protect) L.push(`(assert (= d${p.i} ${p.own})) ; kept by ${p.team}`);
     });
+    // at most min(out, in) groups per team can receive anyone, and out + in ≤ maxMoves
+    const G = Math.max(1, Math.floor(maxMoves / 2));
+    const d = E.today();
+    const minRule = !(d >= "2026-12-15" && d <= "2027-02-11");
+    P.forEach((p) => {
+      L.push(`(declare-const g${p.i} Int) (assert (and (>= g${p.i} 0) (< g${p.i} ${G})))`);
+      L.push(`(declare-const h${p.i} Int) (assert (and (>= h${p.i} ${p.ref.min ? -1 : 0}) (< h${p.i} ${G})))`);
+    });
     K.forEach((team, j) => {
       const mine = P.filter((p) => p.own === j), others = P.filter((p) => p.own !== j);
-      const before = Math.round(E.teamSalary(team));
+      const before = Math.round(E.teamSalary(team)), beforeA = Math.round(E.apronSalary(team));
       L.push(`; ---------- ${team} (${j}) ----------`);
       L.push(`(define-fun out${j} () Int ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.s})`))})`);
       L.push(`(define-fun in${j} () Int ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.s} 0)`))})`);
-      // salary that has to be matched: minimum contracts come in under the minimum-salary exception
-      L.push(`(define-fun inm${j} () Int ${sum(others.filter((p) => !p.ref.min).map((p) => `(ite (= d${p.i} ${j}) ${p.s} 0)`))})`);
-      L.push(`(define-fun nout${j} () Int ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 1)`))})`);
       L.push(`(define-fun after${j} () Int (+ (- ${before} out${j}) in${j}))`);
+      L.push(`(define-fun afterA${j} () Int (+ (- ${beforeA} out${j}) in${j}))`);
       L.push(`(define-fun dv${j} () Int (- ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.v} 0)`))} ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.v})`))}))`);
-      const ap1 = before > S.apron1 ? "true" : `(> after${j} ${S.apron1})`;
-      const ap2 = `(> after${j} ${S.apron2})`;   // aggregation ban applies to the post-trade salary
-      // greater of (lesser of 200% + $250K and out + buffer) and 125% + $250K, as one disjunction
-      const tier = `(or (and (<= inm${j} (+ (* 2 out${j}) 250000)) (<= inm${j} (+ out${j} ${E.TPE_BUFFER})))` +
-        ` (<= (* 4 inm${j}) (+ (* 5 out${j}) 1000000)))`;
-      L.push(`(assert (or (<= after${j} ${S.cap + E.ROOM_CUSHION}) (ite ${ap1} (<= inm${j} out${j}) ${tier}))) ; salary matching`);
-      L.push(`(assert (=> ${ap2} (<= nout${j} 1))) ; 2nd-apron aggregation ban`);
+      const ap1 = `(> afterA${j} ${S.apron1})`, ap2 = `(> afterA${j} ${S.apron2})`;
+      const room = `(<= after${j} ${S.cap + E.ROOM_CUSHION})`;
+      for (let k = 0; k < G; k++) {
+        const og = (p) => `(and (not (= d${p.i} ${j})) (= g${p.i} ${k}))`, ig = (p) => `(and (= d${p.i} ${j}) (= h${p.i} ${k}))`;
+        L.push(`(define-fun o${j}_${k} () Int ${sum(mine.map((p) => `(ite ${og(p)} ${p.s} 0)`))})`);
+        L.push(`(define-fun no${j}_${k} () Int ${sum(mine.map((p) => `(ite ${og(p)} 1 0)`))})`);
+        L.push(`(define-fun i${j}_${k} () Int ${sum(others.map((p) => `(ite ${ig(p)} ${p.s} 0)`))})`);
+        L.push(`(define-fun ni${j}_${k} () Int ${sum(others.map((p) => `(ite ${ig(p)} 1 0)`))})`);
+        const tier = `(or (and (<= i${j}_${k} (+ (* 2 o${j}_${k}) 250000)) (<= i${j}_${k} (+ o${j}_${k} ${E.TPE_BUFFER}))) (<= (* 4 i${j}_${k}) (+ (* 5 o${j}_${k}) 1000000)))`;
+        const fits = `(and (>= no${j}_${k} 1) (ite ${ap1} (<= i${j}_${k} o${j}_${k}) ${tier}))`;
+        const noagg = mine.filter((p) => p.noagg).map(og);
+        const nms = sum(mine.filter((p) => p.ref.ms || p.ref.min).map((p) => `(ite ${og(p)} 1 0)`));
+        const limits = [`(not ${ap2})`];
+        if (noagg.length) limits.push(`(not (or false ${noagg.join(" ")}))`);
+        if (minRule) limits.push(`(not (and (>= no${j}_${k} 3) (< ni${j}_${k} no${j}_${k}) (>= ${nms} 2)))`);
+        L.push(`(assert (or ${room} (= ni${j}_${k} 0) (and ${fits} (or (<= no${j}_${k} 1) (and ${limits.join(" ")}))))) ; group ${k}`);
+      }
       const line = E.hardCapLine(team);
-      if (line) L.push(`(assert (<= after${j} ${line})) ; hard cap`);
+      if (line) L.push(`(assert (<= afterA${j} ${line})) ; hard cap`);
     });
-    P.filter((p) => p.noagg).forEach((p) =>
-      L.push(`(assert (=> (not (= d${p.i} ${p.own})) (<= nout${p.own} 1))) ; ${p.player}: no aggregation yet`));
     L.push(`(define-fun moved () Int ${sum(P.map((p) => `(ite (= d${p.i} ${p.own}) 0 1)`))})`);
     L.push(`(assert (<= moved ${maxMoves}))`);
     L.push(`(declare-const worst Int) (assert (>= worst 0))`);
@@ -119,13 +138,19 @@
         if (r.status === "sat") { best = r; hi = r.worstAll; }
         else { if (r.status !== "unsat") proven = false; lo = mid + 1; }
       }
+      // "proven" only if every step was answered and the search closed: no deal has every team
+      // losing less than `lo` centi-wins, and this one reaches `hi`. The gap is at most 0.1 wins
+      // when proven; values are rounded to 0.01 wins for the solver.
+      if (hi - lo > 10) proven = false;
       const polish = await ask(`(assert (<= worstAll ${hi}))\n(maximize dv0)\n(minimize moved)`, "polish: best for you at that fairness");
       if (polish.status === "sat") best = polish;
       const alts = await alternatives(ask, model, best, `(assert (<= worstAll ${hi + 50}))`, args.alts ?? 3);
-      return { model, log, status: "sat", proven, deal: best, bound: hi, floor: lo, alts };
+      return { model, log, status: "sat", proven, deal: best, bound: hi, floor: lo, gap: hi - lo, alts };
     }
     const tau = Math.round((args.tau ?? 1) * C);
     let r = await ask(`(assert (<= worst ${tau}))\n(maximize dv0)\n(minimize moved)`, `best for you with others losing ≤ ${(tau / C).toFixed(2)} wins`);
+    // z3's optimiser reports sat for the best model it found; it is optimal only if not interrupted
+    if (r.status === "sat" && log[log.length - 1].ms >= (args.stepTimeoutMs || 4000) - 50) proven = false;
     if (r.status !== "sat") {
       const f = await ask(`(assert (<= worst ${tau}))`, "fallback: any deal within that fairness");
       if (f.status !== "sat") return { model, log, status: f.status, proven: f.status === "unsat" };

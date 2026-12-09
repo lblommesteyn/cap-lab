@@ -174,12 +174,12 @@ for (const tm of ["PHX", "MIN"]) {
 
   const mins = [{ player: "A", salary: 2000000, ms: true }, { player: "B", salary: 2000000, ms: true }, { player: "C", salary: 4000000 }];
   const inc = [{ player: "Y", salary: 15000000 }];
-  const before15 = E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }]);
+  const before15 = E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true });
   check("Dec 8: three salaries for one player with two minimum contracts is illegal (6(j)(4)(ii))", before15.findings.some((f) => f.code === "MIN_AGG"), JSON.stringify(before15.findings));
   window.CAP_TODAY = "2026-12-15";
-  check("Dec 15 to the deadline: the same trade is legal", E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }]).legal);
+  check("Dec 15 to the deadline: the same trade is legal", E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true }).legal);
   window.CAP_TODAY = "2026-12-08";
-  check("one minimum contract among three is fine", E.validateTrade([{ abbr: "ATL", outgoing: [mins[0], { ...mins[1], ms: false }, mins[2]], incoming: inc }]).legal);
+  check("one minimum contract among three is fine", E.validateTrade([{ abbr: "ATL", outgoing: [mins[0], { ...mins[1], ms: false }, mins[2]], incoming: inc }], { synthetic: true }).legal);
 
   check("an empty trade is illegal", !E.validateTrade([{ abbr: "ATL", outgoing: [], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [] }]).legal);
   check("the same player twice is illegal", E.validateTrade([{ abbr: "ATL", outgoing: [daniels, daniels], incoming: [randle] }]).findings.some((f) => f.code === "DUPLICATE"));
@@ -199,6 +199,42 @@ for (const tm of ["PHX", "MIN"]) {
     check("6(j)(4)(i): acquired by Dec 16, can be combined again from the day before the deadline", !E.restrictionFor(tm, nm));
     window.CAP_TODAY = "2026-12-08";
   }
+}
+
+
+// ---- third audit (Dec 8): side mode, apron after the trade, minimum-contract choice, integrity ----
+{
+  const z = T("ATL", "Zuby Ejiofor");
+  check("a team with room can absorb a player with nothing going back (side check)", E.sideLegal("BKN", [], [z]));
+  const dump = E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [z] }]);
+  check("...and as a whole trade", dump.legal, JSON.stringify(dump.findings));
+  const sell = E.enumerateSell("ATL", [z], { allowEmpty: true, maxIn: 0 });
+  check("salary-dump search finds partners again", sell.trades.length > 0, String(sell.trades.length));
+
+  const booker = T("PHX", "Devin Booker"), murray = T("PHX", "Dejounte Murray"), mpj = T("BKN", "Michael Porter Jr."), randle = T("BKN", "Julius Randle");
+  const phx = E.validateTrade([{ abbr: "PHX", outgoing: [booker, murray], incoming: [mpj, randle] }]);
+  check("PHX ends under the 1st apron, so it gets expanded matching group by group (Booker/MPJ, Murray/Randle)",
+    !phx.findings.some((f) => ["TRADE_MATCH", "NO_AGG"].includes(f.code)), JSON.stringify(phx.findings));
+
+  const mins = [{ player: "A", salary: 2000000, ms: true }, { player: "B", salary: 2000000, ms: true }, { player: "C", salary: 4000000 }];
+  const inc = [{ player: "D", salary: 13000000 }, { player: "E", salary: 1357763, min: true }, { player: "F", salary: 1357763, min: true }];
+  const r = E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true });
+  check("minimum contracts can join the TPE: 3-for-3 avoids the minimum-aggregation limit", r.legal, JSON.stringify(r.findings));
+
+  const kp = (n) => ({ ...T("OKC", n) });
+  const okcSell = E.enumerateSell("OKC", [kp("Jalen Williams"), kp("Alex Caruso"), kp("Nique Clifford")], { maxIn: 1 });
+  check("selling a package with a recently acquired player is no longer blocked up front", !okcSell.blocked, JSON.stringify(okcSell.blocked));
+
+  check("made-up player rejected", !E.validateTrade([{ abbr: "ATL", outgoing: [{ player: "Made Up Player", salary: 10000000 }], incoming: [] }]).legal);
+  check("real player at a fake salary rejected", !E.validateTrade([{ abbr: "ATL", outgoing: [{ ...T("ATL", "Dyson Daniels"), salary: 1 }], incoming: [] }]).legal);
+  const d = T("ATL", "Dyson Daniels"), m = T("BKN", "Terance Mann");
+  check("player sent to his own team rejected", E.validateTrade([{ abbr: "ATL", outgoing: [d], incoming: [d] }, { abbr: "BKN", outgoing: [m], incoming: [m] }]).findings.some((f) => f.code === "OWN_TEAM"));
+  check("incoming player nobody sends rejected", E.validateTrade([{ abbr: "ATL", outgoing: [d], incoming: [m] }, { abbr: "BKN", outgoing: [], incoming: [d] }]).findings.some((f) => f.code === "NOT_SENT"));
+  check("duplicate team side rejected", E.validateTrade([{ abbr: "ATL", outgoing: [d], incoming: [] }, { abbr: "ATL", outgoing: [], incoming: [d] }]).findings.some((f) => f.code === "DUPLICATE_SIDE"));
+  check("negative salary rejected", E.validateTrade([{ abbr: "ATL", outgoing: [{ salary: -5 }], incoming: [] }], { side: true }).findings.some((f) => f.code === "BAD_SALARY"));
+  window.CAP_TODAY = "2027-07-01";
+  check("dates outside the 2026-27 league year are rejected", E.validateTrade([{ abbr: "ATL", outgoing: [d], incoming: [m] }, { abbr: "BKN", outgoing: [m], incoming: [d] }]).findings.some((f) => f.code === "OUT_OF_SEASON"));
+  window.CAP_TODAY = "2026-12-08";
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

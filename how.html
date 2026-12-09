@@ -16,15 +16,15 @@
 <meta name="twitter:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fonts.css?v=20261208213936">
-<link rel="stylesheet" href="styles.css?v=20261208213936">
-<link rel="stylesheet" href="rg-theme.css?v=20261208213936">
-<link rel="stylesheet" href="how.css?v=20261208213936">
-<link rel="stylesheet" href="mobile.css?v=20261208213936">
-<script src="analytics.js?v=20261208213936" defer></script>
+<link rel="stylesheet" href="fonts.css?v=20261208215323">
+<link rel="stylesheet" href="styles.css?v=20261208215323">
+<link rel="stylesheet" href="rg-theme.css?v=20261208215323">
+<link rel="stylesheet" href="how.css?v=20261208215323">
+<link rel="stylesheet" href="mobile.css?v=20261208215323">
+<script src="analytics.js?v=20261208215323" defer></script>
 </head>
 <body class="tmv">
-<script src="nav.js?v=20261208213936"></script>
+<script src="nav.js?v=20261208215323"></script>
 <main class="how2">
 
 <header class="h-hero">
@@ -76,7 +76,7 @@
       <li><span class="real ok">yes</span>At most 2.75 wins? <em>best deal found, then 2 to 3 different alternatives</em></li>
     </ol>
   </div>
-  <p>Each step is a yes-or-no question. A <b>no</b> is a proof, not a guess, within z3's model of the rules: no deal under that limit passes it. That model is slightly stricter than the full rules: it matches each team's salaries as one pool, while a real trade can also be matched in separate pieces, so a deal that only works when split is out of z3's reach. If a step runs out of time, the result says <i>best found</i> instead of claiming it's the most even. Every deal z3 returns is re-checked by the same rules engine before it's shown.</p>
+  <p>Each step is a yes-or-no question. A <b>no</b> is a proof, not a guess: no legal deal exists under that limit. z3 works with the same rules as the engine, including matching in separate pieces. Values go to z3 rounded to 0.01 wins, so "most even" is exact to within about 0.1 wins. If a step runs out of time, the result says <i>best found</i> instead of claiming it's the most even. Every deal z3 returns is re-checked by the same rules engine before it's shown.</p>
 </section>
 
 <section>
@@ -102,8 +102,8 @@
 </section>
 </main>
 <div class="h-tip" id="hTip" role="tooltip"></div>
-<script src="data.js?v=20261208213936"></script>
-<script src="engine.js?v=20261208213936"></script>
-<script src="how.js?v=20261208213936"></script>
+<script src="data.js?v=20261208215323"></script>
+<script src="engine.js?v=20261208215323"></script>
+<script src="how.js?v=20261208215323"></script>
 </body>
 </html>

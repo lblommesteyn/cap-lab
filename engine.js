@@ -78,7 +78,7 @@ const TRADE_DEADLINE = "2027-02-11";
 // After the deadline a team can trade again once its own season is over (RULES.seasonOver, the
 // day its last game is played); until we know, assume after the Finals. Expiring contracts
 // can't be traded after the deadline at all (8(c)). The new league year starts July 1.
-const TRADES_REOPEN = "2027-06-25", SEASON_END = "2027-07-01";
+const TRADES_REOPEN = "2027-06-25", SEASON_END = "2027-07-01", SEASON_OPEN = "2026-07-01";
 const MIN_AGG_OPEN = "2026-12-15";   // 6(j)(4)(ii) minimum-contract aggregation limit is off from here to the deadline
 function seasonOver(team) {
   const so = window.RULES && window.RULES.seasonOver;
@@ -122,12 +122,15 @@ const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
    The search is exhaustive over set partitions of the outgoing players and assignments of
    incoming players to groups; trades are small. Returns the groups found, or null.
    outs: [{salary, noagg, ms}]  ins: [salary]  opt: {allow, aggBan, noagg, minRule} */
-function findMatching(outs, ins, opt) {
+function findMatching(outs, insIn, opt) {
   const allow = opt.allow;
-  const order = ins.map((v, i) => i).sort((a, b) => ins[b] - ins[a]);
-  const totIn = ins.reduce((a, b) => a + b, 0);
+  // each incoming entry is a salary or {salary, min}; a minimum contract can come in under the
+  // minimum-salary exception or as part of a traded player exception, whichever works (6(i), 6(j))
+  const ins = insIn.map((x) => (typeof x === "number" ? { salary: x, min: false } : { salary: x.salary, min: !!x.min }));
+  const order = ins.map((v, i) => i).sort((a, b) => ins[b].salary - ins[a].salary);
+  const needIn = ins.filter((x) => !x.min).reduce((a, x) => a + x.salary, 0);
   const n = outs.length;
-  if (!ins.length) return [];
+  if (!ins.some((x) => !x.min)) return [];          // everyone can come in under the minimum exception
   if (!n) return null;
   const label = new Array(n).fill(0);
   let found = null;
@@ -139,14 +142,15 @@ function findMatching(outs, ins, opt) {
       B.ok = !B.agg || (!(opt.aggBan) && !(opt.noagg && B.noagg));
       B.room = B.ok ? allow(B.sal) : -1;
     }
-    if (blocks.reduce((a, B) => a + Math.max(0, B.room), 0) < totIn) return false;
+    if (blocks.reduce((a, B) => a + Math.max(0, B.room), 0) < needIn) return false;
     const rec = (t) => {
       if (t === order.length) {
         if (opt.minRule && blocks.some((B) => B.out.length >= 3 && B.in.length && B.in.length < B.out.length && B.ms > 1)) return false;
         found = blocks.filter((B) => B.in.length).map((B) => ({ out: B.out.slice(), in: B.in.slice() }));
         return true;
       }
-      const i = order[t], v = ins[i], seen = new Set();
+      const i = order[t], v = ins[i].salary, seen = new Set();
+      if (ins[i].min && rec(t + 1)) return true;    // minimum-salary exception
       for (const B of blocks) {
         if (B.room < v) continue;
         const key = B.room + "|" + B.out.length + "|" + B.ms + "|" + B.in.length;
@@ -179,44 +183,73 @@ function fitsWithoutAggregation(outSals, inSals, allow) {
   return !!findMatching(outSals.map((s) => ({ salary: s })), inSals, { allow, aggBan: true });
 }
 
-/* Validate a trade. sides = [{abbr, outgoing:[{player,salary}], incomingTotal, incoming?:[players]}].
-   When `incoming` is given, players on minimum contracts (p.min) are acquired with the
-   minimum-salary exception and don't count toward salary matching.
-   Returns {legal, findings:[{sev,code,msg,clause}], perTeam:[{abbr,before,after,tier}]}. */
-function validateTrade(sides) {
+/* Validate a trade. sides = [{abbr, outgoing:[players], incomingTotal | incoming:[players]}].
+   opts.side: check only the listed team's own requirements (used by searches that look at one
+     team at a time); trade-level checks (nobody traded, players changing hands) are skipped.
+   opts.synthetic: allow made-up players (tests). Otherwise every named outgoing player must be
+     on that team's roster with that salary.
+   Returns {legal, findings:[{sev,code,msg,clause}], perTeam:[{abbr,before,after,tier,groups}]}. */
+function rosterEntry(team, p) {
+  const r = window.ROSTERS[team] || [];
+  return r.find((x) => (p.id && x.id ? x.id === p.id : x.player === p.player));
+}
+const pkey = (p) => p.player || p.id;
+function validateTrade(sides, opts = {}) {
   const findings = [], perTeam = [];
   const d = today();
+  const err = (code, abbr, msg, extra = {}) => findings.push({ sev: "error", code, abbr, msg, clause: CLAUSE.RESTRICT, ...extra });
+  if (d < SEASON_OPEN || d >= SEASON_END) err("OUT_OF_SEASON", sides[0] ? sides[0].abbr : "",
+    `Cap Lab models the 2026-27 league year (Jul 1, 2026 to Jun 30, 2027); ${niceDate(d)} ${d.slice(0, 4)} is outside it.`);
   const afterDeadline = d > TRADE_DEADLINE && d < SEASON_END;
   const minRule = !(d >= MIN_AGG_OPEN && d <= TRADE_DEADLINE);      // 6(j)(4)(ii) is off from Dec 15 to the deadline
-  const seen = new Map();
+  // ---- integrity: real players, real salaries, each player once, players actually change hands
+  const seen = new Map(), abbrs = new Set();
   for (const side of sides) {
+    if (abbrs.has(side.abbr)) err("DUPLICATE_SIDE", side.abbr, `${side.abbr} appears twice in this trade.`);
+    abbrs.add(side.abbr);
     for (const p of side.outgoing) {
-      const key = p.id || p.player;
+      if (!Number.isFinite(p.salary) || p.salary < 0) err("BAD_SALARY", side.abbr, `${p.player || "A player"} has an invalid salary.`);
+      if (p.player && !opts.synthetic) {
+        const r = rosterEntry(side.abbr, p);
+        if (!r || Math.abs(r.salary - p.salary) > 1) err("UNKNOWN_PLAYER", side.abbr, `${p.player} is not on ${side.abbr}'s books at that salary.`, { player: p.player });
+      }
+      const key = pkey(p);
       if (!key) continue;
-      if (seen.has(key)) findings.push({ sev: "error", code: "DUPLICATE", abbr: side.abbr, player: p.player,
-        msg: `${p.player} appears more than once in this trade.`, clause: CLAUSE.RESTRICT });
+      if (seen.has(key)) err("DUPLICATE", side.abbr, `${p.player} appears more than once in this trade.`, { player: p.player });
       seen.set(key, side.abbr);
     }
   }
-  if (!sides.some((x) => x.outgoing.length)) {
-    findings.push({ sev: "error", code: "EMPTY", abbr: sides[0] ? sides[0].abbr : "", msg: "Nobody is being traded.", clause: CLAUSE.RESTRICT });
+  if (!opts.side) {
+    if (!sides.some((x) => x.outgoing.length)) err("EMPTY", sides[0] ? sides[0].abbr : "", "Nobody is being traded.");
+    if (sides.length > 1 && sides.every((x) => x.incoming)) {
+      const inn = new Map();
+      for (const side of sides) for (const p of side.incoming) {
+        const key = pkey(p);
+        if (seen.get(key) === side.abbr) err("OWN_TEAM", side.abbr, `${p.player} can't be traded to his own team.`, { player: p.player });
+        else if (!seen.has(key)) err("NOT_SENT", side.abbr, `${p.player} comes in to ${side.abbr} but nobody sends him.`, { player: p.player });
+        if (inn.has(key)) err("DUPLICATE", side.abbr, `${p.player} goes to two teams.`, { player: p.player });
+        inn.set(key, side.abbr);
+      }
+      for (const [key, from] of seen) if (!inn.has(key)) err("NOT_RECEIVED", from, `A player ${from} sends has no destination.`);
+    }
   }
   for (const side of sides) {
     const before = teamSalary(side.abbr), beforeApron = apronSalary(side.abbr);
     const outTot = side.outgoing.reduce((a, p) => a + p.salary, 0);
     const inTot = side.incoming ? side.incoming.reduce((a, p) => a + p.salary, 0) : side.incomingTotal;
     const inMin = side.incoming ? side.incoming.filter((p) => p.min).reduce((a, p) => a + p.salary, 0) : 0;
-    const inMatch = inTot - inMin;            // what salary matching has to cover
-    // incoming salaries that need matching, one entry per player (or one lump if only a total is known)
-    const inSals = side.incoming ? side.incoming.filter((p) => !p.min).map((p) => p.salary) : (inMatch > 0 ? [inMatch] : []);
+    const inMatch = inTot - inMin;            // what salary matching has to cover at most
+    // incoming players for matching (or one lump if only a total is known); minimum contracts may
+    // use the minimum-salary exception or join a traded player exception
+    const inSals = side.incoming ? side.incoming.map((p) => ({ salary: p.salary, min: !!p.min })) : (inMatch > 0 ? [inMatch] : []);
     const after = before - outTot + inTot, afterApron = beforeApron - outTot + inTot;
     perTeam.push({ abbr: side.abbr, before, after, outTot, inTot,
                    tier: tierOf(after), nOut: side.outgoing.length });
 
-    // apron tests use Apron Team Salary after the trade (2(e)(1)). Over the first apron a team gets
-    // only the standard exception at 100% with no $250K (6(j)(3)); being over before but not after
-    // means it took back less than it sent, which always matches, so testing before too changes nothing.
-    const apron1 = beforeApron > S.apron1 || afterApron > S.apron1;
+    // apron tests use Apron Team Salary after the trade (2(e)(1)): a team that ends over the first
+    // apron gets only the standard exception at 100% with no $250K (6(j)(3)). A team over it now
+    // but under it after the trade can use the expanded exception, group by group.
+    const apron1 = afterApron > S.apron1;
     const apron2 = afterApron > S.apron2;
     const absorbs = after <= S.cap + ROOM_CUSHION;     // room exception: end no more than $250K over the cap
     const allow = (o) => (apron1 ? o : matchingCap(o));
@@ -226,6 +259,7 @@ function validateTrade(sides) {
       const r = p.player ? restrictionFor(side.abbr, p.player) : null;
       return { salary: p.salary, ms: !!(p.ms || p.min), noagg: !!(r && r.kind === "noagg"), player: p.player };
     });
+    if (outTot > before || outTot > beforeApron) err("OVER_PAYROLL", side.abbr, `${side.abbr} sends out more salary than it has.`);
     let groups = null;
     if (!absorbs && inSals.length) {
       // add the restrictions one at a time so the error names the rule that actually blocks it
@@ -255,7 +289,8 @@ function validateTrade(sides) {
         break;
       }
     }
-    perTeam[perTeam.length - 1].groups = groups && groups.map((g) => ({ out: g.out.map((i) => side.outgoing[i].player), in: g.in.map((i) => inSals[i]) }));
+    perTeam[perTeam.length - 1].groups = groups && groups.map((g) => ({ out: g.out.map((i) => side.outgoing[i].player),
+      in: g.in.map((i) => (side.incoming ? side.incoming[i].player : inMatch)) }));
     const line = hardCapLine(side.abbr);
     if (line && afterApron > line) {
       findings.push({ sev: "error", code: "HARD_CAP", abbr: side.abbr, line, over: afterApron - line,
@@ -307,7 +342,7 @@ function findAcquisition(abbr, incomingTotal, { maxOut = 4, mustKeep = [] } = {}
   let best = null;
   for (const combo of combosUpTo(roster, maxOut)) {
     const outgoing = combo.map((i) => roster[i]);
-    const r = validateTrade([{ abbr, outgoing, incomingTotal }]);
+    const r = validateTrade([{ abbr, outgoing, incomingTotal }], { side: true });
     if (!r.legal) continue;
     const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
     if (!best || outTot < best.outTot) {
@@ -351,7 +386,7 @@ function sideLegal(team, outgoingSalaries, incoming) {
   // (passing bare numbers made every comparison NaN and every trade "legal").
   const outgoing = outgoingSalaries.map((s) => (typeof s === "number" ? { salary: s } : s));
   // `incoming` is a list of players (so minimum contracts can be exempted) or a plain total
-  return validateTrade([Array.isArray(incoming) ? { abbr: team, outgoing, incoming } : { abbr: team, outgoing, incomingTotal: incoming }]).legal;
+  return validateTrade([Array.isArray(incoming) ? { abbr: team, outgoing, incoming } : { abbr: team, outgoing, incomingTotal: incoming }], { side: true }).legal;
 }
 
 /* Full check of one package: legal for the acquirer AND every source team
@@ -398,19 +433,20 @@ function enumerateAcquire(acq, targets, opts = {}) {
     const outgoing = combo.map((i) => roster[i]);
     const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
     if (!sideLegal(acq, outgoing, targets)) continue;                        // acquirer's side
-    let routing = null;
-    if (sources.length === 1) {
-      const B = sources[0];
-      if (sideLegal(B, srcTargets[B], outgoing)) routing = { [B]: outgoing };
-    } else {
-      routing = assignToSources(outgoing, sources, srcTargets);
+    // every legal routing of the package between the source teams; keep the most even one
+    const routings = sources.length === 1
+      ? (sideLegal(sources[0], srcTargets[sources[0]], outgoing) ? [{ [sources[0]]: outgoing }] : [])
+      : [...routingsToSources(outgoing, sources, srcTargets)];
+    if (!routings.length) continue;
+    let best = null;
+    for (const routing of routings) {
+      // value change (wins, rest of season) for every team in the deal
+      const delta = { [acq]: vIn - outgoing.reduce((a, p) => a + valOf(p), 0) };
+      for (const s of sources) delta[s] = routing[s].reduce((a, p) => a + valOf(p), 0) - srcTargets[s].reduce((a, p) => a + valOf(p), 0);
+      const fairness = Math.max(...Object.values(delta).map(Math.abs));
+      if (!best || fairness < best.fairness) best = { routing, delta, fairness };
     }
-    if (!routing) continue;
-    // value change (wins, rest of season) for every team in the deal
-    const delta = { [acq]: vIn - outgoing.reduce((a, p) => a + valOf(p), 0) };
-    for (const s of sources) delta[s] = routing[s].reduce((a, p) => a + valOf(p), 0) - srcTargets[s].reduce((a, p) => a + valOf(p), 0);
-    const fairness = Math.max(...Object.values(delta).map(Math.abs));
-    trades.push({ outgoing, outTot, routing, multi: sources.length > 1, delta, fairness });
+    trades.push({ outgoing, outTot, routing: best.routing, routings: routings.length, multi: sources.length > 1, delta: best.delta, fairness: best.fairness });
   }
   const by = {
     fair: (a, b) => a.fairness - b.fairness || a.outgoing.length - b.outgoing.length,
@@ -421,7 +457,9 @@ function enumerateAcquire(acq, targets, opts = {}) {
   trades.sort(by[sort] || by.fair);
   return { trades, sources, totalIn, vIn, excluded };
 }
-function assignToSources(outgoing, sources, srcTargets) {
+/* Every legal way to split `outgoing` between the source teams (each source must take a legal
+   package for the targets it sends). Yields routings; callers pick the one they want. */
+function* routingsToSources(outgoing, sources, srcTargets) {
   const n = outgoing.length, k = sources.length, total = Math.pow(k, n);
   for (let mask = 0; mask < total; mask++) {
     const assign = {}; sources.forEach((s) => assign[s] = []);
@@ -431,8 +469,11 @@ function assignToSources(outgoing, sources, srcTargets) {
     for (const s of sources) {
       if (!sideLegal(s, srcTargets[s], assign[s])) { ok = false; break; }
     }
-    if (ok) return assign;
+    if (ok) yield assign;
   }
+}
+function assignToSources(outgoing, sources, srcTargets) {
+  for (const a of routingsToSources(outgoing, sources, srcTargets)) return a;
   return null;
 }
 
@@ -508,7 +549,9 @@ const sumVal = (ps) => ps.reduce((a, p) => a + valOf(p), 0);
 function enumerateSell(team, outgoing, opts = {}) {
   const maxIn = opts.maxIn ?? 2, allowEmpty = !!opts.allowEmpty, sort = opts.sort || "gain", tol = opts.tol ?? 0.5;
   if (!outgoing.length) return { trades: [] };
-  const blocked = outgoing.map((p) => ({ p, r: restrictionFor(team, p.player) })).filter((x) => x.r && (x.r.kind === "ban" || outgoing.length > 1));
+  // only outright bans block here; whether a recently acquired player's salary has to be
+  // combined depends on what comes back, which findMatching decides per deal
+  const blocked = outgoing.map((p) => ({ p, r: restrictionFor(team, p.player) })).filter((x) => x.r && x.r.kind === "ban");
   if (blocked.length) return { trades: [], blocked: blocked.map((x) => ({ player: x.p.player, until: x.r.until, why: x.r.why, kind: x.r.kind })) };
   const outTot = sumSal(outgoing), outVal = sumVal(outgoing);
   const before = teamSalary(team), trades = [];
@@ -571,11 +614,16 @@ function enumerateUnder(team, line, opts = {}) {
         opts2.push({ partner: B, outgoing: out, incoming: inc, outTot, inTot, saved: outTot - inTot, cost: gain });
       }
     }
-    // Pareto frontier: more salary shed for fewer wins lost
+    // For each partner, keep the deals not beaten on both salary shed and wins lost. Fronts are
+    // per partner because a two-leg deal needs two different partners: a deal beaten by one with
+    // the same partner as the other leg could still be the best choice. Nothing is truncated.
     opts2.sort((x, y) => x.cost - y.cost || y.saved - x.saved);
-    const front = []; let bestSaved = -1;
-    for (const o of opts2) if (o.saved > bestSaved + 1) { front.push(o); bestSaved = o.saved; }
-    if (front.length) subsets.push({ idx: new Set(oc), front: front.slice(-14) });
+    const front = [], bestByPartner = {};
+    for (const o of opts2) {
+      const b = bestByPartner[o.partner] ?? -1;
+      if (o.saved > b + 1) { front.push(o); bestByPartner[o.partner] = o.saved; }
+    }
+    if (front.length) subsets.push({ idx: new Set(oc), front, maxSaved: Math.max(...front.map((o) => o.saved)) });
   }
   // 2. one leg or two legs (different partners, disjoint players) that reach the line
   const found = [];
@@ -592,9 +640,19 @@ function enumerateUnder(team, line, opts = {}) {
   for (let i = 0; i < subsets.length; i++) for (let j = i + 1; j < subsets.length; j++) {
     const A = subsets[i], B = subsets[j];
     if ([...A.idx].some((x) => B.idx.has(x))) continue;
-    const maxA = A.front[A.front.length - 1].saved, maxB = B.front[B.front.length - 1].saved;
-    if (maxA + maxB < need) { if (!closest || maxA + maxB > closest.saved) consider([A.front[A.front.length - 1], B.front[B.front.length - 1]].filter((x, k, arr) => k === 0 || x.partner !== arr[0].partner)); continue; }
-    for (const a of A.front) for (const b of B.front) if (a.partner !== b.partner && a.saved + b.saved >= need) consider([a, b]);
+    if (A.maxSaved + B.maxSaved < need) {
+      if (!closest || A.maxSaved + B.maxSaved > closest.saved) {
+        const a = A.front.find((x) => x.saved === A.maxSaved), b = B.front.filter((x) => x.partner !== a.partner).sort((x, y) => y.saved - x.saved)[0];
+        consider(b ? [a, b] : [a]);
+      }
+      continue;
+    }
+    // B's legs by salary shed, so the inner loop stops once a leg can't reach the line
+    const Bs = B.sorted || (B.sorted = B.front.slice().sort((x, y) => y.saved - x.saved));
+    for (const a of A.front) for (const b of Bs) {
+      if (a.saved + b.saved < need) break;
+      if (a.partner !== b.partner) consider([a, b]);
+    }
   }
   const shape = (legs) => {
     const outTot = legs.reduce((a, l) => a + l.outTot, 0), inTot = legs.reduce((a, l) => a + l.inTot, 0), after = before - outTot + inTot;
@@ -607,7 +665,7 @@ function enumerateUnder(team, line, opts = {}) {
   // the closest attempt may reach the line on paper and still break a rule for this team (e.g. 2nd-apron aggregation)
   const why = (legs) => {
     const out = legs.flatMap((l) => l.outgoing), inTot = legs.reduce((a, l) => a + l.inTot, 0);
-    return validateTrade([{ abbr: team, outgoing: out, incoming: legs.flatMap((l) => l.incoming) }]).findings.filter((f) => f.sev === "error");
+    return validateTrade([{ abbr: team, outgoing: out, incoming: legs.flatMap((l) => l.incoming) }], { side: true }).findings.filter((f) => f.sev === "error");
   };
   return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
