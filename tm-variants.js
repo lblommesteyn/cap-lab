@@ -6,6 +6,20 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 /* ---------------- shared state ---------------- */
 const EXAMPLE = { teams: ["ATL", "BKN"], send: { "ATL|Jalen Johnson": "BKN", "BKN|Terance Mann": "ATL", "BKN|Egor Dëmin": "ATL", "BKN|Danny Wolf": "ATL" } };
 let ST = JSON.parse(localStorage.getItem("tmv-state") || "null") || structuredClone(EXAMPLE);
+/* a shared link (#t=...) opens that exact trade */
+let SHARED_NOTE = "";
+function openShared() {
+  const m = location.hash.match(/[#&]t=([^&]*)/);
+  if (!m) return false;
+  const d = window.SHARE && SHARE.decode(m[1]);
+  if (d) {
+    ST = d.st;
+    SHARED_NOTE = d.dropped.length ? `Opened a shared trade. ${d.dropped.join(", ")} ${d.dropped.length > 1 ? "are" : "is"} no longer on that roster, so ${d.dropped.length > 1 ? "they were" : "he was"} left out.` : "Opened a shared trade.";
+    window.capTrack && capTrack("share_link_opened", { teams: ST.teams.join(","), dropped: d.dropped.length });
+  } else SHARED_NOTE = "That share link is broken or out of date, so your last trade is shown instead.";
+  return true;
+}
+openShared();
 const save = () => localStorage.setItem("tmv-state", JSON.stringify(ST));
 const k = (t, p) => t + "|" + p;
 const P = (key) => { const [t, n] = key.split("|"); return { team: t, ...R[t].find((x) => x.player === n) }; };
@@ -291,13 +305,14 @@ const VIEWS = {
   d: [viewD, wireD, "Drag a player onto another team to send him there (on a phone, use the menu on each card)."],
 };
 let V = (location.hash.match(/v=([abcd])/) || [])[1] || "a";
-function changed() { save(); render(); }
+function changed() { save(); SHARED_NOTE = ""; if (/[#&]t=/.test(location.hash)) history.replaceState(null, "", "#v=" + V); render(); }
 function render(keepFocus) {
   const root = $("#vroot"), A = analyze();
   const [view, wire, blurb] = VIEWS[V];
   const pos = keepFocus && document.activeElement?.id === "bq" ? document.activeElement.selectionStart : null;
   root.className = "v-" + V;
-  root.innerHTML = view(A);
+  const share = A.active ? `<div class="shr-bar">${SHARED_NOTE ? `<span class="shr-opened">${esc(SHARED_NOTE)}</span>` : ""}${SHARE.button(ST, "machine", "Share this trade")}</div>` : (SHARED_NOTE ? `<div class="shr-bar"><span class="shr-opened">${esc(SHARED_NOTE)}</span></div>` : "");
+  root.innerHTML = share + view(A) + (A.active ? SHARE.futureTable(ST) : "");
   $("#vblurb").textContent = blurb;
   wireCommon(root); wire && wire(root);
   if (pos !== null) { const q = $("#bq"); q.focus(); q.setSelectionRange(pos, pos); }
@@ -307,4 +322,4 @@ document.querySelectorAll("#vtabs button").forEach((b) => (b.onclick = () => { V
 $("#vExample").onclick = () => { ST = structuredClone(EXAMPLE); changed(); };
 $("#vReset").onclick = () => { ST = { teams: ST.teams.slice(0, 2), send: {} }; changed(); };
 render();
-addEventListener("hashchange", () => { const m = location.hash.match(/v=([abcd])/); if (m && m[1] !== V) { V = m[1]; cOpen = null; render(); } });
+addEventListener("hashchange", () => { if (openShared()) { cOpen = null; render(); return; } const m = location.hash.match(/v=([abcd])/); if (m && m[1] !== V) { V = m[1]; cOpen = null; render(); } });

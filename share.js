@@ -1,0 +1,233 @@
+/* Sharing a trade: a link that reopens it in the Trade Machine, a PNG card, a
+   pre-filled post on X, and each team's salary change in future seasons.
+   A trade is the Trade Machine's state: { teams: [abbr], send: { "TEAM|Player": destAbbr } }. */
+(function () {
+  const E = () => window.ENG, R = () => window.ROSTERS;
+  const SEASON0 = 2026, NSEASONS = 6;
+  const season = (i) => `${SEASON0 + i}-${String(SEASON0 + i + 1).slice(2)}`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const find = (team, name) => (R()[team] || []).find((p) => p.player === name);
+
+  /* ---------- link encoding: base64url of a compact JSON ---------- */
+  const b64u = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64u = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+  function encode(st) {
+    const moves = Object.entries(st.send).map(([key, to]) => { const i = key.indexOf("|"); return [key.slice(0, i), key.slice(i + 1), to]; });
+    return b64u(JSON.stringify({ t: st.teams, m: moves }));
+  }
+  /* Returns { st, dropped } or null. Unknown teams make it null; players no longer on
+     that roster (traded, waived) are dropped and reported, so an old link still opens. */
+  function decode(str) {
+    let o;
+    try { o = JSON.parse(unb64u(String(str))); } catch (e) { return null; }
+    if (!o || !Array.isArray(o.t) || !Array.isArray(o.m)) return null;
+    const teams = [...new Set(o.t)];
+    if (teams.length < 2 || teams.length > 4 || !teams.every((t) => typeof t === "string" && R()[t])) return null;
+    const send = {}, dropped = [];
+    for (const mv of o.m) {
+      if (!Array.isArray(mv) || mv.length !== 3) return null;
+      const [from, name, to] = mv.map(String);
+      if (!teams.includes(from) || !teams.includes(to) || from === to) return null;
+      if (!find(from, name)) { dropped.push(name); continue; }
+      send[from + "|" + name] = to;
+    }
+    return { st: { teams, send }, dropped };
+  }
+  const base = () => location.href.replace(/[#?].*$/, "").replace(/[^/]*$/, "");
+  const link = (st) => base() + "machine.html#t=" + encode(st);
+
+  /* ---------- who gets what ---------- */
+  function sides(st) {
+    return st.teams.map((t) => {
+      const gets = [], sends = [];
+      for (const [key, to] of Object.entries(st.send)) {
+        const i = key.indexOf("|"), from = key.slice(0, i), name = key.slice(i + 1), p = find(from, name);
+        if (!p) continue;
+        if (to === t) gets.push({ team: from, ...p });
+        if (from === t) sends.push({ team: from, ...p, to });
+      }
+      return { team: t, gets, sends };
+    }).filter((s) => s.gets.length || s.sends.length);
+  }
+  function verdict(st) {
+    const v = E().validateTrade(st.teams.map((t) => ({
+      abbr: t,
+      outgoing: Object.keys(st.send).filter((k) => k.startsWith(t + "|")).map((k) => ({ team: t, ...find(t, k.slice(t.length + 1)) })),
+      incoming: Object.keys(st.send).filter((k) => st.send[k] === t).map((k) => { const f = k.slice(0, k.indexOf("|")); return { team: f, ...find(f, k.slice(f.length + 1)) }; }),
+    })).filter((s) => s.outgoing.length || s.incoming.length));
+    return { legal: v.legal, errors: v.findings.filter((f) => f.sev === "error") };
+  }
+
+  /* ---------- future seasons: salary in minus salary out, per team ---------- */
+  const yrsOf = (p) => (p.yrs && p.yrs.length ? p.yrs : [p.salary]);
+  const optAt = (p, i) => (i > 0 && p.opt && (p.opt[i] === "P" || p.opt[i] === "T") ? p.opt[i] : "");   // this season's options are already decided
+  function future(st) {
+    return sides(st).map((s) => {
+      const net = Array(NSEASONS).fill(0), inn = Array(NSEASONS).fill(0), out = Array(NSEASONS).fill(0);
+      for (const p of s.gets) yrsOf(p).forEach((y, i) => { if (i < NSEASONS) { inn[i] += y; net[i] += y; } });
+      for (const p of s.sends) yrsOf(p).forEach((y, i) => { if (i < NSEASONS) { out[i] += y; net[i] -= y; } });
+      return { team: s.team, net, inn, out, gets: s.gets, sends: s.sends };
+    });
+  }
+  const lastSeason = (rows) => {
+    let last = 0;
+    for (const r of rows) for (const p of [...r.gets, ...r.sends]) last = Math.max(last, yrsOf(p).length - 1);
+    return Math.min(last, NSEASONS - 1);
+  };
+  const m1 = (x) => (Math.abs(x) < 5e4 ? "--" : (x < 0 ? "−" : "+") + "$" + (Math.abs(x) / 1e6).toFixed(1) + "M");
+  function futureTable(st) {
+    const rows = future(st);
+    if (!rows.length) return "";
+    const n = lastSeason(rows) + 1;
+    const cell = (p, i) => {
+      const y = yrsOf(p)[i];
+      return y == null ? `<td class="num fz-none">--</td>` : `<td class="num">$${(y / 1e6).toFixed(1)}M${optAt(p, i) ? `<sup title="${optAt(p, i) === "P" ? "player" : "team"} option">${optAt(p, i)}</sup>` : ""}</td>`;
+    };
+    const body = rows.map((r) => `<tbody>
+      <tr class="fz-team"><th>${r.team}</th>${r.net.slice(0, n).map((x) => `<td class="num ${x > 5e4 ? "fz-up" : x < -5e4 ? "fz-down" : ""}"><b>${m1(x)}</b></td>`).join("")}</tr>
+      ${r.gets.map((p) => `<tr><td class="fz-p">+ ${esc(p.player)} <small>from ${p.team}</small></td>${Array.from({ length: n }, (_, i) => cell(p, i)).join("")}</tr>`).join("")}
+      ${r.sends.map((p) => `<tr class="fz-out"><td class="fz-p">− ${esc(p.player)} <small>to ${p.to}</small></td>${Array.from({ length: n }, (_, i) => cell(p, i)).join("")}</tr>`).join("")}
+    </tbody>`).join("");
+    return `<section class="fz"><div class="fz-h"><b>Future money</b><small>each team's salary change by season if this trade happens. P / T = player / team option.</small></div>
+      <div class="fz-scroll"><table class="fz-t"><thead><tr><th></th>${Array.from({ length: n }, (_, i) => `<th class="num">${season(i)}</th>`).join("")}</tr></thead>${body}</table></div></section>`;
+  }
+
+  /* ---------- text for a post ---------- */
+  function summary(st) {
+    const s = sides(st), v = verdict(st);
+    const lines = s.filter((x) => x.gets.length).map((x) => `${x.team} gets ${x.gets.map((p) => p.player).join(", ")}`);
+    const tail = v.legal ? "Legal under the 2026-27 CBA." : "Not legal yet under the 2026-27 CBA.";
+    let txt = lines.join("\n") + "\n\n" + tail + " Checked on Cap Lab:";
+    // X counts any link as 23 characters; keep the post under 280
+    while (txt.length + 24 > 280 && lines.length) { lines[lines.length - 1] = lines[lines.length - 1].replace(/, [^,]*$/, " + more"); txt = lines.join("\n") + "\n\n" + tail + " Checked on Cap Lab:"; if (!/,/.test(lines.join(""))) break; }
+    return txt.slice(0, 255);
+  }
+  const xIntent = (st) => "https://x.com/intent/post?text=" + encodeURIComponent(summary(st)) + "&url=" + encodeURIComponent(link(st));
+
+  /* ---------- PNG card (1200x675, the 16:9 X shows uncropped) ---------- */
+  async function card(st) {
+    const W = 1200, H = 675, c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    try { await document.fonts.ready; } catch (e) {}
+    const F = (w, s) => `${w} ${s}px Inter, system-ui, -apple-system, Segoe UI, sans-serif`;
+    const s = sides(st), v = verdict(st), fut = future(st);
+    g.fillStyle = "#eceef2"; g.fillRect(0, 0, W, H);
+    // header
+    g.fillStyle = "#1b1f2b"; g.font = F(800, 30); g.fillText("Cap Lab", 56, 74);
+    g.fillStyle = "#6b7180"; g.font = F(500, 20); g.fillText("NBA trade check · 2026-27 rules", 196, 74);
+    const badge = v.legal ? "LEGAL" : "NOT LEGAL";
+    g.font = F(800, 20); const bw = g.measureText(badge).width + 36;
+    g.fillStyle = v.legal ? "#17a673" : "#e0483e"; roundRect(g, W - 56 - bw, 46, bw, 40, 20); g.fill();
+    g.fillStyle = "#fff"; g.fillText(badge, W - 56 - bw + 18, 73);
+    // team columns: who each team gets, then its salary change in every season the deal touches
+    const cols = s.filter((x) => x.gets.length || x.sends.length), gap = 20, small = cols.length >= 4;
+    const cw = (W - 112 - gap * (cols.length - 1)) / Math.max(1, cols.length);
+    const last = lastSeason(fut), seasons = Array.from({ length: last + 1 }, (_, i) => i);
+    const maxRows = 4, rowsUsed = Math.min(maxRows, Math.max(1, ...cols.map((x) => x.gets.length)));
+    const listH = 70 + rowsUsed * 60 + (cols.some((x) => x.gets.length > maxRows) ? 26 : 0);
+    const futH = 40 + seasons.length * 26, ch = Math.min(H - 116 - 120, listH + futH + 24), top = Math.round(110 + (H - 110 - 120 - ch) / 2);
+    cols.forEach((x, i) => {
+      const x0 = 56 + i * (cw + gap);
+      g.fillStyle = "#fff"; roundRect(g, x0, top, cw, ch, 18); g.fill();
+      g.fillStyle = "#1b1f2b"; g.font = F(800, 28); g.fillText(x.team + " gets", x0 + 24, top + 48);
+      let y = top + 92;
+      x.gets.slice(0, maxRows).forEach((p) => {
+        g.fillStyle = "#edf1fe"; g.beginPath(); g.arc(x0 + 44, y - 8, 20, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#3d63d9"; g.font = F(700, 15); g.textAlign = "center"; g.fillText(E().initials(p.player), x0 + 44, y - 3); g.textAlign = "left";
+        g.fillStyle = "#1b1f2b"; g.font = F(700, small ? 18 : 21); g.fillText(fit(g, p.player, cw - 96), x0 + 76, y - 6);
+        const n = yrsOf(p).length;
+        g.fillStyle = "#6b7180"; g.font = F(500, small ? 14 : 16);
+        g.fillText(fit(g, small ? `${E().fmtM(p.salary)} · ${n === 1 ? "expiring" : n + " yrs"}` : `${E().fmtM(p.salary)} · ${n === 1 ? "expiring" : n + " yrs left"} · from ${p.team}`, cw - 96), x0 + 76, y + 16);
+        y += 60;
+      });
+      if (x.gets.length > maxRows) { g.fillStyle = "#6b7180"; g.font = F(600, 17); g.fillText(`+ ${x.gets.length - maxRows} more`, x0 + 76, y - 12); }
+      if (!x.gets.length) { g.fillStyle = "#9ba1ad"; g.font = F(500, 18); g.fillText("nobody back (salary dump)", x0 + 24, y - 6); }
+      // salary change by season
+      const f = fut.find((r) => r.team === x.team), fy = top + listH;
+      g.fillStyle = "#f4f5f8"; roundRect(g, x0 + 16, fy, cw - 32, futH, 12); g.fill();
+      g.font = F(600, 14); g.fillStyle = "#6b7180"; g.fillText("Salary change", x0 + 32, fy + 24);
+      seasons.forEach((si, k) => {
+        const ry = fy + 50 + k * 26, val = f ? f.net[si] : 0;
+        g.font = F(500, 15); g.fillStyle = "#6b7180"; g.fillText(season(si), x0 + 32, ry);
+        g.font = F(800, 17); g.fillStyle = val > 5e4 ? "#c2410c" : val < -5e4 ? "#17a673" : "#9ba1ad";
+        g.textAlign = "right"; g.fillText(m1(val), x0 + cw - 32, ry); g.textAlign = "left";
+      });
+    });
+    // footer
+    g.fillStyle = "#6b7180"; g.font = F(500, 18);
+    const why = v.legal ? "Every team is within its salary-matching limit, aprons and hard caps." : "Blocked: " + [...new Set(v.errors.map(shortWhy))].join("; ") + ".";
+    g.fillText(fit(g, why, W - 112), 56, H - 74);
+    g.fillStyle = "#1b1f2b"; g.font = F(700, 18); g.fillText("lblommesteyn.github.io/cap-lab", 56, H - 42);
+    return new Promise((res) => c.toBlob(res, "image/png"));
+  }
+  const shortWhy = (e) => ({
+    TRADE_MATCH: `${e.abbr} takes in more salary than it can match`, AGGREGATION: `${e.abbr} can't combine salaries`, HARD_CAP: `${e.abbr} would go over its hard cap`,
+    RESTRICTED: `${e.player || "a player"} can't be traded yet`, NO_AGG: `${e.player || "a player"} has to be traded alone`,
+  }[e.code] || e.msg);
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function fit(g, s, w) { if (g.measureText(s).width <= w) return s; while (s.length > 1 && g.measureText(s + "…").width > w) s = s.slice(0, -1); return s + "…"; }
+
+  /* ---------- share sheet ---------- */
+  const track = (name, props) => window.capTrack && window.capTrack(name, props);
+  async function open(st, from) {
+    close();
+    const url = link(st), d = document.createElement("div");
+    d.className = "shr-back";
+    d.innerHTML = `<div class="shr" role="dialog" aria-label="Share this trade">
+      <div class="shr-h"><b>Share this trade</b><button class="shr-x" aria-label="Close">×</button></div>
+      <div class="shr-img"><span class="muted">Drawing the card…</span></div>
+      <div class="shr-row">
+        <a class="btn primary shr-xpost" href="${esc(xIntent(st))}" target="_blank" rel="noopener">Post on X</a>
+        <button class="btn shr-copy">Copy link</button>
+        <button class="btn shr-save">Save image</button>
+        ${navigator.share ? `<button class="btn shr-native">More…</button>` : ""}
+      </div>
+      <input class="shr-url" readonly value="${esc(url)}">
+      <p class="shr-note">The link reopens this exact trade in the Trade Machine. Attach the image to your post so people see the deal without clicking.</p></div>`;
+    document.body.appendChild(d);
+    track("share_opened", { from });
+    const blob = await card(st), file = new File([blob], "cap-lab-trade.png", { type: "image/png" }), obj = URL.createObjectURL(blob);
+    d.querySelector(".shr-img").innerHTML = `<img src="${obj}" alt="Trade card">`;
+    d.onclick = (e) => { if (e.target === d || e.target.closest(".shr-x")) close(); };
+    d.querySelector(".shr-xpost").onclick = () => track("share_x", { from });
+    d.querySelector(".shr-copy").onclick = async (e) => {
+      try { await navigator.clipboard.writeText(url); } catch (err) { const i = d.querySelector(".shr-url"); i.select(); document.execCommand("copy"); }
+      e.target.textContent = "Copied"; track("share_link_copied", { from });
+    };
+    d.querySelector(".shr-save").onclick = () => { const a = document.createElement("a"); a.href = obj; a.download = "cap-lab-trade.png"; a.click(); track("share_image_saved", { from }); };
+    const nat = d.querySelector(".shr-native");
+    if (nat) nat.onclick = async () => {
+      const data = { title: "Cap Lab trade", text: summary(st), url };
+      try { await navigator.share(navigator.canShare && navigator.canShare({ files: [file] }) ? { ...data, files: [file] } : data); track("share_native", { from }); } catch (e) {}
+    };
+    addEventListener("keydown", escKey);
+  }
+  function escKey(e) { if (e.key === "Escape") close(); }
+  function close() { document.querySelector(".shr-back")?.remove(); removeEventListener("keydown", escKey); }
+
+  /* a solver deal (acquirer sends `outgoing`, routed to source teams) as Trade Machine state */
+  function fromSolver(acq, targets, routing) {
+    const send = {};
+    targets.forEach((p) => (send[p.team + "|" + p.player] = acq));
+    Object.entries(routing).forEach(([to, ps]) => ps.forEach((p) => (send[acq + "|" + p.player] = to)));
+    return { teams: [acq, ...new Set(targets.map((p) => p.team))], send };
+  }
+  /* a z3 deal: moves [{from, to, p: {ref}}] */
+  function fromMoves(teams, moves) {
+    const send = {};
+    moves.forEach((m) => (send[m.from + "|" + m.p.ref.player] = m.to));
+    return { teams: teams.filter((t) => moves.some((m) => m.from === t || m.to === t)), send };
+  }
+  const button = (st, from, label = "Share") => `<button class="btn shr-btn" data-share="${esc(encode(st))}" data-from="${esc(from)}">${label}</button>`;
+  // one delegated handler for every share button on the page
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-share]");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = decode(b.dataset.share);
+    if (d) open(d.st, b.dataset.from || "page");
+  }, true);
+
+  window.SHARE = { encode, decode, link, sides, verdict, future, futureTable, summary, xIntent, card, open, close, fromSolver, fromMoves, button, season };
+})();

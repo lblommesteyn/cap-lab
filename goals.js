@@ -48,6 +48,19 @@ const futureNote = (outs, ins) => {
   return Math.abs(d) < 5e5 ? "" : `<span class="fnote">${d > 0 ? "sheds" : "adds"} ${E.fmtM(Math.abs(d))} across all contract years</span>`;
 };
 
+/* a goal result as Trade Machine state, for sharing */
+const sellSt = (team, outs, t) => {
+  const send = {};
+  outs.forEach((p) => (send[team + "|" + p.player] = t.partner));
+  t.incoming.forEach((p) => (send[t.partner + "|" + p.player] = team));
+  return { teams: [team, t.partner], send };
+};
+const underSt = (t) => {
+  const send = {};
+  t.legs.forEach((l) => { l.outgoing.forEach((p) => (send[G.team + "|" + p.player] = l.partner)); l.incoming.forEach((p) => (send[l.partner + "|" + p.player] = G.team)); });
+  return { teams: [G.team, ...t.legs.map((l) => l.partner)], send };
+};
+
 /* ======================= SELL ======================= */
 function viewSell() {
   const outs = playersOf(G.sell), team = outs[0]?.team;
@@ -76,7 +89,7 @@ function offerCard(team, outs, g, mode) {
         <div><label>${team} payroll</label><b>${plusMoney(-t.saved)}</b></div>
         ${t.taxSaved > 1e5 ? `<div><label>tax saved</label><b class="g">${E.fmtM(t.taxSaved)}</b></div>` : ""}
       </div>${futureNote(outs, t.incoming)}
-      ${flagsFor([{ team: t.partner, players: t.incoming, gets: outs }])}</div>`;
+      ${flagsFor([{ team: t.partner, players: t.incoming, gets: outs }])}<div class="shr-inline">${SHARE.button(sellSt(team, outs, t), "goal-" + mode)}</div></div>`;
   return `<div class="ocard"><div class="oc-h"><b>${best.partner}</b>${realTag(best.fairness)}<small>${E.fmtM(E.teamSalary(best.partner))} payroll · ${E.TIER_LABEL[E.tierOf(E.teamSalary(best.partner))]}</small></div>
     ${line(best)}${more.length ? (open ? more.map(line).join("") : "") + `<button class="more" data-gopen="${best.partner}">${open ? "fewer" : `${g.length - 1} more ${best.partner} offer${g.length > 2 ? "s" : ""}`}</button>` : ""}</div>`;
 }
@@ -130,7 +143,7 @@ function underCard(t, i, u) {
   return `<div class="ocard"><div class="oc-h"><b>${t.legs.length > 1 ? "Three-team deal" : "Two-team deal"}</b>${notLegal}<small>${G.team} ${dW(-t.cost)} · payroll ${E.fmtM(t.after)} · ${t.after > u.L + 0.5 ? E.fmtM(t.after - u.L) + " still over" : E.fmtM(u.L - t.after) + " under"}</small>
       ${t.taxSaved > 1e5 && !notLegal ? `<span class="real ok">saves ~${E.fmtM(t.taxSaved)} in tax</span>` : ""}</div>
     <div class="legs">${legs}</div>${futureNote(t.legs.flatMap((l) => l.outgoing), t.legs.flatMap((l) => l.incoming))}
-    ${flagsFor(t.legs.map((l) => ({ team: l.partner, players: l.incoming, gets: l.outgoing })))}</div>`;
+    ${flagsFor(t.legs.map((l) => ({ team: l.partner, players: l.incoming, gets: l.outgoing })))}${notLegal ? "" : `<div class="shr-inline">${SHARE.button(underSt(t), "goal-under")}</div>`}</div>`;
 }
 
 const GOAL_VIEWS = {
