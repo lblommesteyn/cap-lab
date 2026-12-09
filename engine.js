@@ -260,9 +260,14 @@ function validateTrade(sidesIn, opts = {}) {
       seen.set(key, side.abbr);
     }
   }
+  for (const side of sides) if (!window.ROSTERS[side.abbr]) err("UNKNOWN_TEAM", side.abbr, `${side.abbr} is not an NBA team.`);
   if (!opts.side) {
+    // a whole trade: at least two teams, every team lists who it gets, and every player sent
+    // goes to exactly one other team in the trade (single-team what-ifs use { side: true })
     if (!sides.some((x) => x.outgoing.length)) err("EMPTY", sides[0] ? sides[0].abbr : "", "Nobody is being traded.");
-    if (sides.length > 1 && sides.every((x) => x.incoming)) {
+    if (sides.length < 2) err("ONE_TEAM", sides[0] ? sides[0].abbr : "", "A trade needs at least two teams.");
+    if (!sides.every((x) => Array.isArray(x.incoming))) err("INCOMPLETE", sides[0] ? sides[0].abbr : "", "Every team in a trade must list the players it gets.");
+    else {
       const inn = new Map();
       for (const side of sides) for (const p of side.incoming) {
         const key = pkey(p);

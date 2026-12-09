@@ -92,7 +92,7 @@ check("tax: $10M over, repeater = $30.984M (+$2 per dollar)", Math.abs(E.taxBill
 check("tax: zero under the line", E.taxBill(E.S.tax - 1, true) === 0);
 const sell = E.enumerateSell("ATL", [jj], { maxIn: 2 });
 check("sell: every result legal on both sides", sell.trades.length > 0 && sell.trades.every((t) =>
-  E.validateTrade([{ abbr: "ATL", outgoing: [jj], incomingTotal: t.inTot }, { abbr: t.partner, outgoing: t.incoming, incomingTotal: jj.salary }]).legal));
+  E.validateTrade([{ abbr: "ATL", outgoing: [jj], incoming: t.incoming }, { abbr: t.partner, outgoing: t.incoming, incoming: [jj] }]).legal));
 check("sell: partner never loses more than 0.5W", sell.trades.every((t) => t.delta[t.partner] >= -0.5 - 1e-9));
 check("sell: no other team's cornerstone comes back", sell.trades.every((t) => t.incoming.every((p) => !E.isCore(t.partner, p))));
 check("keepReason: Boozer (No. 3 pick 2026) is off limits", E.isCore("MEM", T("MEM", "Cameron Boozer")));
@@ -174,12 +174,12 @@ for (const tm of ["PHX", "MIN"]) {
 
   const mins = [{ player: "A", salary: 2000000, ms: true }, { player: "B", salary: 2000000, ms: true }, { player: "C", salary: 4000000 }];
   const inc = [{ player: "Y", salary: 15000000 }];
-  const before15 = E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true });
+  const before15 = E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true, side: true });
   check("Dec 8: three salaries for one player with two minimum contracts is illegal (6(j)(4)(ii))", before15.findings.some((f) => f.code === "MIN_AGG"), JSON.stringify(before15.findings));
   window.CAP_TODAY = "2026-12-15";
-  check("Dec 15 to the deadline: the same trade is legal", E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true }).legal);
+  check("Dec 15 to the deadline: the same trade is legal", E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true, side: true }).legal);
   window.CAP_TODAY = "2026-12-08";
-  check("one minimum contract among three is fine", E.validateTrade([{ abbr: "ATL", outgoing: [mins[0], { ...mins[1], ms: false }, mins[2]], incoming: inc }], { synthetic: true }).legal);
+  check("one minimum contract among three is fine", E.validateTrade([{ abbr: "ATL", outgoing: [mins[0], { ...mins[1], ms: false }, mins[2]], incoming: inc }], { synthetic: true, side: true }).legal);
 
   check("an empty trade is illegal", !E.validateTrade([{ abbr: "ATL", outgoing: [], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [] }]).legal);
   check("the same player twice is illegal", E.validateTrade([{ abbr: "ATL", outgoing: [daniels, daniels], incoming: [randle] }]).findings.some((f) => f.code === "DUPLICATE"));
@@ -218,7 +218,7 @@ for (const tm of ["PHX", "MIN"]) {
 
   const mins = [{ player: "A", salary: 2000000, ms: true }, { player: "B", salary: 2000000, ms: true }, { player: "C", salary: 4000000 }];
   const inc = [{ player: "D", salary: 13000000 }, { player: "E", salary: 1357763, min: true }, { player: "F", salary: 1357763, min: true }];
-  const r = E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true });
+  const r = E.validateTrade([{ abbr: "ATL", outgoing: mins, incoming: inc }], { synthetic: true, side: true });
   check("minimum contracts can join the TPE: 3-for-3 avoids the minimum-aggregation limit", r.legal, JSON.stringify(r.findings));
 
   const kp = (n) => ({ ...T("OKC", n) });
@@ -262,6 +262,16 @@ for (const tm of ["PHX", "MIN"]) {
 
   const acq = E.enumerateAcquire("BKN", [{ team: "ATL", ...z }], 2);
   check("acquisition search includes sending nobody back", acq.trades.some((t) => t.outgoing.length === 0), String(acq.trades.length));
+}
+
+
+// ---- fifth audit (Dec 8): whole-trade validator only takes complete trades ----
+{
+  const z = T("ATL", "Zuby Ejiofor");
+  check("trading a player to his own team in a one-team 'trade' is illegal", !E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [z] }]).legal);
+  check("sending a player nobody receives (incomingTotal) is illegal", !E.validateTrade([{ abbr: "ATL", outgoing: [z], incomingTotal: 0 }, { abbr: "BKN", outgoing: [], incomingTotal: 0 }]).legal);
+  check("trading to a team that doesn't exist is illegal", !E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [] }, { abbr: "XXX", outgoing: [], incoming: [z] }]).legal);
+  check("single-team what-ifs still work in side mode", E.validateTrade([{ abbr: "BKN", outgoing: [], incoming: [z] }], { side: true }).legal);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

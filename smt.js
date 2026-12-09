@@ -70,7 +70,8 @@
     const G = Math.max(1, Math.floor(maxMoves / 2));
     const minRule = !(d >= "2026-12-15" && d <= "2027-02-11");
     P.forEach((p) => {
-      L.push(`(declare-const g${p.i} Int) (assert (and (>= g${p.i} 0) (< g${p.i} ${G})))`);
+      // g = -1: sent out but not part of any matching group (Lean's "unused" label)
+      L.push(`(declare-const g${p.i} Int) (assert (and (>= g${p.i} -1) (< g${p.i} ${G})))`);
       L.push(`(declare-const h${p.i} Int) (assert (and (>= h${p.i} ${p.ref.min ? -1 : 0}) (< h${p.i} ${G})))`);
       // labels only mean something for players who move: pin the rest (symmetry breaking)
       L.push(`(assert (=> (= d${p.i} ${p.own}) (and (= g${p.i} 0) (= h${p.i} 0))))`);
@@ -169,7 +170,8 @@
         const mid = Math.floor((lo + hi) / 2);
         const r = await ask(`(assert (<= worstAll ${mid}))`, `can every team lose ≤ ${(mid / C).toFixed(2)} wins?`);
         if (r.status === "sat") { best = r; hi = r.worstAll; }
-        else { if (r.status !== "unsat") proven = false; lo = mid + 1; }
+        else if (r.status === "unsat") lo = mid + 1;      // only a proof moves the lower bound
+        else { proven = false; break; }                   // a timeout proves nothing: stop here
       }
       // "proven" only if every step was answered and the search closed: no deal has every team
       // losing less than `lo` centi-wins, and this one reaches `hi`. The gap is at most 0.1 wins
@@ -182,8 +184,7 @@
     }
     const tau = Math.round((args.tau ?? 1) * C);
     let r = await ask(`(assert (<= worst ${tau}))\n(maximize dv0)\n(minimize moved)`, `best for you with others losing ≤ ${(tau / C).toFixed(2)} wins`);
-    // z3's optimiser reports sat for the best model it found; it is optimal only if not interrupted
-    if (r.status === "sat" && log[log.length - 1].ms >= (args.stepTimeoutMs || 4000) - 50) proven = false;
+    // an interrupted optimisation answers "unknown", not "sat", so sat here means optimal
     if (r.status !== "sat") {
       const f = await ask(`(assert (<= worst ${tau}))`, "fallback: any deal within that fairness");
       if (f.status !== "sat") return { model, log, status: f.status, proven: f.status === "unsat" };
