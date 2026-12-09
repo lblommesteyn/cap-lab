@@ -32,10 +32,22 @@
     const targetKeys = new Set(targets.map((t) => t.team + "|" + t.player));
     const protectSet = new Set(protect), keepSet = new Set(keep);
 
+    // the calendar: outside the league year nothing is legal; after the deadline only teams whose
+    // seasons are over can trade, and never a player in the last year of his contract (8(c))
+    const d = E.today();
+    const outOfYear = d < "2026-07-01" || d >= "2027-07-01";
+    const afterDeadline = d > "2027-02-11" && d < "2027-07-01";
+    const closed = new Set(afterDeadline ? K.filter((t) => !(d > E.seasonOver(t))) : []);
+    // a requested target that can't be traded makes the problem infeasible, not optional
+    const blockedTargets = targets.filter((t) => {
+      const r = E.restrictionFor(t.team, t.player);
+      return (r && r.kind === "ban") || closed.has(t.team) || (afterDeadline && t.yrs && t.yrs.length === 1);
+    });
     const P = [];
     K.forEach((team, j) => R[team].forEach((p) => {
       const r = E.restrictionFor(team, p.player);
       if (r && r.kind === "ban") return;                            // can't be traded today
+      if (closed.has(team) || (afterDeadline && p.yrs && p.yrs.length === 1)) return;
       P.push({ i: P.length, team, own: j, player: p.player, s: Math.round(p.salary),
                v: Math.round(E.valOf(p) * C), noagg: !!(r && r.kind === "noagg"), ref: p,
                target: targetKeys.has(team + "|" + p.player), protect: (team === acq && protectSet.has(p.player)) || keepSet.has(team + "|" + p.player) });
@@ -46,6 +58,8 @@
     L.push(`; Cap Lab deal builder: ${acq} acquires ${targets.map((t) => t.player).join(", ")}`);
     L.push(`; teams: ${K.map((t, j) => `${j}=${t}`).join(" ")} · ${P.length} tradable players · ≤${maxMoves} moves · values in centi-wins`);
     L.push(`(set-option :timeout ${stepTimeoutMs})`);
+    if (outOfYear || blockedTargets.length || targets.some((t) => !P.some((p) => p.target && p.player === t.player)))
+      L.push(`(assert false) ; ${outOfYear ? "date outside the 2026-27 league year" : "a requested target can't be traded today"}`);
     P.forEach((p) => {
       L.push(`(declare-const d${p.i} Int) ; ${p.player}, ${p.team}, $${(p.s / 1e6).toFixed(1)}M, ${(p.v / C).toFixed(2)} wins`);
       L.push(`(assert (and (>= d${p.i} 0) (<= d${p.i} ${K.length - 1})))`);
@@ -54,7 +68,6 @@
     });
     // at most min(out, in) groups per team can receive anyone, and out + in ≤ maxMoves
     const G = Math.max(1, Math.floor(maxMoves / 2));
-    const d = E.today();
     const minRule = !(d >= "2026-12-15" && d <= "2027-02-11");
     P.forEach((p) => {
       L.push(`(declare-const g${p.i} Int) (assert (and (>= g${p.i} 0) (< g${p.i} ${G})))`);
@@ -72,7 +85,12 @@
       L.push(`(define-fun afterA${j} () Int (+ (- ${beforeA} out${j}) in${j}))`);
       L.push(`(define-fun dv${j} () Int (- ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.v} 0)`))} ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.v})`))}))`);
       const ap1 = `(> afterA${j} ${S.apron1})`, ap2 = `(> afterA${j} ${S.apron2})`;
-      const room = `(<= after${j} ${S.cap + E.ROOM_CUSHION})`;
+      // cap room covers everyone but minimum contracts, which can use the minimum exception
+      L.push(`(define-fun inR${j} () Int ${sum(others.filter((p) => !p.ref.min).map((p) => `(ite (= d${p.i} ${j}) ${p.s} 0)`))})`);
+      const room = `(<= (+ (- ${before} out${j}) inR${j}) ${S.cap + E.ROOM_CUSHION})`;
+      L.push(`(assert (<= out${j} ${Math.min(before, beforeA)})) ; can't send more than its payroll`);
+      if (closed.has(team)) L.push(`(assert (= in${j} 0)) ; season not over: can't trade after the deadline`);
+      const tmle = E.usedTaxpayerMLE(team);
       for (let k = 0; k < G; k++) {
         const og = (p) => `(and (not (= d${p.i} ${j})) (= g${p.i} ${k}))`, ig = (p) => `(and (= d${p.i} ${j}) (= h${p.i} ${k}))`;
         L.push(`(define-fun o${j}_${k} () Int ${sum(mine.map((p) => `(ite ${og(p)} ${p.s} 0)`))})`);
@@ -80,7 +98,8 @@
         L.push(`(define-fun i${j}_${k} () Int ${sum(others.map((p) => `(ite ${ig(p)} ${p.s} 0)`))})`);
         L.push(`(define-fun ni${j}_${k} () Int ${sum(others.map((p) => `(ite ${ig(p)} 1 0)`))})`);
         const tier = `(or (and (<= i${j}_${k} (+ (* 2 o${j}_${k}) 250000)) (<= i${j}_${k} (+ o${j}_${k} ${E.TPE_BUFFER}))) (<= (* 4 i${j}_${k}) (+ (* 5 o${j}_${k}) 1000000)))`;
-        const fits = `(and (>= no${j}_${k} 1) (ite ${ap1} (<= i${j}_${k} o${j}_${k}) ${tier}))`;
+        const below = tmle ? `(<= i${j}_${k} (+ o${j}_${k} 250000))` : tier;   // taxpayer-MLE teams: no expanded matching
+        const fits = `(and (>= no${j}_${k} 1) (ite ${ap1} (<= i${j}_${k} o${j}_${k}) ${below}))`;
         const noagg = mine.filter((p) => p.noagg).map(og);
         const nms = sum(mine.filter((p) => p.ref.ms || p.ref.min).map((p) => `(ite ${og(p)} 1 0)`));
         const limits = [`(not ${ap2})`];
@@ -121,13 +140,25 @@
     const get = `(get-value (${model.vars.join(" ")}))`;
     await evalFn(model.base);
     const log = [];
+    // Every model is re-checked by the engine and must contain every target. One that fails is
+    // excluded for good and the question is asked again, so a mismatch between the two encodings
+    // can't hide the real answer (it would be a bug; the count is reported).
+    let rejected = 0;
+    const want = new Set(args.targets.map((t) => t.team + "|" + t.player));
     const ask = async (extra, label) => {
-      const t0 = Date.now();
-      const out = await evalFn(`(push)\n${extra}\n(check-sat)\n${get}\n(pop)`);
-      const r = parse(out, model);
-      log.push({ label, status: r.status, ms: Date.now() - t0 });
-      onProgress(label + " → " + r.status);
-      return r;
+      for (let tries = 0; ; tries++) {
+        const t0 = Date.now();
+        const out = await evalFn(`(push)\n${extra}\n(check-sat)\n${get}\n(pop)`);
+        const r = parse(out, model);
+        log.push({ label, status: r.status, ms: Date.now() - t0 });
+        onProgress(label + " → " + r.status);
+        if (r.status !== "sat") return r;
+        const got = new Set(r.moves.filter((m) => m.to === model.K[0]).map((m) => m.p.team + "|" + m.p.player));
+        if (verifyDeal(r.moves, model.K).legal && [...want].every((k) => got.has(k))) return r;
+        rejected++;
+        if (tries >= 20) return { status: "unknown" };
+        await evalFn(`(assert (not (and ${model.P.map((p) => `(= d${p.i} ${r.moves.find((m) => m.p === p) ? model.K.indexOf(r.moves.find((m) => m.p === p).to) : p.own})`).join(" ")})))`);
+      }
     };
     let best = null, proven = true;
     if ((args.mode || "fairest") === "fairest") {
@@ -147,7 +178,7 @@
       const polish = await ask(`(assert (<= worstAll ${hi}))\n(maximize dv0)\n(minimize moved)`, "polish: best for you at that fairness");
       if (polish.status === "sat") best = polish;
       const alts = await alternatives(ask, model, best, `(assert (<= worstAll ${hi + 50}))`, args.alts ?? 3);
-      return { model, log, status: "sat", proven, deal: best, bound: hi, floor: lo, gap: hi - lo, alts };
+      return { model, log, status: "sat", proven, deal: best, bound: hi, floor: lo, gap: hi - lo, alts, rejected };
     }
     const tau = Math.round((args.tau ?? 1) * C);
     let r = await ask(`(assert (<= worst ${tau}))\n(maximize dv0)\n(minimize moved)`, `best for you with others losing ≤ ${(tau / C).toFixed(2)} wins`);

@@ -9,7 +9,8 @@
   "hard_caps": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html",
   "repeaters": "https://www.hoopsrumors.com/2026/04/projected-nba-taxpayers-for-2025-26-2.html",
   "tax": "https://www.hoopsrumors.com/2024/11/hoops-rumors-glossary-luxury-tax-penalties-4.html",
-  "matching": "https://www.hoopsrumors.com/2024/06/hoops-rumors-glossary-traded-player-exception-5.html"
+  "matching": "https://www.hoopsrumors.com/2024/06/hoops-rumors-glossary-traded-player-exception-5.html",
+  "taxpayer_mle": "https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html (July 10: GSW signed De'Anthony Melton, HOU signed Marcus Smart with the taxpayer MLE)"
  },
  "hard_caps": {
   "ATL": "apron1",
@@ -909,5 +910,9 @@
   "note": "Hoops Rumors 2026/27 table for 0,1,2,3,5,7,10+ years; 4,6,8,9 derived from the 2025/26 scale at the same +6.67% raise.",
   "source": "https://www.hoopsrumors.com/2026/07/nba-minimum-salaries-for-2026-27.html"
  },
- "hard_caps_note": "Hoops Rumors 2026/27 tracker (the original of the Yardbarker copy; more current than it and than the JJNBA list). CLE is hard-capped at the first apron (sign-and-trade for Peyton Watson), which is stricter than the second-apron trigger JJNBA listed."
+ "hard_caps_note": "Hoops Rumors 2026/27 tracker (the original of the Yardbarker copy; more current than it and than the JJNBA list). CLE is hard-capped at the first apron (sign-and-trade for Peyton Watson), which is stricter than the second-apron trigger JJNBA listed.",
+ "taxpayer_mle": [
+  "GSW",
+  "HOU"
+ ]
 }

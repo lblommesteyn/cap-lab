@@ -102,6 +102,9 @@ function restrictionFor(team, player) {
   if (r.kind === "noagg" && r.until <= "2027-02-16" && today() >= "2027-02-10") return null;
   return r;
 }
+function usedTaxpayerMLE(team) {
+  return !!(window.RULES && (window.RULES.taxpayerMLE || []).includes(team));
+}
 function hardCapLine(team) {
   const hc = window.RULES && window.RULES.hardCaps[team];
   return hc === "apron2" ? S.apron2 : hc === "apron1" ? S.apron1 : null;
@@ -189,12 +192,37 @@ function fitsWithoutAggregation(outSals, inSals, allow) {
    opts.synthetic: allow made-up players (tests). Otherwise every named outgoing player must be
      on that team's roster with that salary.
    Returns {legal, findings:[{sev,code,msg,clause}], perTeam:[{abbr,before,after,tier,groups}]}. */
+/* Canonical records: every player resolves to the league's own record (by ID, else by name),
+   and every field a caller supplied must agree with it. All rules then read the canonical
+   record, so a caller can't change a salary, a name (to dodge a restriction) or a flag. */
+let _index = null;
+function playerIndex() {
+  if (_index && _index.src === window.ROSTERS) return _index;
+  const byId = new Map(), byName = new Map();
+  for (const [team, ps] of Object.entries(window.ROSTERS)) for (const rec of ps) {
+    if (rec.id) byId.set(rec.id, { team, rec });
+    byName.set(rec.player, { team, rec });
+  }
+  return (_index = { src: window.ROSTERS, byId, byName });
+}
+function canonical(p) {
+  const I = playerIndex();
+  const hit = (p.id && I.byId.get(p.id)) || (p.player && I.byName.get(p.player));
+  if (!hit) return null;
+  const c = hit.rec;
+  if (p.player !== undefined && p.player !== c.player) return null;                  // e.g. Curry's ID with another name
+  if (p.salary !== undefined && Math.abs(p.salary - c.salary) > 1) return null;
+  for (const k of ["min", "ms"]) if (p[k] !== undefined && !!p[k] !== !!c[k]) return null;
+  if (p.yrs && JSON.stringify(p.yrs) !== JSON.stringify(c.yrs)) return null;
+  return hit;
+}
 function rosterEntry(team, p) {
-  const r = window.ROSTERS[team] || [];
-  return r.find((x) => (p.id && x.id ? x.id === p.id : x.player === p.player));
+  const hit = canonical(p);
+  return hit && hit.team === team ? hit.rec : null;
 }
 const pkey = (p) => p.player || p.id;
-function validateTrade(sides, opts = {}) {
+function validateTrade(sidesIn, opts = {}) {
+  let sides = sidesIn;
   const findings = [], perTeam = [];
   const d = today();
   const err = (code, abbr, msg, extra = {}) => findings.push({ sev: "error", code, abbr, msg, clause: CLAUSE.RESTRICT, ...extra });
@@ -202,17 +230,30 @@ function validateTrade(sides, opts = {}) {
     `Cap Lab models the 2026-27 league year (Jul 1, 2026 to Jun 30, 2027); ${niceDate(d)} ${d.slice(0, 4)} is outside it.`);
   const afterDeadline = d > TRADE_DEADLINE && d < SEASON_END;
   const minRule = !(d >= MIN_AGG_OPEN && d <= TRADE_DEADLINE);      // 6(j)(4)(ii) is off from Dec 15 to the deadline
-  // ---- integrity: real players, real salaries, each player once, players actually change hands
+  // ---- integrity: resolve every player to the league's record; real salaries; each player once
+  if (!opts.synthetic) {
+    sides = sides.map((side) => {
+      const fix = (p, own) => {
+        if (!p.player && !p.id) {
+          if (!opts.side) err("UNKNOWN_PLAYER", side.abbr, "A trade has to name its players.");
+          return p;                                   // anonymous salary: single-team what-ifs only
+        }
+        const hit = canonical(p);
+        if (!hit || (own && hit.team !== side.abbr)) {
+          err("UNKNOWN_PLAYER", side.abbr, `${p.player || "A player"} is not on ${own ? side.abbr + "'s" : "any team's"} books as given.`, { player: p.player });
+          return p;
+        }
+        return hit.rec;
+      };
+      return { ...side, outgoing: side.outgoing.map((p) => fix(p, true)), incoming: side.incoming && side.incoming.map((p) => fix(p, false)) };
+    });
+  }
   const seen = new Map(), abbrs = new Set();
   for (const side of sides) {
     if (abbrs.has(side.abbr)) err("DUPLICATE_SIDE", side.abbr, `${side.abbr} appears twice in this trade.`);
     abbrs.add(side.abbr);
     for (const p of side.outgoing) {
       if (!Number.isFinite(p.salary) || p.salary < 0) err("BAD_SALARY", side.abbr, `${p.player || "A player"} has an invalid salary.`);
-      if (p.player && !opts.synthetic) {
-        const r = rosterEntry(side.abbr, p);
-        if (!r || Math.abs(r.salary - p.salary) > 1) err("UNKNOWN_PLAYER", side.abbr, `${p.player} is not on ${side.abbr}'s books at that salary.`, { player: p.player });
-      }
       const key = pkey(p);
       if (!key) continue;
       if (seen.has(key)) err("DUPLICATE", side.abbr, `${p.player} appears more than once in this trade.`, { player: p.player });
@@ -251,10 +292,16 @@ function validateTrade(sides, opts = {}) {
     // but under it after the trade can use the expanded exception, group by group.
     const apron1 = afterApron > S.apron1;
     const apron2 = afterApron > S.apron2;
-    const absorbs = after <= S.cap + ROOM_CUSHION;     // room exception: end no more than $250K over the cap
-    const allow = (o) => (apron1 ? o : matchingCap(o));
+    // cap room (6(j)(1)(v)): the players it takes must fit in room + $250K; minimum contracts can
+    // come in under the minimum exception (6(i)) on top, which 6(j)(1)(v) doesn't rule out
+    const absorbs = before - outTot + (inTot - inMin) <= S.cap + ROOM_CUSHION;
+    // over the first apron after the trade: 100%, no $250K (6(j)(3)). A team that signed someone
+    // with the taxpayer MLE this season can't use the expanded exception (2(e)(2)(iii)(B)), so it
+    // gets the standard 100% + $250K.
+    const tmle = usedTaxpayerMLE(side.abbr);
+    const allow = (o) => (apron1 ? o : tmle ? o + 250000 : matchingCap(o));
     const pooled = allow(outTot);
-    const rule = apron1 ? "100% (at/over the first apron)" : "tiered below-apron matching";
+    const rule = apron1 ? "100% (at/over the first apron)" : tmle ? "100% + $250K (used the taxpayer MLE, so no expanded matching)" : "tiered below-apron matching";
     const outs = side.outgoing.map((p) => {
       const r = p.player ? restrictionFor(side.abbr, p.player) : null;
       return { salary: p.salary, ms: !!(p.ms || p.min), noagg: !!(r && r.kind === "noagg"), player: p.player };
@@ -309,7 +356,7 @@ function validateTrade(sides, opts = {}) {
           msg: `${p.player} is in the last season of his contract, and those players can't be traded after the deadline.`, clause: CLAUSE.EXPIRING });
       }
     }
-    if (absorbs && inMatch > pooled) {
+    if (absorbs && inTot > pooled) {
       findings.push({ sev: "info", code: "ROOM", abbr: side.abbr,
         msg: `${side.abbr} ends under the cap and absorbs ${fmt(inTot)} into cap room (no matching needed).`,
         clause: CLAUSE.ROOM });
@@ -361,7 +408,6 @@ function enumerateTwoTeam(acq, from, target, maxOut = 4) {
   const roster = window.ROSTERS[acq] || [];
   const out = [];
   for (const combo of combosUpTo(roster, maxOut)) {
-    if (!combo.length) continue;
     const outgoing = combo.map((i) => roster[i]);
     const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
     const sides = [
@@ -429,7 +475,7 @@ function enumerateAcquire(acq, targets, opts = {}) {
   sources.forEach((s) => srcTargets[s] = targets.filter((t) => t.team === s));
   const trades = [];
   for (const combo of combosUpTo(roster, maxOut)) {
-    if (!combo.length) continue;
+    // the empty package is a real option: cap room, or minimum contracts coming in
     const outgoing = combo.map((i) => roster[i]);
     const outTot = outgoing.reduce((a, p) => a + p.salary, 0);
     if (!sideLegal(acq, outgoing, targets)) continue;                        // acquirer's side
@@ -614,7 +660,9 @@ function enumerateUnder(team, line, opts = {}) {
         opts2.push({ partner: B, outgoing: out, incoming: inc, outTot, inTot, saved: outTot - inTot, cost: gain });
       }
     }
-    // For each partner, keep the deals not beaten on both salary shed and wins lost. Fronts are
+    // HEURISTIC. For each partner, keep the deals not beaten on both salary shed and wins lost.
+    // Every deal returned is fully checked, but a beaten deal can matter when the final
+    // check of this team's own side rejects the one that beat it, so "cheapest" is cheapest found. Fronts are
     // per partner because a two-leg deal needs two different partners: a deal beaten by one with
     // the same partner as the other leg could still be the best choice. Nothing is truncated.
     opts2.sort((x, y) => x.cost - y.cost || y.saved - x.saved);
@@ -671,7 +719,7 @@ function enumerateUnder(team, line, opts = {}) {
 }
 
 window.ENG = { S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
-  validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, enumerateAcquire,
+  validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
   keepReason, isCore, yearsLeft, owedTotal, contractNote };

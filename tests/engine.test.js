@@ -237,5 +237,32 @@ for (const tm of ["PHX", "MIN"]) {
   window.CAP_TODAY = "2026-12-08";
 }
 
+
+// ---- fourth audit (Dec 8): canonical records, room + minimum exception, taxpayer MLE, empty packages ----
+{
+  const z = T("ATL", "Zuby Ejiofor");
+  const fake0 = E.validateTrade([{ abbr: "ATL", outgoing: [z], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [{ ...z, salary: 0 }] }]);
+  check("incoming record with a made-up salary is rejected", !fake0.legal && fake0.findings.some((f) => f.code === "UNKNOWN_PLAYER"), JSON.stringify(fake0.findings));
+  const curry = T("GSW", "Stephen Curry"), mann = T("BKN", "Terance Mann");
+  const fakeCurry = { ...curry, player: "Steph fake", min: true };
+  const fc = E.validateTrade([{ abbr: "GSW", outgoing: [fakeCurry], incoming: [mann] }, { abbr: "BKN", outgoing: [mann], incoming: [fakeCurry] }]);
+  check("Curry's ID under another name is rejected", !fc.legal && fc.findings.some((f) => f.code === "UNKNOWN_PLAYER"), JSON.stringify(fc.findings.map((f) => f.code)));
+  check("a flag the record doesn't have (min) is rejected", !E.validateTrade([{ abbr: "GSW", outgoing: [{ ...curry, min: true }], incoming: [] }], { side: true }).legal);
+  check("an anonymous salary can't be part of a full trade", !E.validateTrade([{ abbr: "ATL", outgoing: [{ salary: 5000000 }], incoming: [mann] }, { abbr: "BKN", outgoing: [mann], incoming: [] }]).legal);
+
+  const straw = T("DEN", "Julian Strawther"), braz = T("DEN", "Trevon Brazile");
+  const room = E.validateTrade([{ abbr: "DEN", outgoing: [straw, braz], incoming: [] }, { abbr: "BKN", outgoing: [], incoming: [straw, braz] }]);
+  check("cap room for Strawther plus the minimum exception for Brazile (Brooklyn)", !room.findings.some((f) => f.abbr === "BKN" && f.sev === "error"), JSON.stringify(room.findings));
+
+  check("GSW and HOU used the taxpayer MLE", E.usedTaxpayerMLE("GSW") && E.usedTaxpayerMLE("HOU") && !E.usedTaxpayerMLE("PHX"));
+  const out10 = [{ salary: 10000000 }];
+  check("a taxpayer-MLE team under the apron gets 100% + $250K, not expanded matching",
+    E.validateTrade([{ abbr: "HOU", outgoing: [{ salary: 30000000 }], incomingTotal: 30250000 }], { side: true }).legal &&
+    !E.validateTrade([{ abbr: "HOU", outgoing: [{ salary: 30000000 }], incomingTotal: 30250001 }], { side: true }).legal);
+
+  const acq = E.enumerateAcquire("BKN", [{ team: "ATL", ...z }], 2);
+  check("acquisition search includes sending nobody back", acq.trades.some((t) => t.outgoing.length === 0), String(acq.trades.length));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -114,13 +114,13 @@ function viewUnder() {
   const taxNow = E.teamTax(G.team, u.before);
   const head = `<div class="a-sum"><div><b class="big r">${E.fmtM(u.need)}</b> over ${lineName}<small>${E.fmtM(u.before)} against ${E.fmtM(u.L)}</small></div>
     <div><b class="big">${taxNow ? E.fmtM(taxNow) : "$0"}</b> tax bill now<small>estimate${E.isRepeater(G.team) ? ", repeater rates" : ""}</small></div>
-    <div><b class="big">${u.trades.length}</b> ways under<small>cheapest first, in wins given up</small></div></div>
+    <div><b class="big">${u.trades.length}</b> ways under<small>cheapest found first, in wins given up</small></div></div>
     <p class="caveat">Almost no team has cap room in December, so a partner has to send salary back to match, and one partner can only absorb about $9–10M. Bigger cuts need two partners: a three-team deal. ${G.team}'s cornerstones stay put unless you allow them.</p>`;
   if (!u.trades.length) {
     const c = u.closest;
     return q + head + `<div class="sv-empty"><b>No legal deal gets ${G.team} under ${lineName} with these limits.</b> ${!c ? "" : c.after <= u.L + 0.5 && c.why && c.why.length ? `The closest deal would get ${G.team} there on paper, but it isn't legal: ${esc(c.why[0].msg)}` : `The closest sheds ${E.fmtM(c.outTot - c.inTot)} and still leaves ${G.team} ${E.fmtM(c.after - u.L)} over:`}</div>${c ? underCard(c, 0, u) : ""}`;
   }
-  return q + head + u.trades.slice(0, 25).map((t, i) => underCard(t, i, u)).join("") + (u.trades.length > 25 ? `<p class="note">Showing the 25 cheapest of ${u.trades.length}.</p>` : "");
+  return q + head + u.trades.slice(0, 25).map((t, i) => underCard(t, i, u)).join("") + (u.trades.length > 25 ? `<p class="note">Showing the 25 cheapest of the ${u.trades.length} found.</p>` : "");
 }
 function underCard(t, i, u) {
   const legs = t.legs.map((l) => `<div class="leg"><div class="leg-h">to <b>${l.partner}</b>${dW(l.cost)}</div>
@@ -136,6 +136,6 @@ function underCard(t, i, u) {
 const GOAL_VIEWS = {
   sell: [viewSell, (r) => { wirePicker(r, "sell"); wireSels(r); }, "Sell. What could you get for a player or package? Every team, every legal return of up to three players, best offer per team first."],
   dump: [viewDump, (r) => { wirePicker(r, "dump"); wireSels(r); }, "Dump salary. Who could legally take a contract off your books, and what would they have to send back?"],
-  under: [viewUnder, (r) => wireSels(r), "Get under a line. The cheapest way, in wins, to get below the tax or an apron, including three-team deals when one partner can't absorb enough."],
+  under: [viewUnder, (r) => wireSels(r), "Get under a line. Cheap ways, in wins, to get below the tax or an apron, including three-team deals when one partner can't absorb enough. Every deal shown is legal; the search skips deals beaten on both salary shed and wins lost by another with the same partner, so it can occasionally miss the cheapest."],
 };
 render();

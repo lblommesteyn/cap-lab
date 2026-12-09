@@ -3,7 +3,7 @@
 # (GitHub Pages caches for 10 min; versioned URLs stop new HTML pairing with old JS.)
 set -e
 cd "$(dirname "$0")"
-node tests/engine.test.js
+node tests/engine.test.js && node tests/differential.test.js 5000
 V=$(date +%Y%m%d%H%M%S)
 # coi-serviceworker.js is deliberately NOT versioned: a new SW URL would re-register on every deploy.
 perl -pi -e 's/(href|src)="(fonts\.css|styles\.css|data\.js|engine\.js|smt\.js|app\.js|tm-variants\.css|tm-variants\.js|solver-variants\.css|solver-variants\.js|rg-theme\.css|goals\.js|fuzzy\.js|analytics\.js|nav\.js|mobile\.css|how\.css|how\.js)(\?v=\d+)?"/$1="$2?v='"$V"'"/g' index.html machine.html classic.html how.html lean.html
