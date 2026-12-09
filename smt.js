@@ -182,13 +182,13 @@
       const polish = await ask(`(assert (<= worstAll ${hi}))\n(maximize dv0)\n(minimize moved)`, "polish: best for you at that fairness");
       if (polish.status === "sat") best = polish;
       // explicit check that nothing at this fairness is better for you (don't trust the optimiser's word)
-      const gainProven = await confirmBest(ask, best, `(assert (<= worstAll ${hi}))`, (b) => { best = b; });
+      const gainProven = await confirmBest(ask, best, `(assert (<= worstAll ${hi}))`, (b) => { best = b; }, evalFn, args);
       const alts = await alternatives(ask, model, best, `(assert (<= worstAll ${hi + 50}))`, args.alts ?? 3);
       return { model, log, status: "sat", proven, gainProven, deal: best, bound: hi, floor: lo, gap: hi - lo, alts, rejected };
     }
     const tau = Math.round((args.tau ?? 1) * C);
     let r = await ask(`(assert (<= worst ${tau}))\n(maximize dv0)\n(minimize moved)`, `best for you with others losing ≤ ${(tau / C).toFixed(2)} wins`);
-    if (r.status === "sat") proven = await confirmBest(ask, r, `(assert (<= worst ${tau}))`, (b) => { r = b; });
+    if (r.status === "sat") proven = await confirmBest(ask, r, `(assert (<= worst ${tau}))`, (b) => { r = b; }, evalFn, args);
     if (r.status !== "sat") {
       const f = await ask(`(assert (<= worst ${tau}))`, "fallback: any deal within that fairness");
       if (f.status !== "sat") return { model, log, status: f.status, proven: f.status === "unsat" };
@@ -200,16 +200,23 @@
   /* Independent optimality check: ask for a deal strictly better for the acquirer (dv0) under the
      same bound. unsat proves the incumbent optimal; sat means the optimiser stopped short, so take
      the better deal and ask again (a few times); anything else is unproven. */
-  async function confirmBest(ask, incumbent, bound, adopt) {
-    let cur = incumbent;
-    for (let k = 0; k < 5; k++) {
-      const v = cur.dv[0];
-      const r = await ask(`${bound}\n(assert (> dv0 ${v}))`, `is any deal better for you than ${(v / C).toFixed(2)} wins?`);
-      if (r.status === "unsat") return true;
-      if (r.status !== "sat") return false;
-      cur = r; adopt(r);
+  async function confirmBest(ask, incumbent, bound, adopt, evalFn, args = {}) {
+    // a proof of "nothing better" is usually the hardest query of a search and is asked once,
+    // so it gets a longer time limit than the search steps (default 15s vs 4s)
+    await evalFn(`(set-option :timeout ${args.proveTimeoutMs ?? 15000})`);
+    try {
+      let cur = incumbent;
+      for (let k = 0; k < 5; k++) {
+        const v = cur.dv[0];
+        const r = await ask(`${bound}\n(assert (> dv0 ${v}))`, `is any deal better for you than ${(v / C).toFixed(2)} wins?`);
+        if (r.status === "unsat") return true;
+        if (r.status !== "sat") return false;
+        cur = r; adopt(r);
+      }
+      return false;
+    } finally {
+      await evalFn(`(set-option :timeout ${args.stepTimeoutMs ?? 4000})`);
     }
-    return false;
   }
 
   /* verify with the engine; returns {legal, findings, sides, delta} */
