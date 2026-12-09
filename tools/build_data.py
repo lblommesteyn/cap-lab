@@ -67,6 +67,10 @@ contracts = json.load(open(_cf[-1], encoding="utf-8"))["teams"] if _cf else {}
 con_by = {(t, norm(c["player"])): c for t, cs in contracts.items() for c in cs}
 OPTC = {"player": "P", "team": "T", "eto": "E"}
 MIN_SCALE = list(rules["minimum_scale"]["by_years_of_service"].values())
+# standard contracts signed after opening night (Basketball-Reference transactions): prorated minimums
+_sg = json.load(open(os.path.join(SRC, "signings_2026_27.json")))
+MIDSEASON = {i for o in _sg if o["date"] >= "2026-10-20" and "extension" not in o["text"] and "two-way" not in o["text"] for i in o["bbref"][:1]}
+midseason_min = []
 no_contract = []
 
 # waived contracts: a player listed on two teams is tradable only by the team he plays for
@@ -127,6 +131,8 @@ for t, ps in ros.items():
             if c.get("draft"): rec["dr"] = [c["draft"]["year"], c["draft"]["pick"]]
             # minimum contract: salary exactly on the 2026-27 minimum scale, two years or fewer
             if len(yrs) <= 2 and any(abs(rec["salary"] - v) <= 1 for v in MIN_SCALE): rec["min"] = True
+            # or signed mid-season (a prorated minimum) for two years or fewer, at or below the top minimum
+            elif len(yrs) <= 2 and c.get("bbref") in MIDSEASON and rec["salary"] <= max(MIN_SCALE): rec["min"] = True; midseason_min.append(f"{t} {p['player']} ${rec['salary']:,.0f}")
         else:
             no_contract.append(f"{t} {p['player']}")
         out.append(rec)
@@ -162,6 +168,7 @@ nplayers = sum(len(v) for v in teams.values())
 print(f"players {nplayers} | with value {nplayers - len(no_value)} | with headshot id "
       f"{sum(1 for v in teams.values() for p in v if 'id' in p)}")
 print(f"waived contracts removed from rosters ({len(dead)}): " + "; ".join(f"{t} {n}" for (t, n) in dead) + (f" | UNRESOLVED duplicates: {unresolved}" if unresolved else ""))
+print(f"mid-season signings counted as minimum contracts ({len(midseason_min)}): {'; '.join(midseason_min)}")
 print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in p)} | no contract row ({len(no_contract)}): {'; '.join(no_contract[:12])}")
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
