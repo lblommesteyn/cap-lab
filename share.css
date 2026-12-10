@@ -36,3 +36,5 @@
 
 .shr-inline .btn{background:var(--well,#f4f5f8)}
 .shr-inline .btn:hover{background:var(--well2,#e8eaef)}
+.shr-lean-note{overflow-wrap:anywhere}
+.shr-lean-note code{font-size:12px;background:var(--well,#f4f5f8);padding:1px 4px;border-radius:4px}

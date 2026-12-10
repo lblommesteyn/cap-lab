@@ -245,7 +245,9 @@
         <button class="btn shr-copy">Copy link</button>
         <button class="btn shr-save">Save image</button>
         ${navigator.share ? `<button class="btn shr-native">More…</button>` : ""}
+        ${!ctx && window.LEAN_CERT ? `<button class="btn shr-lean" title="A Lean file that machine-checks this trade's verdict">Lean certificate</button>` : ""}
       </div>
+      <p class="shr-note shr-lean-note" hidden></p>
       <input class="shr-url" readonly value="${esc(url)}">
       <p class="shr-note">${ctx && ctx.note ? esc(ctx.note) : "The link reopens this exact trade in the Trade Machine."} Attach the image to your post so people see the deal without clicking.</p></div>`;
     document.body.appendChild(d);
@@ -263,6 +265,18 @@
     if (nat) nat.onclick = async () => {
       const data = { title: "Cap Lab trade", text, url };
       try { await navigator.share(navigator.canShare && navigator.canShare({ files: [file] }) ? { ...data, files: [file] } : data); track("share_native", { from }); } catch (e) {}
+    };
+    // a Lean file proving this trade's verdict on today's books (lean-cert.js)
+    const ln = d.querySelector(".shr-lean");
+    if (ln) ln.onclick = () => {
+      const note = d.querySelector(".shr-lean-note");
+      note.hidden = false;
+      try {
+        const c = window.LEAN_CERT.tradeCert(window.LEAN_CERT.fromMachine(st));
+        window.LEAN_CERT.download(c);
+        note.innerHTML = `Downloaded <b>${esc(c.filename)}</b> (${c.lines} lines). It proves this trade is <b>${{ legal: "legal", conditional: "legal with a roster move", illegal: "not legal" }[c.status]}</b> on our books${c.shown === "uncertain" ? " at our payroll estimates (the close call itself isn't in Lean)" : ""}. Check it in <a href="https://github.com/lblommesteyn/cap-lab-lean#check-a-certificate" target="_blank" rel="noopener">cap-lab-lean</a> with <code>tools/check-cert.sh</code>.`;
+        track("share_lean_cert", { from, status: c.status });
+      } catch (e) { note.textContent = "Couldn't write a certificate for this trade: " + e.message; }
     };
     addEventListener("keydown", escKey);
   }

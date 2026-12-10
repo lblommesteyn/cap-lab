@@ -73,6 +73,34 @@ can play (fewer when `injuries_*.json` lists a long absence). The model's pieces
 `tools/value_model.py`; `python3 tools/tune_value.py` prints where its two prior strengths come
 from. Minutes per game are his minutes on his current team; a new team's rotation isn't modeled.
 
+## Lean certificates
+
+Any trade in the Trade Machine (Share, then **Lean certificate**) and any plan from the planner
+(**Download Lean certificate**) can be downloaded as a Lean file that
+[cap-lab-lean](https://github.com/lblommesteyn/cap-lab-lean) machine-checks. To check one:
+
+```sh
+git clone https://github.com/lblommesteyn/cap-lab-lean && cd cap-lab-lean
+lake build                                   # once
+tools/check-cert.sh ~/Downloads/cap-lab-trade-BKN-ATL-2026-12-10.lean
+```
+
+The file defines its own books from the site's live data (only the teams in the trade: rosters, contracts and
+restrictions, Team Salary and Apron Team Salary, hard caps, the taxpayer MLE, season-end dates, existing traded
+player exceptions, cash so far, picks and frozen firsts), the date, the trade with its cash and picks, and:
+
+- a legal trade: the engine's matching plan for each team as a certificate, `checkTradeCert = true` and
+  `otherProblems = []`, so `legal = true` follows by `legal_of_cert` without the exponential matching search, and
+  `status = .legal` or `.conditional` as the site showed;
+- an illegal trade: one rule the site says it breaks, proved to be among Lean's problems, so `legal = false`
+  and `status = .illegal`;
+- a plan: every step certified on the books Lean's `Books.step` leaves after the steps before it, the books after
+  each step checked against the planner's (payroll, apron salary, hard cap, exceptions, cash), and `legalSeq = true`.
+
+What it does not prove: that the data is right, and the site's payroll ranges ("close call") aren't in Lean, so
+a certificate is for the site's point estimates. `lean-cert.js` writes the files; cap-lab-lean pins a copy and
+uses the same code to generate its own data and checks, so the two can't drift.
+
 ## Develop and deploy
 
 - `node tests/engine.test.js` runs the engine regression tests.
@@ -84,6 +112,9 @@ from. Minutes per game are his minutes on his current team; a new team's rotatio
 - `node tests/tm.test.js` checks Trade Machine state: cash receivers after a team change, the share link they make, and the cash-limit fix text.
 - `python3 tools/fetch_picks.py` refreshes `sources/picks.json` (then rebuild `data.js`).
 - `node tests/planner.test.js` checks the planner: the league state after a trade (payroll, apron salary with incentives, hard caps carried forward, exceptions used, cash, picks, the two-month aggregation limit), that a later trade made illegal by an earlier one is rejected, the search (Denver under the 2nd apron, then Derrick White) and the replay, links and the certificate.
+- `node tests/leancert.test.js` checks the Lean certificates: safe identifiers, the definitions and theorems for legal,
+  conditional and illegal trades and for plans, and 60 random trades. With Lean installed and `LEAN_REPO` pointing at a
+  cap-lab-lean checkout, it also checks a trade and a plan certificate with Lean.
 - `node tests/multiyear.test.js` checks the future books against the contract source, option handling, cap projections, holds and before/after trade deltas.
 - `node tests/product.test.js` checks the return filters (age, value, salary, total, years, position) in every search,
   that the z3 encoding keeps a filtered player from reaching you, and the deal builder's session cache and cancel (needs z3).

@@ -68,8 +68,9 @@ function planView(plan) {
   const final = `<div class="ocard pl-final"><div class="oc-h"><b>Where ${team} ends</b>${STATUS_TAG[ver.status] || ""}</div>
     <p class="ps-why">${got.length ? `${esc(got.join(" and "))} ${got.length > 1 ? "are" : "is"} on ${team}` : ""}${plan.goal.kind === "under" ? `${got.length ? ", " : ""}${plan.goal.stay ? "and it stays" : "after getting"} under ${E.LINE_LABEL[plan.goal.line]}` : ""}, after ${n} trade${n > 1 ? "s" : ""} (${E.niceDate(ver.steps[0].date)}${n > 1 ? " to " + E.niceDate(ver.steps[n - 1].date) : ""}). ${team} ${dW(total)} this season.</p>
     ${booksRows([[team, start, fin]])}
-    <div class="shr-inline"><button class="btn pl-cert">Download plan certificate (JSON)</button><button class="btn pl-link">Copy plan link</button></div>
-    <p class="note">The certificate lists every trade, its date and the starting books of each team involved, so the plan can be checked again elsewhere.</p></div>`;
+    <div class="shr-inline">${window.LEAN_CERT ? `<button class="btn pl-lean">Download Lean certificate</button>` : ""}<button class="btn pl-cert">Download plan certificate (JSON)</button><button class="btn pl-link">Copy plan link</button></div>
+    <p class="note">The JSON certificate lists every trade, its date and the starting books of each team involved, so the plan can be checked again elsewhere. The Lean certificate is a file Lean machine-checks: every step legal on the books the steps before it leave, in date order (<a href="https://github.com/lblommesteyn/cap-lab-lean#check-a-certificate" target="_blank" rel="noopener">how to check it</a>).</p>
+    <p class="note pl-lean-note" hidden></p></div>`;
   return `<div class="pl-steps">${cards}</div>${final}`;
 }
 const plTargetsOf = (plan) => plan.goal.targets || [];
@@ -157,6 +158,17 @@ function wirePlan(root) {
     const c = PLAN.certificate(plan, PLR.res.start), blob = new Blob([JSON.stringify(c, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `cap-lab-plan-${plan.team}-${c.start.date}.json`; a.click();
     window.capTrack && capTrack("plan_certificate", { team: plan.team, steps: plan.steps.length });
+  };
+  const lc = $(".pl-lean", root);
+  if (lc && plan) lc.onclick = () => {
+    const note = $(".pl-lean-note", root);
+    note.hidden = false;
+    try {
+      const c = LEAN_CERT.planCert(plan, PLR.res.start);
+      LEAN_CERT.download(c);
+      note.textContent = `Downloaded ${c.filename} (${c.lines} lines).`;
+      window.capTrack && capTrack("plan_lean_certificate", { team: plan.team, steps: plan.steps.length });
+    } catch (e) { note.textContent = "Couldn't write a Lean certificate for this plan: " + e.message; }
   };
   const ln = $(".pl-link", root);
   if (ln && plan) ln.onclick = async () => {

@@ -28,6 +28,8 @@ jobs:
         run: node tests/multiyear.test.js
       - name: Plan (league state after each trade, sequential search, replay)
         run: node tests/planner.test.js
+      - name: Lean certificates (definitions, verdicts, random trades, plans)
+        run: node tests/leancert.test.js
       - name: Return filters, their z3 encoding, deal builder cache and cancel
         run: node tests/product.test.js
       - name: z3 worker (one context per run, runs queue, cancel)
