@@ -97,14 +97,15 @@
   });
   const cashTo = (st, t) => Object.values(st.cash || {}).reduce((a, c) => a + (c && c.to === t ? c.amt : 0), 0);
   function verdict(st) {
-    const v = E().validateTrade(st.teams.map((t) => ({
+    const v = E().robustVerdict(st.teams.map((t) => ({
       abbr: t,
       cashOut: (st.cash && st.cash[t] && st.cash[t].amt) || 0, cashIn: cashTo(st, t),
       picksOut: pkRefs(st, t, "from"), picksIn: pkRefs(st, t, "to"),
       outgoing: Object.keys(st.send).filter((k) => k.startsWith(t + "|")).map((k) => ({ team: t, ...find(t, k.slice(t.length + 1)) })),
       incoming: Object.keys(st.send).filter((k) => st.send[k] === t).map((k) => { const f = k.slice(0, k.indexOf("|")); return { team: f, ...find(f, k.slice(f.length + 1)) }; }),
     })).filter((s) => s.outgoing.length || s.incoming.length || s.cashOut || s.cashIn || s.picksOut.length || s.picksIn.length));
-    return { legal: v.legal, errors: v.findings.filter((f) => f.sev === "error") };
+    // legal only when our numbers and both ends of every payroll range agree; close when they don't
+    return { legal: v.legal, close: v.close, errors: v.r.findings.filter((f) => f.sev === "error"), teams: v.teams };
   }
 
   /* ---------- future seasons: salary in minus salary out, per team ---------- */
@@ -145,7 +146,7 @@
   function summary(st) {
     const s = sides(st), v = verdict(st);
     const lines = s.filter((x) => x.gets.length || x.extras.length).map((x) => `${x.team} gets ${[...x.gets.map((p) => p.player), ...x.extras.map((e) => e.label)].join(", ")}`);
-    const tail = v.legal ? "Legal under the 2026-27 CBA." : "Not legal yet under the 2026-27 CBA.";
+    const tail = v.close ? "Close call under the 2026-27 CBA (depends on exact payrolls)." : v.legal ? "Legal under the 2026-27 CBA." : "Not legal yet under the 2026-27 CBA.";
     let txt = lines.join("\n") + "\n\n" + tail + " Checked on Cap Lab:";
     // X counts any link as 23 characters; keep the post under 280
     while (txt.length + 24 > 280 && lines.length) { lines[lines.length - 1] = lines[lines.length - 1].replace(/, [^,]*$/, " + more"); txt = lines.join("\n") + "\n\n" + tail + " Checked on Cap Lab:"; if (!/,/.test(lines.join(""))) break; }
@@ -165,9 +166,9 @@
     // header
     g.fillStyle = "#1b1f2b"; g.font = F(800, 30); g.fillText("Cap Lab", 56, 74);
     g.fillStyle = "#6b7180"; g.font = F(500, 20); g.fillText("NBA trade check · 2026-27 rules", 196, 74);
-    const badge = v.legal ? "LEGAL" : "NOT LEGAL";
+    const badge = v.close ? "CLOSE CALL" : v.legal ? "LEGAL" : "NOT LEGAL";
     g.font = F(800, 20); const bw = g.measureText(badge).width + 36;
-    g.fillStyle = v.legal ? "#17a673" : "#e0483e"; roundRect(g, W - 56 - bw, 46, bw, 40, 20); g.fill();
+    g.fillStyle = v.close ? "#b7791f" : v.legal ? "#17a673" : "#e0483e"; roundRect(g, W - 56 - bw, 46, bw, 40, 20); g.fill();
     g.fillStyle = "#fff"; g.fillText(badge, W - 56 - bw + 18, 73);
     // team columns: who each team gets, then its salary change in every season the deal touches
     const cols = s.filter((x) => x.gets.length || x.sends.length || x.extras.length), gap = 20, small = cols.length >= 4;
@@ -213,7 +214,7 @@
     });
     // footer
     g.fillStyle = "#6b7180"; g.font = F(500, 18);
-    const why = v.legal ? "Every team is within its salary-matching limit, aprons and hard caps." : "Blocked: " + [...new Set(v.errors.map(shortWhy))].join("; ") + ".";
+    const why = v.close ? `Legal or not depends on ${v.teams.join(", ")}'s exact payroll: our total and the published ones disagree.` : v.legal ? "Every team is within its salary-matching limit, aprons and hard caps." : "Blocked: " + [...new Set(v.errors.map(shortWhy))].join("; ") + ".";
     g.fillText(fit(g, why, W - 112), 56, H - 74);
     g.fillStyle = "#1b1f2b"; g.font = F(700, 18); g.fillText("lblommesteyn.github.io/cap-lab", 56, H - 42);
     return new Promise((res) => c.toBlob(res, "image/png"));

@@ -109,7 +109,8 @@ function setCash(t, amt, to) {
 }
 function analyze() {
   const sides = ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incoming: inOf(t), cashOut: cashOf(t)?.amt || 0, cashIn: cashIn(t), picksOut: picksOut(t), picksIn: picksIn(t) }));
-  const r = E.validateTrade(sides);
+  // checked at our payroll estimates and at both ends of every team's range (engine.robustVerdict)
+  const rv = E.robustVerdict(sides), r = rv.r;
   const team = {};
   for (const t of ST.teams) {
     const out = outOf(t), inc = inOf(t), before = E.teamSalary(t);
@@ -120,10 +121,11 @@ function analyze() {
     const room = maxIn(t, outTot);
     const pOut = picksOut(t), pIn = picksIn(t);
     team[t] = { t, out, inc, before, outTot, inTot, after, room, errs, notes, pOut, pIn, dP: pkVal(pIn) - pkVal(pOut),
-      ok: !errs.length, dW: wins(inc) - wins(out), rg: E.winsRange(inc, out), tier: E.tierOf(after), fixes: fixesFor(t, errs, outTot, inTot, room) };
+      ok: !errs.length, dW: wins(inc) - wins(out), rg: E.winsRange(inc, out),
+      tier: E.tierFor(after, E.apronSalary(t) - outTot + inTot), tr: E.tierRange(t, inTot - outTot), fz: E.fuzzNote(t), fixes: fixesFor(t, errs, outTot, inTot, room) };
   }
   const active = sides.some((s) => s.outgoing.length || s.cashOut || s.picksOut.length);
-  return { r, team, active, legal: active && r.legal };
+  return { r, rv, team, active, legal: active && rv.legal, close: active && rv.close };
 }
 /* concrete, clickable fixes: {text, action?} */
 function fixesFor(t, errs, outTot, inTot, room) {
@@ -173,7 +175,15 @@ const destSel = (p) => others(p.team).length > 1
   ? `<select class="dsel" data-k="${esc(k(p.team, p.player))}">${others(p.team).map((x) => `<option ${x === ST.send[k(p.team, p.player)] ? "selected" : ""}>${x}</option>`).join("")}</select>`
   : `<span class="dto">→ ${others(p.team)[0]}</span>`;
 const rbadge = (t, n) => { const r = restr(t, n); return r ? `<span class="vr">${r.kind === "ban" ? "from " + E.niceDate(r.until) : "alone until " + E.niceDate(r.until)}</span>` : ""; };
-const tierTag = (tier) => `<span class="vtier t-${tier}" title="${E.APRON_NOTE}">${E.TIER_LABEL[tier]}</span>`;
+const tierTag = (tier, x) => (x && x.tr && !x.tr.sure
+  ? `<span class="vtier t-${tier} unsure" title="Somewhere from ${E.TIER_LABEL[x.tr.lo]} to ${E.TIER_LABEL[x.tr.hi]}: this team's payroll is a range. ${x.fz ? x.fz.title : ""}">${E.TIER_LABEL[tier]}?</span>`
+  : `<span class="vtier t-${tier}" title="${E.APRON_NOTE}">${E.TIER_LABEL[tier]}</span>`);
+/* payroll with its uncertainty: "±$0.8M" when sources disagree, a hover with the details */
+const fzTag = (x) => (x.fz && (x.fz.label || /not checked/.test(x.fz.title)) ? `<span class="fz" title="${esc(x.fz.title)}">${x.fz.label || "~"}</span>` : "");
+/* the verdict, with "close call" when it flips inside the payroll ranges */
+const vCls = (A) => (!A.active ? "" : A.close ? "close" : A.legal ? "ok" : "bad");
+const vTxt = (A) => (!A.active ? "" : A.close ? `≈ Close call: ${A.rv.r.legal ? "legal" : "not legal"} on our numbers, depends on ${A.rv.teams.join(", ")}'s exact payroll` : A.legal ? "✓ Legal trade" : `✕ Not legal · ${A.r.findings.filter((f) => f.sev === "error").length} problem(s)`);
+const caveatNote = (A) => (A.active && A.rv.caveats && A.rv.caveats.length ? `<p class="fz-note">! ${A.rv.caveats.join(", ")} would end within $2M of an apron or hard cap, and ${A.rv.caveats.length > 1 ? "their" : "its"} unlikely incentives aren't checked, so this could go either way.</p>` : "");
 const dW = (x) => `<span class="vdw ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>`;
 function fixList(fx) {
   return fx.length ? `<div class="vfix">${fx.map((f) => f.add ? `<button class="fxb" data-add="${esc(f.add)}">+ ${esc(f.text.slice(4))}</button>`
@@ -241,8 +251,8 @@ function viewA(A) {
     return `<section class="la-col ${A.active ? (x.ok ? "ok" : "bad") : ""}">
       <div class="la-h">${teamSel(i, t, "big")}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}" title="remove team">×</button>` : ""}</div>
       <div class="la-stats">
-        <div><label>Payroll</label><b>${E.fmtM(x.before)} → ${E.fmtM(x.after)}</b></div>
-        <div><label>Tier after</label>${tierTag(x.tier)}</div>
+        <div><label>Payroll</label><b>${E.fmtM(x.before)} → ${E.fmtM(x.after)}</b>${fzTag(x)}</div>
+        <div><label>Tier after</label>${tierTag(x.tier, x)}</div>
         <div><label>Wins</label>${dW(x.dW)}${E.rangeTag(x.rg)}</div>
       </div>
       <div class="la-room"><div class="la-room-t"><span>Incoming ${E.fmtM(x.inTot)}</span><span>limit ${E.fmtM(x.room)}</span></div>
@@ -255,7 +265,7 @@ function viewA(A) {
     </section>`;
   }).join("");
   return `<div class="la">${cols}${ST.teams.length < 4 ? `<button class="la-add" data-addteam>+ Add a team</button>` : ""}</div>
-    ${pickFoot()}<div class="la-foot ${A.active ? (A.legal ? "ok" : "bad") : ""}">${!A.active ? "Click players to start a trade." : A.legal ? "✓ Legal trade" : `✕ Not legal · ${A.r.findings.filter((f) => f.sev === "error").length} problem(s)`}</div>`;
+    ${pickFoot()}${caveatNote(A)}<div class="la-foot ${vCls(A)}">${!A.active ? "Click players to start a trade." : vTxt(A)}</div>`;
 }
 
 /* ======================= B. DEAL SHEET =======================
@@ -271,7 +281,7 @@ function viewB(A) {
   }).join("");
   const panel = ST.teams.map((t) => {
     const x = A.team[t];
-    return `<div class="bp-team"><div class="bp-h"><b>${t}</b>${dW(x.dW)}${E.rangeTag(x.rg)}<span class="bp-sal">${E.fmtM(x.before)} → ${E.fmtM(x.after)}</span></div>
+    return `<div class="bp-team"><div class="bp-h"><b>${t}</b>${dW(x.dW)}${E.rangeTag(x.rg)}<span class="bp-sal">${E.fmtM(x.before)} → ${E.fmtM(x.after)}${fzTag(x)}</span></div>
       ${!A.active ? "" : x.ok ? `<div class="bp-ok">✓ Legal · can take in up to ${E.fmtM(x.room)}</div>` : x.errs.map((e) => `<div class="bp-bad">✕ ${esc(shortMsg(e))}</div>`).join("") + fixList(x.fixes)}${A.active ? noteList(x) : ""}</div>`;
   }).join("");
   return `<div class="bwrap"><div class="bmain">
@@ -279,7 +289,7 @@ function viewB(A) {
       <div class="bsheet">${lines}${ST.teams.length < 4 ? `<button class="bline-add" data-addteam>+ add a team</button>` : ""}</div>
       <p class="bhint">Type a name. Players from a team that isn't in the deal bring their team in with them.</p>${pickFoot()}
     </div>
-    <aside class="bpanel"><div class="bp-v ${A.active ? (A.legal ? "ok" : "bad") : ""}">${!A.active ? "No trade yet" : A.legal ? "Legal trade" : "Not legal"}</div>${panel}</aside></div>`;
+    <aside class="bpanel"><div class="bp-v ${vCls(A)}">${!A.active ? "No trade yet" : A.close ? "Close call" : A.legal ? "Legal trade" : "Not legal"}</div>${caveatNote(A)}${panel}</aside></div>`;
 }
 const ALL_PLAYERS = TEAMS.flatMap((t) => R[t].map((p) => ({ team: t, ...p })));
 function searchPlayers(q) { return window.FUZZ.search(q, ALL_PLAYERS, { limit: 8, exclude: new Set(Object.keys(ST.send)) }); }
@@ -324,7 +334,7 @@ function viewC(A) {
     const sent = new Set(x.out.map((p) => p.player));
     const pick = cOpen === t ? `<div class="cpick">${sortRoster(t).filter((p) => !sent.has(p.player)).map((p) => `<button data-tog="${esc(k(t, p.player))}" ${restr(t, p.player)?.kind === "ban" ? "class=dim" : ""}>${av(p, 22)}<span>${esc(p.player)}</span><small>${E.fmtM(p.salary)} · ${pW(p)}</small>${rbadge(t, p.player)}</button>`).join("")}</div>` : "";
     return `<section class="crow ${A.active ? (x.ok ? "ok" : "bad") : ""}">
-      <div class="crow-h">${teamSel(i, t)}<span class="c-num">${E.fmtM(x.before)} <span>→</span> <b>${E.fmtM(x.after)}</b></span>${tierTag(x.tier)}${dW(x.dW)}${E.rangeTag(x.rg)}
+      <div class="crow-h">${teamSel(i, t)}<span class="c-num">${E.fmtM(x.before)} <span>→</span> <b>${E.fmtM(x.after)}</b>${fzTag(x)}</span>${tierTag(x.tier, x)}${dW(x.dW)}${E.rangeTag(x.rg)}
         ${hc ? `<span class="c-hc">hard-capped</span>` : ""}<span class="sp"></span>${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>
       ${gauge}
       <div class="cchips">${x.out.map((p) => chip(p, "out")).join("")}${x.inc.map((p) => chip(p, "in")).join("")}
@@ -350,7 +360,7 @@ function viewD(A) {
     const incoming = x.inc.map((p) => `<div class="dcard in" draggable="true" data-drag="${esc(k(p.team, p.player))}">${av(p, 30)}<div class="dc-t"><b>${esc(p.player)}</b><small>${E.fmtM(p.salary)} · from ${p.team}</small></div></div>`).join("");
     return `<section class="dcol ${A.active ? (x.ok ? "ok" : "bad") : ""}" data-drop="${t}">
       <div class="dcol-h">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>
-      <div class="dcol-s"><span>${E.fmtM(x.after)}</span>${tierTag(x.tier)}${dW(x.dW)}${E.rangeTag(x.rg)}</div>
+      <div class="dcol-s"><span>${E.fmtM(x.after)}${fzTag(x)}</span>${tierTag(x.tier, x)}${dW(x.dW)}${E.rangeTag(x.rg)}</div>
       <div class="dzone">${incoming || `<div class="dz-empty">Drop players here to send them to ${t}</div>`}</div>
       ${picksBlock(t, x)}
       <div class="dverd">${!A.active ? "" : x.ok ? `✓ legal · room ${E.fmtM(Math.max(0, x.room - x.inTot))}` : x.errs.map((e) => "✕ " + esc(shortMsg(e))).join("<br>") + fixList(x.fixes)}</div>

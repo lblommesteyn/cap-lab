@@ -110,5 +110,54 @@ check("engine default season end is after the Finals", !Object.keys(so).length ?
   window.RULES.seasonOver = saved;
 }
 
+// ---- uncertainty: ranges, incentives, close calls ----
+{
+  const inc = src("incentives_2026-27.json");
+  // every team's range contains its point estimate and every recent published total
+  const bad = TEAMS.filter((t) => { const b = E.payrollBand(t), p = E.teamSalary(t); return !(b[0] <= p && p <= b[1]) || (snap.reference_totals || []).some((r) => r.team === t && (r.total < b[0] || r.total > b[1])); });
+  check("each payroll range holds our total and the published ones", !bad.length, bad.join(","));
+  // apron salary adds each team's sourced incentives: low end + lo, high end + hi, point + midpoint
+  for (const t of [...new Set(inc.entries.map((e) => e.team))]) {
+    const es = inc.entries.filter((e) => e.team === t), lo = es.reduce((a, e) => a + e.lo, 0), hi = es.reduce((a, e) => a + e.hi, 0);
+    const b = E.payrollBand(t), c = E.apronBand(t);
+    check(`${t}: apron range = payroll range + incentives`, c[0] === b[0] + lo && c[1] === b[1] + hi, `${M(c[0])}-${M(c[1])}`);
+    check(`${t}: apron point = payroll + midpoint of incentives`, Math.abs(E.apronSalary(t) - (E.teamSalary(t) + (lo + hi) / 2)) <= 1);
+    check(`${t}: every incentive has a source and date`, es.every((e) => e.source && e.checked && e.hi >= e.lo && e.lo >= 0));
+  }
+  // Denver: over the second apron once Cameron Johnson's and Aaron Gordon's incentives count (reported $3.1M over)
+  check("DEN is over the 2nd apron at both ends of its apron range", E.apronBand("DEN")[0] > S.apron2);
+  check("DEN's tier is second apron", E.tierFor(E.teamSalary("DEN"), E.apronSalary("DEN")) === "second_apron" && E.tierRange("DEN").sure);
+  check("teams without researched incentives are flagged", E.incentivesUnknown("CLE") && !E.incentivesUnknown("DEN"));
+  // atPayrollEnd moves every team to one end and always restores the real numbers
+  const before = JSON.stringify(window.ADJ);
+  const lowDen = E.atPayrollEnd(0, () => E.teamSalary("DEN")), highDen = E.atPayrollEnd(1, () => E.teamSalary("DEN"));
+  check("atPayrollEnd uses each end of the range", lowDen === E.payrollBand("DEN")[0] && highDen === E.payrollBand("DEN")[1]);
+  try { E.atPayrollEnd(1, () => { throw new Error("x"); }); } catch (e) {}
+  check("atPayrollEnd restores the real numbers, even after an error", JSON.stringify(window.ADJ) === before);
+  // a trade with no uncertain team is never a close call; robustVerdict agrees with validateTrade there
+  const sure = TEAMS.filter((t) => !E.fuzzy(t));
+  if (sure.length >= 2) {
+    const [a, b] = sure, pa = R[a].find((p) => !E.restrictionFor(a, p.player) && p.salary < 4e6), pb = R[b].find((p) => !E.restrictionFor(b, p.player) && p.salary < 4e6);
+    if (pa && pb) {
+      const sides = [{ abbr: a, outgoing: [pa], incoming: [pb] }, { abbr: b, outgoing: [pb], incoming: [pa] }];
+      const rv = E.robustVerdict(sides);
+      check("no uncertain team: no close call, same verdict", !rv.close && rv.legal === E.validateTrade(sides).legal);
+    }
+  }
+  // a real close call: BKN absorbs a big salary into cap room only if its payroll is at the low end
+  {
+    const saved = window.ADJ, z = "WAS", o = "BKN";
+    const pz = R[z].filter((p) => !E.restrictionFor(z, p.player) && p.salary > 20e6 && !p.min).sort((x, y) => y.salary - x.salary)[0];
+    const po = R[o].filter((p) => !E.restrictionFor(o, p.player) && p.salary < 3e6)[0];
+    const sides = [{ abbr: z, outgoing: [pz], incoming: [po] }, { abbr: o, outgoing: [po], incoming: [pz] }];
+    const need = S.cap + E.ROOM_CUSHION + po.salary - pz.salary;   // BKN payroll at which room covers pz exactly
+    window.ADJ = { ...saved, [o]: { ...saved[o], official_salary: need - 1e6, apron_salary: need - 1e6, band: [need - 2e6, need + 2e6], apron_band: [need - 2e6, need + 2e6] } };
+    const rv = E.robustVerdict(sides);
+    window.ADJ = saved;
+    check("a verdict that flips inside a payroll range is a close call, not 'legal'", rv.r.legal === true && rv.lo === true && rv.hi === false && rv.close && rv.legal === false && rv.teams.includes(o),
+      JSON.stringify({ point: rv.r.legal, lo: rv.lo, hi: rv.hi, close: rv.close, codes: rv.r.findings.map((f) => f.code) }));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

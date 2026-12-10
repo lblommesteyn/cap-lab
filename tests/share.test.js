@@ -99,7 +99,7 @@ for (let i = 0; i < 300; i++) {
   const sides = st.teams.map((t) => ({ abbr: t,
     outgoing: Object.keys(st.send).filter((k) => k.startsWith(t + "|")).map((k) => ({ team: t, ...R[t].find((p) => p.player === k.slice(4)) })),
     incoming: Object.keys(st.send).filter((k) => st.send[k] === t).map((k) => ({ team: k.slice(0, 3), ...R[k.slice(0, 3)].find((p) => p.player === k.slice(4)) })) }));
-  if (S.verdict(st).legal === E.validateTrade(sides).legal) vAgree++;
+  if (S.verdict(st).legal === E.robustVerdict(sides).legal) vAgree++;   // the range-aware verdict (close calls are not "legal")
 }
 check("share verdict == engine verdict (300 trades)", vAgree === 300, `${vAgree}/300`);
 
@@ -122,7 +122,7 @@ const sidesOf = (st) => st.teams.map((t) => ({ abbr: t,
   cashOut: (st.cash && st.cash[t] && st.cash[t].amt) || 0, cashIn: Object.values(st.cash || {}).reduce((a, c) => a + (c.to === t ? c.amt : 0), 0),
   picksOut: Object.entries(st.picks || {}).filter(([, v]) => v.from === t).map(([k, v]) => ({ y: +k.slice(0, 4), r: +k[5], orig: k.slice(7), ...(v.prot ? { prot: v.prot } : {}) })),
   picksIn: Object.entries(st.picks || {}).filter(([, v]) => v.to === t).map(([k, v]) => ({ y: +k.slice(0, 4), r: +k[5], orig: k.slice(7), ...(v.prot ? { prot: v.prot } : {}) })) }));
-check("share verdict == engine verdict with picks and cash", S.verdict(stPk).legal === E.validateTrade(sidesOf(stPk)).legal);
+check("share verdict == engine verdict with picks and cash", S.verdict(stPk).legal === E.robustVerdict(sidesOf(stPk)).legal);
 // a pick ATL doesn't hold makes the trade illegal in the engine, and the card must say so too
 const notHeld = PE && window.PICKS.picks.find((s) => s.holder !== "ATL" && s.orig !== "ATL" && s.kind === "own" && s.r === 1);
 const stBad = notHeld && { ...stPk, picks: { [`${notHeld.y}-1-${notHeld.orig}`]: { from: "ATL", to: "BKN" } }, cash: undefined };

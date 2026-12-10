@@ -277,6 +277,29 @@ def rebuild_payroll():
 
 adj_built, payroll_rows = rebuild_payroll()
 
+# ---- uncertainty: a range for every team's Team Salary and Apron Team Salary --------------------
+# Team Salary: our rebuild and every recent published total (reference_totals) bound it, so the
+# range is as wide as the sources disagree. Apron Team Salary adds unlikely incentives
+# (sources/incentives_2026-27.json, a range per player); the point estimate uses the midpoint.
+# Teams with no researched incentives get apron = Team Salary and a flag saying so.
+_inc_src = json.load(open(os.path.join(SRC, "incentives_2026-27.json"))) if os.path.exists(os.path.join(SRC, "incentives_2026-27.json")) else {"entries": []}
+_refs_by = {}
+for r in adj_src.get("reference_totals", []): _refs_by.setdefault(r["team"], []).append(r["total"])
+_roster_names = {t: {norm(p["player"]) for p in ros.get(t, [])} for t in ros}
+for t, rec in adj_built.items():
+    pts = [rec["official_salary"]] + [x for x in _refs_by.get(t, []) if x]
+    rec["band"] = [round(min(pts)), round(max(pts))]
+    inc = [e for e in _inc_src["entries"] if e["team"] == t]
+    for e in inc: assert norm(e["player"]) in _roster_names.get(t, set()), f"incentive for a player not on {t}: {e['player']}"
+    if inc:
+        lo, hi = sum(e["lo"] for e in inc), sum(e["hi"] for e in inc)
+        rec["apron_salary"] = round(rec["official_salary"] + (lo + hi) / 2)
+        rec["apron_band"] = [rec["band"][0] + lo, rec["band"][1] + hi]
+        rec["incentives"] = [{"player": e["player"], "lo": e["lo"], "hi": e["hi"]} for e in inc]
+    else:
+        rec["apron_band"] = list(rec["band"])
+        rec["inc_unknown"] = 1
+
 # ---- hard caps: is anyone missing from the manual list? --------------------------------------
 # The list in rules_2026-27.json comes from the Hoops Rumors tracker. Our signings data doesn't
 # say which exception was used, so this only flags likely triggers to check by hand (not an error):

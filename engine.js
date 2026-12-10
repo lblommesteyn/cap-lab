@@ -62,6 +62,69 @@ function apronSalary(abbr) {
   const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null;
   return a && a.apron_salary ? a.apron_salary : teamSalary(abbr);
 }
+/* ---- uncertainty ---------------------------------------------------------
+   Every team's Team Salary is a range [lo, hi]: as wide as our rebuild and the published totals
+   disagree (ADJ.band). Apron Team Salary adds unlikely incentives where researched
+   (ADJ.apron_band); elsewhere it equals Team Salary and ADJ.inc_unknown is set. A verdict is
+   checked at the point estimate and at both ends; it is a close call when they differ. Using every
+   team's low end together (and then every high end) covers the extremes, because each side's
+   checks only get harder as its own payroll rises (room, matching, aprons, hard caps). */
+function payrollBand(abbr) {
+  const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null, p = teamSalary(abbr);
+  return a && a.band && !a._pinned ? a.band : [p, p];
+}
+function apronBand(abbr) {
+  const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null, p = apronSalary(abbr);
+  return a && a.apron_band && !a._pinned ? a.apron_band : [p, p];
+}
+const incentivesUnknown = (abbr) => !!(Object.hasOwn(window.ADJ, abbr) && window.ADJ[abbr].inc_unknown);
+const fuzzy = (abbr) => { const b = payrollBand(abbr), c = apronBand(abbr); return b[1] - b[0] > 1e5 || c[1] - c[0] > 1e5; };
+/* the tier a team sits in: aprons read Apron Team Salary, the cap and tax read Team Salary */
+function tierFor(ts, ap = ts) { return ap > S.apron2 ? "second_apron" : ap > S.apron1 ? "first_apron" : tierOf(ts); }
+/* tier after a change of `delta` in salary, at both ends of the ranges: {lo, hi, sure} */
+function tierRange(abbr, delta = 0) {
+  const b = payrollBand(abbr), c = apronBand(abbr);
+  const lo = tierFor(b[0] + delta, c[0] + delta), hi = tierFor(b[1] + delta, c[1] + delta);
+  return { lo, hi, sure: lo === hi };
+}
+/* run fn with every team's payroll at one end of its range (0 = low, 1 = high) */
+function atPayrollEnd(end, fn) {
+  const saved = window.ADJ, shifted = {};
+  for (const [t, a] of Object.entries(saved)) {
+    const b = a.band || [a.official_salary, a.official_salary], c = a.apron_band || b;
+    shifted[t] = { ...a, official_salary: b[end], apron_salary: c[end], _pinned: 1 };
+  }
+  window.ADJ = shifted;
+  try { return fn(); } finally { window.ADJ = saved; }
+}
+/* validateTrade plus the ranges: {r, legal, close, lo, hi, teams}. legal only when the point
+   estimate and both ends agree it is; close when they disagree (teams = the uncertain ones). */
+function robustVerdict(sides, opts = {}) {
+  const r = validateTrade(sides, opts);
+  const inTrade = (Array.isArray(sides) ? sides : []).filter((x) => x && typeof x.abbr === "string" && Object.hasOwn(window.ADJ, x.abbr)).map((x) => x.abbr);
+  const unsure = inTrade.filter(fuzzy);
+  // a team ending within $2M of an apron (or its hard cap) whose incentives nobody has checked:
+  // unlikely incentives could put it over, so the verdict carries a caveat (no number is invented)
+  const caveats = inTrade.filter((t) => {
+    if (!incentivesUnknown(t) || !r.perTeam) return false;
+    const pt = r.perTeam.find((p) => p.abbr === t), ap = pt && typeof pt.afterApron === "number" ? pt.afterApron : apronSalary(t);
+    return [S.apron1, S.apron2, hardCapLine(t)].some((l) => l && ap <= l && l - ap < 2e6);
+  });
+  if (!unsure.length) return { r, legal: r.legal, close: false, lo: r.legal, hi: r.legal, teams: [], caveats };
+  const lo = atPayrollEnd(0, () => validateTrade(sides, opts).legal), hi = atPayrollEnd(1, () => validateTrade(sides, opts).legal);
+  const close = !(r.legal === lo && lo === hi);
+  return { r, legal: r.legal && lo && hi, close, lo, hi, teams: unsure, caveats };
+}
+/* how unsure a team's payroll is, in words for a hover and a short label ("±$0.8M"), or null */
+function fuzzNote(abbr) {
+  const b = payrollBand(abbr), c = apronBand(abbr), a = (Object.hasOwn(window.ADJ, abbr) && window.ADJ[abbr]) || {};
+  const parts = [];
+  if (b[1] - b[0] > 1e5) parts.push(`Team Salary somewhere between ${fmtM(b[0])} and ${fmtM(b[1])}: our total and the published ones disagree`);
+  if (a.incentives) parts.push(`Apron salary ${fmtM(c[0])} to ${fmtM(c[1])}, adding unlikely incentives (${a.incentives.map((i) => `${i.player} ${fmtM(i.lo)}${i.hi !== i.lo ? "-" + fmtM(i.hi) : ""}`).join(", ")})`);
+  else if (a.inc_unknown) parts.push("Unlikely incentives not checked for this team: its apron salary may be higher");
+  const w = Math.max(b[1] - b[0], c[1] - c[0]);
+  return { label: w > 1e5 ? "±" + fmtM(w / 2) : "", title: parts.join(". ") + "." };
+}
 function deadMoney(abbr) {
   const a = Object.hasOwn(window.ADJ, abbr) ? window.ADJ[abbr] : null;
   return (a && a.dead_money) || 0;
@@ -422,8 +485,8 @@ function validateTrade(sidesIn, opts = {}) {
     // use the minimum-salary exception or join a traded player exception
     const inSals = side.incoming ? side.incoming.map((p) => ({ salary: p.salary, min: !!p.min })) : (inMatch > 0 ? [inMatch] : []);
     const after = before - outTot + inTot, afterApron = beforeApron - outTot + inTot;
-    perTeam.push({ abbr: side.abbr, before, after, outTot, inTot,
-                   tier: tierOf(after), nOut: side.outgoing.length });
+    perTeam.push({ abbr: side.abbr, before, after, afterApron, outTot, inTot,
+                   tier: tierFor(after, afterApron), nOut: side.outgoing.length });
 
     // apron tests use Apron Team Salary after the trade (2(e)(1)): a team that ends over the first
     // apron gets only the standard exception at 100% with no $250K (6(j)(3)). A team over it now
@@ -997,7 +1060,7 @@ function enumerateUnder(team, line, opts = {}) {
   return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
 
-window.ENG = { shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
+window.ENG = { fuzzNote, payrollBand, apronBand, incentivesUnknown, fuzzy, tierFor, tierRange, atPayrollEnd, robustVerdict, shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, tpesFor, hasTpeData, cashSoFar, stricter, lineVal, REG_SEASON_OPEN, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, winsRange, rangeTag, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,

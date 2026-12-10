@@ -258,9 +258,16 @@ const tierChip = t => `<span class="tierchip t-${t}">${E.TIER_LABEL[t]}</span>`;
 const hcChip = a => { const l = E.hardCapLine(a), why = (window.RULES.hardCapWhy || {})[a]; return l ? `<span class="hcchip" title="Hard-capped: salary may not exceed ${fmtM(l)} this season${why ? ". Trigger: " + why : ""}">hard cap · ${l === E.S.apron2 ? "2nd" : "1st"}</span>` : ""; };
 // a team whose total is the Spotrac snapshot (no contract rows to rebuild it from)
 function isStale(abbr) { return (ADJ[abbr] || {}).src === "snapshot"; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* how many teams are over a line: a single number when every range agrees, "1-2" when some
+   team's payroll range straddles it (apron lines read Apron Team Salary, incentives included) */
+const overCount = (line) => {
+  const sure = TEAMS.filter(t => E.apronBand(t)[0] > line).length, maybe = TEAMS.filter(t => E.apronBand(t)[1] > line).length;
+  return sure === maybe ? String(sure) : `${sure}-${maybe}`;
+};
 function buildTiles() {
   const sals = TEAMS.map(E.teamSalary);
-  const a2 = sals.filter(s => s > E.S.apron2).length, a1 = sals.filter(s => s > E.S.apron1).length;
+  const a2 = overCount(E.S.apron2), a1 = overCount(E.S.apron1);
   const pay = sals.reduce((a, b) => a + b, 0), dead = TEAMS.reduce((a, t) => a + E.deadMoney(t), 0);
   $("#tiles").innerHTML = [[a2, "over 2nd apron"], [a1, "over 1st apron"],
     ["$" + (pay / 1e9).toFixed(2) + "B", "league payroll"], [fmtM(dead), "dead money"]]
@@ -268,14 +275,14 @@ function buildTiles() {
 }
 let sortKey = "salary";
 function renderLeague() {
-  const rows = TEAMS.map(a => ({ a, sal: E.teamSalary(a), dead: E.deadMoney(a), tier: E.tierOf(E.teamSalary(a)), space: E.S.apron1 - E.teamSalary(a) }));
+  const rows = TEAMS.map(a => ({ a, sal: E.teamSalary(a), dead: E.deadMoney(a), tier: E.tierFor(E.teamSalary(a), E.apronSalary(a)), tr: E.tierRange(a), fz: E.fuzzNote(a), space: E.S.apron1 - E.apronSalary(a) }));
   const sorters = { salary: (x, y) => y.sal - x.sal, dead: (x, y) => y.dead - x.dead, abbr: (x, y) => x.a.localeCompare(y.a), space: (x, y) => x.space - y.space };
   rows.sort(sorters[sortKey]);
   const head = `<div class="row head"><div class="th">#</div><div class="th">TM</div><div class="th">TIER</div><div class="th" style="text-align:right">CAP SALARY</div><div class="th col-bar">VS APRONS</div><div class="th col-dead" style="text-align:right">DEAD $</div></div>`;
   const body = rows.map((r, i) => {
     const pct = Math.min(100, r.sal / E.S.apron2 * 100);
     const flag = isStale(r.a) ? `<span class="flag" title="No contract rows; total from the Spotrac snapshot">snapshot</span>` : "";
-    return `<div class="row" data-team="${r.a}"><div class="rank">${i + 1}</div><div class="abbr">${r.a}</div><div class="tags">${tierChip(r.tier)}${hcChip(r.a)}${flag}</div><div class="sal">${fmt(r.sal)}</div><div class="col-bar"><div class="bar"><i class="t-${r.tier}" style="width:${pct}%"></i></div></div><div class="td-mono col-dead">${r.dead ? fmt(r.dead) : "--"}</div><div class="roster"></div></div>`;
+    return `<div class="row" data-team="${r.a}"><div class="rank">${i + 1}</div><div class="abbr">${r.a}</div><div class="tags">${r.tr.sure ? tierChip(r.tier) : `<span class="tierchip t-${r.tier} unsure" title="Somewhere from ${E.TIER_LABEL[r.tr.lo]} to ${E.TIER_LABEL[r.tr.hi]}. ${esc(r.fz.title)}">${E.TIER_LABEL[r.tier]}?</span>`}${hcChip(r.a)}${flag}</div><div class="sal">${fmt(r.sal)}${r.fz.label || r.fz.title.includes("incentives (") ? `<span class="fz" title="${esc(r.fz.title)}">${r.fz.label || "~"}</span>` : ""}</div><div class="col-bar"><div class="bar"><i class="t-${r.tier}" style="width:${pct}%"></i></div></div><div class="td-mono col-dead">${r.dead ? fmt(r.dead) : "--"}</div><div class="roster"></div></div>`;
   }).join("");
   $("#leagueTable").innerHTML = `<div class="tbl">${head}${body}</div>`;
   document.querySelectorAll("#leagueTable .row[data-team]").forEach(row => row.onclick = () => toggleRoster(row));
@@ -306,7 +313,7 @@ function teamPicksHTML(a) {
     <table class="pkt"><thead><tr><th>Draft</th><th>1st round</th><th>2nd round</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 }
 $("#sortPills").addEventListener("click", e => { if (e.target.tagName !== "BUTTON") return; $("#sortPills .on").classList.remove("on"); e.target.classList.add("on"); sortKey = e.target.dataset.sort; renderLeague(); });
-$("#leagueNote").innerHTML = `Cap salary = every contract this season + dead money (waived and stretched players), two-ways out, added up from Basketball-Reference contracts${((window.DATA_META || {}).payroll || {}).contracts ? " (" + E.niceDate(window.DATA_META.payroll.contracts) + ")" : ""}. Apron tiers use the same number: public data doesn't show Apron Team Salary (it differs by incentives), so a team near an apron may be a little off. A “hard cap” chip means the team may not exceed that apron this season.`;
+$("#leagueNote").innerHTML = `Cap salary = every contract this season + dead money (waived and stretched players), two-ways out, added up from Basketball-Reference contracts${((window.DATA_META || {}).payroll || {}).contracts ? " (" + E.niceDate(window.DATA_META.payroll.contracts) + ")" : ""}. Apron tiers add unlikely incentives where we've found them (Denver so far); elsewhere they use the same number, so a team near an apron may be a little off. A ± after a total is how far our total and the published ones disagree; a "?" tier means the range crosses a line. A “hard cap” chip means the team may not exceed that apron this season.`;
 
 /* ================= TRADE MACHINE ================= */
 let TT = ["BOS", "BKN"], SEND = {};

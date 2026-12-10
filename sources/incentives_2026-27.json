@@ -1,0 +1,13 @@
+{
+  "season": "2026-27",
+  "note": "Unlikely incentives (bonuses the player didn't reach last season). They count toward Apron Team Salary all season (CBA Art. VII 2(e)(1)) but not toward the luxury tax once unearned. Each entry is a range when sources disagree. Teams not listed have not been researched, so their apron salary may be higher than shown.",
+  "entries": [
+    {"team": "DEN", "player": "Cameron Johnson", "lo": 3900000, "hi": 4500000,
+     "source": "Yahoo Sports / Yardbarker ($4.5M); r/nba thread citing $3.9M", "url": "https://ca.sports.yahoo.com/news/nba-second-apron-handcuffed-nuggets-020117866.html", "checked": "2026-12-09"},
+    {"team": "DEN", "player": "Aaron Gordon", "lo": 1200000, "hi": 1600000,
+     "source": "r/nba thread ($1.2M to $1.6M depending on source)", "url": "https://www.reddit.com/r/nba/", "checked": "2026-12-09"}
+  ],
+  "reported_apron_position": [
+    {"team": "DEN", "over_apron2": 3100000, "source": "RealGM / Yahoo Sports, offseason 2026", "url": "https://basketball.realgm.com/wiretap/286556/Nuggets-Not-Necessarily-Looking-To-Stay-Below-Second-Apron-Have-Rejected-Cam-Johnson-Trade-Offers"}
+  ]
+}

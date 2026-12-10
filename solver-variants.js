@@ -13,7 +13,13 @@ const fmtW = (x) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "±") + Math.abs(x).to
 const dW = (x) => `<span class="vdw ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>`;
 const real = (f) => (f <= 0.5 ? ["ok", "even"] : f <= 1.5 ? ["meh", "tilted"] : ["bad", "one-sided"]);
 const realTag = (f) => { const [c, l] = real(f); return `<span class="real ${c}" title="Biggest win swing for any team this season: ${f.toFixed(1)}W">${l}</span>`; };
-const EVEN_NOTE = `<p class="even-note"><b>How to read these.</b> Every deal is legal under the CBA. <span class="real ok">even</span> means no team gives up more than half a win of value <i>this season</i>. It does not mean a team would say yes: <span class="real ok">even</span> ignores age, contract length and draft picks, so check <b>why they might say no</b>. The grey <span class="my-lt">contract</span> figure is the separate long-term view: wins over each player's remaining contract, with a simple aging curve. Click any player to keep him off the table.</p>`;
+/* a deal that is legal on our payroll estimates but not at one end of a team's payroll range */
+const _closeMemo = new WeakMap();
+const closeTag = (t) => {
+  if (!_closeMemo.has(t)) { let v = false; try { v = SHARE.verdict(stOf(t)).close; } catch (e) {} _closeMemo.set(t, v); }
+  return _closeMemo.get(t) ? `<span class="real meh" title="Legal on our payroll numbers, but not at one end of a team's payroll range (our total and the published ones disagree, or unlikely incentives). Check before relying on it.">close call</span>` : "";
+};
+const EVEN_NOTE = `<p class="even-note"><b>How to read these.</b> Every deal is legal under the CBA on our payroll numbers; <span class="real meh">close call</span> marks one that depends on a team's exact payroll. <span class="real ok">even</span> means no team gives up more than half a win of value <i>this season</i>. It does not mean a team would say yes: <span class="real ok">even</span> ignores age, contract length and draft picks, so check <b>why they might say no</b>. The grey <span class="my-lt">contract</span> figure is the separate long-term view: wins over each player's remaining contract, with a simple aging curve. Click any player to keep him off the table.</p>`;
 
 /* ---------------- keep list: players you say a team won't move ---------------- */
 let KEEP = new Set(JSON.parse(localStorage.getItem("sv-keep") || "[]"));
@@ -258,7 +264,7 @@ function viewA() {
   const trs = rows.slice(0, 60).map((t, i) => {
     const d = destOf(t), open = aOpen === i;
     return `<tr class="${open ? "open" : ""}" data-i="${i}"><td class="rk">${i + 1}</td><td class="pk">${faces(t.outgoing)}<span>${names(t.outgoing)}${t.multi ? `<small>${t.outgoing.map((p) => `${esc(p.player.split(" ").pop())} → ${d[p.player]}`).join(" · ")}</small>` : ""}</span></td>
-      <td class="num" data-l="out">${E.fmtM(t.outTot)}</td>${Object.keys(t.delta).map((k) => `<td class="num" data-l="${k}">${dW(t.delta[k])}${lt(t, k)}</td>`).join("")}<td>${realTag(t.fairness)}</td></tr>
+      <td class="num" data-l="out">${E.fmtM(t.outTot)}</td>${Object.keys(t.delta).map((k) => `<td class="num" data-l="${k}">${dW(t.delta[k])}${lt(t, k)}</td>`).join("")}<td>${realTag(t.fairness)}${closeTag(t)}</td></tr>
       ${open ? `<tr class="det"><td></td><td colspan="${3 + Object.keys(t.delta).length}">${detail(t, res)}</td></tr>` : ""}`;
   }).join("");
   const teamsH = res.trades[0] ? Object.keys(res.trades[0].delta).map((k) => `<th class="num">${k}</th>`).join("") : "";
@@ -306,7 +312,7 @@ function viewB() {
     <text x="${pad}" y="${H - 6}" class="ax">← ${Q.acq} gives up value</text><text x="${W - pad}" y="${H - 6}" text-anchor="end" class="ax">${Q.acq} wins the trade →</text>
     <text x="14" y="${pad - 8}" class="ax">salary sent</text>${dots}</svg>`;
   const t = res.trades[Math.min(bSel, res.trades.length - 1)], d = destOf(t);
-  const card = `<div class="bcard"><div class="bc-h">${realTag(t.fairness)}<small>deal ${bSel + 1} of ${res.trades.length}</small></div>
+  const card = `<div class="bcard"><div class="bc-h">${realTag(t.fairness)}${closeTag(t)}<small>deal ${bSel + 1} of ${res.trades.length}</small></div>
     <div class="bc-l">${Q.acq} sends</div>${t.outgoing.map((p) => prow(p, Q.acq, 30, t.multi ? ` <em>→ ${d[p.player]}</em>` : "")).join("")}
     <div class="bc-l">${Q.acq} gets</div>${targets().map((p) => `<div class="zp">${av(p, 30)}<span>${esc(p.player)}</span><small>${E.fmtM(p.salary)} · ${pW(p)}</small></div>`).join("")}
     <div class="bc-d">${Object.entries(t.delta).map(([k, v]) => `<span>${k} ${dW(v)}</span>`).join("")}</div>
@@ -332,7 +338,7 @@ function viewC() {
   else {
     const t = res.trades[Math.min(cSel, res.trades.length - 1)], d = destOf(t);
     const teamsIn = Object.keys(t.delta);
-    det = `<div class="cd-h">${realTag(t.fairness)}<span class="muted">Deal ${cSel + 1} of ${res.trades.length}, ranked by fairness</span></div>
+    det = `<div class="cd-h">${realTag(t.fairness)}${closeTag(t)}<span class="muted">Deal ${cSel + 1} of ${res.trades.length}, ranked by fairness</span></div>
       <div class="cd-teams">${teamsIn.map((tm) => {
         const gets = tm === Q.acq ? targets() : t.routing[tm], sends = tm === Q.acq ? t.outgoing : targets().filter((p) => p.team === tm);
         const after = E.teamSalary(tm) + gets.reduce((a, p) => a + p.salary, 0) - sends.reduce((a, p) => a + p.salary, 0);
@@ -375,7 +381,7 @@ function viewD() {
     pick = res.blocked ? blockedMsg(res) : `<div class="d-pick"><h3>${Q.acq}'s best options</h3><div class="d-cards">${res.trades.slice(0, 3).map((t, i) => {
       const d = destOf(t);
       return `<div class="d-card"><div class="d-rank">${["Most even", "2nd", "3rd"][i]}</div>${t.outgoing.map((p) => prow(p, Q.acq, 34, t.multi ? ` <em>→ ${d[p.player]}</em>` : "")).join("")}
-        <div class="bc-d">${realTag(t.fairness)}${Object.entries(t.delta).map(([k, v]) => `<span>${k} ${dW(v)}${lt(t, k)}</span>`).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}<div class="shr-inline">${SHARE.button(stOf(t), "solver-teams")}</div></div>`;
+        <div class="bc-d">${realTag(t.fairness)}${closeTag(t)}${Object.entries(t.delta).map(([k, v]) => `<span>${k} ${dW(v)}${lt(t, k)}</span>`).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}<div class="shr-inline">${SHARE.button(stOf(t), "solver-teams")}</div></div>`;
     }).join("") || `<div class="sv-empty">No legal two-team deal for ${Q.acq}.</div>`}</div>${res.trades.length > 3 ? `<p class="note">+ ${res.trades.length - 3} more legal deals.</p>` : ""}${builderBlock(res, true)}</div>`;
   }
   const keyTxt = `<div class="d-key"><span><i class="ok"></i>an even deal exists</span><span><i class="meh"></i>best is tilted</span><span><i class="bad"></i>only one-sided</span><span><i class="none"></i>no legal deal</span></div>`;

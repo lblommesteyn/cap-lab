@@ -41,7 +41,7 @@
         return h ? `<td class="num hold" title="Estimated cap hold">hold ${M(h.amt)}</td>` : `<td class="num dim">--</td>`;
       }).join("");
       return `<tr><td class="nm">${esc(p.player)}<small>${p.age ? "age " + p.age : ""}</small></td>${cells}
-        <td class="num" title="${lt.known ? `${lt.years} season${lt.years > 1 ? "s" : ""}: ${lt.wins.map((w) => w.toFixed(1)).join(", ")}` : ""}">${lt.known ? lt.total.toFixed(1) + "W" : "--"}${lt.known ? `<small> ${lt.years} yr${lt.years > 1 ? "s" : ""}</small>` : ""}</td><td class="num">${lt.perWin ? M(lt.perWin) : "--"}</td></tr>`;
+        <td class="num" title="${lt.known ? `${lt.years} season${lt.years > 1 ? "s" : ""}: ${lt.wins.map((w) => w.toFixed(1)).join(", ")}` : ""}">${lt.known ? "≈" + lt.total.toFixed(1) + "W" : "--"}${lt.known ? `<small> ${lt.years} yr${lt.years > 1 ? "s" : ""}</small>` : ""}</td><td class="num">${lt.perWin ? M(lt.perWin) : "--"}</td></tr>`;
     }).join("");
     const dead = (window.FUTURE.dead[team] || []).map((d) => `<tr class="dead"><td class="nm">${esc(d.player)}<small>dead money</small></td>${bs.map((b) => `<td class="num">${b.i && d.yrs[b.i] ? M(d.yrs[b.i]) : "--"}</td>`).join("")}<td></td><td></td></tr>`).join("");
     return `<table class="bk-t bk-p"><thead><tr><th>Player</th>${bs.map((b) => `<th class="num">${b.season}</th>`).join("")}<th class="num" title="Wins above replacement over every remaining contract year, including years past the columns shown">Contract wins</th><th class="num">$ per win</th></tr></thead>
@@ -53,7 +53,7 @@
     $("#bkTeam").innerHTML = TEAMS.map((t) => `<option ${t === team ? "selected" : ""}>${t}</option>`).join("");
     $("#bkScen").innerHTML = MY.scenPicker(scen);
     MY.wirePicker($("#bkScen"), render);
-    $("#vroot").innerHTML = `<section class="bk-card"><h2>${team} by season</h2>${summary(bs)}</section>
+    $("#vroot").innerHTML = `<section class="bk-card"><h2>${team} by season${(() => { const f = E.fuzzNote(team); return f.label || /incentives \(/.test(f.title) ? ` <span class="fz" title="${esc(f.title)}">2026-27 payroll ${f.label || "~"}</span>` : ""; })()}</h2>${summary(bs)}</section>
       <section class="bk-card"><h2>Contracts</h2>${players(bs, scen)}</section>
       <p class="note">${MY.NOTE} 2026-27 is Cap Lab's cap salary (this season's contracts plus dead money); later seasons add up Basketball-Reference contract pages (fetched ${window.FUTURE.fetched || "--"}).
       Cap holds assume Bird rights for every free agent (190% of last salary under the league average, 150% over it; 300%/250% after a rookie-scale deal; the two-year minimum for minimum players, one-year with one season of service), capped at the max salary, per the <a href="https://www.hoopsrumors.com/2025/05/hoops-rumors-glossary-cap-holds-9.html" target="_blank" rel="noopener">Hoops Rumors cap holds glossary</a> (2025). They show only in the season right after a contract ends.
