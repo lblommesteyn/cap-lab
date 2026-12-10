@@ -166,6 +166,7 @@ function underCard(t, i, u) {
 const GOAL_VIEWS = {
   sell: [viewSell, (r) => { wirePicker(r, "sell"); wireSels(r); }, "Sell. What could you get for a player or package? Every team, every legal return of up to three players, best offer per team first."],
   dump: [viewDump, (r) => { wirePicker(r, "dump"); wireSels(r); }, "Dump salary. Who could legally take a contract off your books, and what would they have to send back?"],
+  plan: [viewPlan, wirePlan, PLAN_BLURB],
   under: [viewUnder, (r) => wireSels(r), "Get under a line. Cheap ways, in wins, to get below the tax or an apron, including three-team deals when one partner can't absorb enough. Every deal shown is legal; the search skips deals beaten on both salary shed and wins lost by another with the same partner, so it can occasionally miss the cheapest."],
 };
 render();

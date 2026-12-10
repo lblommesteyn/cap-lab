@@ -1004,7 +1004,8 @@ function enumerateUnder(team, line, opts = {}) {
   // the cap and tax lines use Team Salary and salaries alone
   const apr = line === "apron1" || line === "apron2";
   const amt = (ps) => ps.reduce((a, p) => a + p.salary + (apr ? p.ui || 0 : 0), 0);
-  const L = LINES[line](), before = apr ? apronSalary(team) : teamSalary(team), need = before - L;
+  // opts.level: a custom dollar level measured like `line` (the planner uses it for a hard-cap margin)
+  const L = typeof opts.level === "number" ? opts.level : LINES[line](), before = apr ? apronSalary(team) : teamSalary(team), need = before - L;
   if (need <= 0) return { trades: [], already: true, before, L, need };
   const mine = eligible(team, protect).filter((p) => opts.allowOwnCore || !isCore(team, p));
   opts.keepSet = new Set(opts.keep || []);

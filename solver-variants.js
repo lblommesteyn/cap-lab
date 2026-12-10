@@ -416,8 +416,8 @@ const VIEWS = {
   c: [viewC, wireC, "One deal at a time, in full: what each team gets, payroll after, and why it is legal."],
   d: [viewD, wireD, "Pick a player. Every team gets a tile: can it make a legal deal for him, and how even is the best one?"],
 };
-let GOAL = (location.hash.match(/g=(get|sell|dump|under)/) || [])[1] || "get";
-const GOALS = [["get", "Get a player"], ["sell", "Sell a player"], ["dump", "Dump salary"], ["under", "Get under a line"]];
+let GOAL = (location.hash.match(/g=(get|sell|dump|under|plan)/) || [])[1] || "get";
+const GOALS = [["get", "Get a player"], ["sell", "Sell a player"], ["dump", "Dump salary"], ["under", "Get under a line"], ["plan", "Plan"]];
 let V = (location.hash.match(/v=([abcd])/) || [])[1] || "d";
 function changed() { saveQ(); cache = null; aOpen = -1; bSel = 0; cSel = 0; render(); }
 function render() {

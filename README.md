@@ -20,7 +20,8 @@ and let a real SMT solver build the multi-team deals nobody else can.
 
 ## Pages
 
-- `index.html`: trade solver (goals: get a player, sell, dump salary, get under a line; views: Teams, List, Map, Detail). Logic in `solver-variants.js` + `goals.js`.
+- `index.html`: trade solver (goals: get a player, sell, dump salary, get under a line, plan; views: Teams, List, Map, Detail). Logic in `solver-variants.js` + `goals.js`.
+- Plan (a goal in the solver): a sequence of up to three trades toward a goal (get a player, get under a line then get a player, get two players), each checked on the league the earlier trades leave behind: rosters, Team Salary and apron salary (incentives move with players), hard caps a trade triggers, traded player exceptions used, cash, picks, and the two-month aggregation limit on players just acquired. A bounded search (the cheapest few options per step), labelled as such; every plan shown is replayed step by step. Plans share as links (`index.html#g=plan&p=...`) and export as a JSON plan certificate (format in `planner.js`). Logic in `planner.js`, page in `plan-ui.js`.
 - `machine.html`: Trade Machine (Ledger, Sheet, Gauge, Board). Logic in `tm-variants.js`.
 - `books.html`: Future books, one team's committed salary, options, dead money, estimated cap holds, cap room, tax bill and apron tier for 2026-27 to 2029-30, plus wins over each contract (`books.js`). The same model (`multiyear.js`) adds a before/after panel under the Trade Machine and the solver's List detail, and a grey "contract" win change next to every rest-of-season one in solver results.
 - `classic.html`: League cap sheet and How it works (`app.js`).
@@ -53,7 +54,7 @@ Future books are estimates: every option is assumed picked up, cap holds assume 
 every free agent, non-guaranteed salary and draft-pick holds are not in our data, and repeater
 status is held at today's list. Contract wins use this season's minutes and a simple aging curve
 (+0.6 rating a year through 23, +0.3 to 26, flat 27-28, -0.4 to 31, -0.8 after), a Cap Lab assumption.
-Future work: a multi-season sequential planner (chaining moves across seasons) is not built.
+Future work: the planner chains trades within this season only (up to the Feb 11 deadline); a multi-season planner is not built.
 
 `python3 tools/build_data.py` regenerates `data.js` and prints a match report, including a per-team table of
 rebuilt Team Salary vs the Spotrac snapshot and any off-season signing that looks like a hard-cap trigger
@@ -82,6 +83,7 @@ from. Minutes per game are his minutes on his current team; a new team's rotatio
 - `node tests/picks.test.js` checks draft picks: ownership, the seven-year rule, the Stepien rule, frozen firsts, protections and pick value.
 - `node tests/tm.test.js` checks Trade Machine state: cash receivers after a team change, the share link they make, and the cash-limit fix text.
 - `python3 tools/fetch_picks.py` refreshes `sources/picks.json` (then rebuild `data.js`).
+- `node tests/planner.test.js` checks the planner: the league state after a trade (payroll, apron salary with incentives, hard caps carried forward, exceptions used, cash, picks, the two-month aggregation limit), that a later trade made illegal by an earlier one is rejected, the search (Denver under the 2nd apron, then Derrick White) and the replay, links and the certificate.
 - `node tests/multiyear.test.js` checks the future books against the contract source, option handling, cap projections, holds and before/after trade deltas.
 - `node tests/product.test.js` checks the return filters (age, value, salary, total, years, position) in every search,
   that the z3 encoding keeps a filtered player from reaching you, and the deal builder's session cache and cancel (needs z3).

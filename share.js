@@ -155,17 +155,19 @@
   const xIntent = (st) => "https://x.com/intent/post?text=" + encodeURIComponent(summary(st)) + "&url=" + encodeURIComponent(link(st));
 
   /* ---------- PNG card (1200x675, the 16:9 X shows uncropped) ---------- */
-  async function card(st) {
+  /* everything read from the league is read before the first await, so a caller can run card()
+     inside a temporary league state (a plan step, planner.js) and get that state's verdict */
+  async function card(st, label) {
+    const s = sides(st), v = verdict(st), fut = future(st);
     const W = 1200, H = 675, c = document.createElement("canvas");
     c.width = W; c.height = H;
     const g = c.getContext("2d");
     try { await document.fonts.ready; } catch (e) {}
     const F = (w, s) => `${w} ${s}px Inter, system-ui, -apple-system, Segoe UI, sans-serif`;
-    const s = sides(st), v = verdict(st), fut = future(st);
     g.fillStyle = "#eceef2"; g.fillRect(0, 0, W, H);
     // header
     g.fillStyle = "#1b1f2b"; g.font = F(800, 30); g.fillText("Cap Lab", 56, 74);
-    g.fillStyle = "#6b7180"; g.font = F(500, 20); g.fillText("NBA trade check · 2026-27 rules", 196, 74);
+    g.fillStyle = "#6b7180"; g.font = F(500, 20); g.fillText(label || "NBA trade check · 2026-27 rules", 196, 74);
     const badge = v.close ? "CLOSE CALL" : v.status === "conditional" ? "LEGAL WITH A MOVE" : v.legal ? "LEGAL" : "NOT LEGAL";
     g.font = F(800, 20); const bw = g.measureText(badge).width + 36;
     g.fillStyle = v.close ? "#b7791f" : v.status === "conditional" ? "#2d6cdf" : v.legal ? "#17a673" : "#e0483e"; roundRect(g, W - 56 - bw, 46, bw, 40, 20); g.fill();
@@ -228,24 +230,27 @@
 
   /* ---------- share sheet ---------- */
   const track = (name, props) => window.capTrack && window.capTrack(name, props);
-  async function open(st, from) {
+  /* ctx (optional, a plan step): { url, run(fn) runs fn in the step's league state, label, note } */
+  async function open(st, from, ctx) {
     close();
-    const url = link(st), d = document.createElement("div");
+    const run = (ctx && ctx.run) || ((f) => f());
+    const url = (ctx && ctx.url) || link(st), d = document.createElement("div");
+    const text = run(() => summary(st)), xUrl = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
     d.className = "shr-back";
     d.innerHTML = `<div class="shr" role="dialog" aria-label="Share this trade">
       <div class="shr-h"><b>Share this trade</b><button class="shr-x" aria-label="Close">×</button></div>
       <div class="shr-img"><span class="muted">Drawing the card…</span></div>
       <div class="shr-row">
-        <a class="btn primary shr-xpost" href="${esc(xIntent(st))}" target="_blank" rel="noopener">Post on X</a>
+        <a class="btn primary shr-xpost" href="${esc(xUrl)}" target="_blank" rel="noopener">Post on X</a>
         <button class="btn shr-copy">Copy link</button>
         <button class="btn shr-save">Save image</button>
         ${navigator.share ? `<button class="btn shr-native">More…</button>` : ""}
       </div>
       <input class="shr-url" readonly value="${esc(url)}">
-      <p class="shr-note">The link reopens this exact trade in the Trade Machine. Attach the image to your post so people see the deal without clicking.</p></div>`;
+      <p class="shr-note">${ctx && ctx.note ? esc(ctx.note) : "The link reopens this exact trade in the Trade Machine."} Attach the image to your post so people see the deal without clicking.</p></div>`;
     document.body.appendChild(d);
     track("share_opened", { from });
-    const blob = await card(st), file = new File([blob], "cap-lab-trade.png", { type: "image/png" }), obj = URL.createObjectURL(blob);
+    const blob = await run(() => card(st, ctx && ctx.label)), file = new File([blob], "cap-lab-trade.png", { type: "image/png" }), obj = URL.createObjectURL(blob);
     d.querySelector(".shr-img").innerHTML = `<img src="${obj}" alt="Trade card">`;
     d.onclick = (e) => { if (e.target === d || e.target.closest(".shr-x")) close(); };
     d.querySelector(".shr-xpost").onclick = () => track("share_x", { from });
@@ -256,7 +261,7 @@
     d.querySelector(".shr-save").onclick = () => { const a = document.createElement("a"); a.href = obj; a.download = "cap-lab-trade.png"; a.click(); track("share_image_saved", { from }); };
     const nat = d.querySelector(".shr-native");
     if (nat) nat.onclick = async () => {
-      const data = { title: "Cap Lab trade", text: summary(st), url };
+      const data = { title: "Cap Lab trade", text, url };
       try { await navigator.share(navigator.canShare && navigator.canShare({ files: [file] }) ? { ...data, files: [file] } : data); track("share_native", { from }); } catch (e) {}
     };
     addEventListener("keydown", escKey);
@@ -277,12 +282,14 @@
     moves.forEach((m) => (send[m.from + "|" + m.p.ref.player] = m.to));
     return { teams: teams.filter((t) => moves.some((m) => m.from === t || m.to === t)), send };
   }
-  const button = (st, from, label = "Share") => `<button class="btn shr-btn" data-share="${esc(encode(st))}" data-from="${esc(from)}">${label}</button>`;
+  // plan (optional): { code, step } for a step of a plan (planner.js), shared in the state before it
+  const button = (st, from, label = "Share", plan) => `<button class="btn shr-btn" data-share="${esc(encode(st))}" data-from="${esc(from)}"${plan ? ` data-plan="${esc(plan.code)}" data-pstep="${plan.step}"` : ""}>${label}</button>`;
   // one delegated handler for every share button on the page
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-share]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
+    if (b.dataset.plan && window.PLAN_UI) return window.PLAN_UI.shareStep(b.dataset.plan, +b.dataset.pstep, b.dataset.from || "plan");
     const d = decode(b.dataset.share);
     if (d) open(d.st, b.dataset.from || "page");
   }, true);
