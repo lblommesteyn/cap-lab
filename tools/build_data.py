@@ -12,6 +12,7 @@ Inputs (sources/):
   injuries_2026-27.json        known long absences (override availability); may be empty
 """
 import csv, glob, json, os, re, unicodedata
+from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "sources")
@@ -44,7 +45,7 @@ for p in dun["players"]:
 # The expected value stays linear in the players, so the z3 encoding is unchanged; the site
 # simulates games played (binomial, gl games at rate a) for a range. Priors: tools/tune_value.py.
 import sys; sys.path.insert(0, HERE)
-from value_model import REPL, IMPACT_K, AVAIL_P, AVAIL_K, AVAIL_LO, AVAIL_HI, availability, shrink_bpm, injury_games
+from value_model import REPL, IMPACT_K, AVAIL_P, AVAIL_K, AVAIL_LO, AVAIL_HI, SEASON_START, availability, shrink_bpm, injury_games, availability_after_return, team_games_since
 
 _inj_path = os.path.join(SRC, "injuries_2026-27.json")
 inj_cfg = json.load(open(_inj_path, encoding="utf-8")) if os.path.exists(_inj_path) else {"injuries": []}
@@ -52,6 +53,8 @@ inj_by = {(e["team"], norm(e["player"])): e for e in inj_cfg["injuries"]}
 inj_used, inj_short = [], 0
 val_file = sorted(glob.glob(os.path.join(SRC, "value_*.json")))[-1]
 val = json.load(open(val_file))
+VAL_NOW = val["built"]                          # games so far, and games left, are as of this date
+INJ_STALE_DAYS = 7
 apm_by_id = val["apm"]
 bpm_tn, bpm_n, team_gp = {}, {}, {}
 for r in val["bpm"]:
@@ -82,6 +85,14 @@ MIN_SCALE = list(rules["minimum_scale"]["by_years_of_service"].values())
 _sg = json.load(open(os.path.join(SRC, "signings_2026_27.json")))
 MIDSEASON = {i for o in _sg if o["date"] >= "2026-10-20" and "extension" not in o["text"] and "two-way" not in o["text"] for i in o["bbref"][:1]}
 midseason_min = []
+# signing date after opening night, by bbref id and by name: games before it are not missed games
+SIGNED = {}
+for o in _sg:
+    if o["date"] < SEASON_START or "extension" in o["text"]: continue
+    m = re.search(r" signed (.+?)(?: to a .*)?\.?$", o["text"].rstrip("."))
+    for k in o["bbref"][:1] + ([norm(m.group(1))] if m else []):
+        if o["date"] > SIGNED.get(k, ""): SIGNED[k] = o["date"]
+avail_signed = []
 no_contract = []
 
 # waived contracts: a player listed on two teams is tradable only by the team he plays for
@@ -125,14 +136,23 @@ for t, ps in ros.items():
             left = max(0, 82 - team_gp.get(t, max(team_gp.values())))
             mpg = b["mp"] / b["g"]                               # minutes on his current team's role; no fit model
             # games his team(s) played so far; a combined (2TM) row counts the full season
-            avail = availability(b["g"], team_gp.get(b["team"], max(team_gp.values())))
+            tg = team_gp.get(b["team"], max(team_gp.values()))
+            # signed after opening night to this team: only team games since signing count
+            c0 = con_by.get((t, n)) or {}
+            sd = SIGNED.get(c0.get("bbref")) or SIGNED.get(n)
+            if sd and b["team"] == t:
+                tg2 = max(b["g"], team_games_since(tg, sd, VAL_NOW))
+                if tg2 < tg: avail_signed.append(f"{t} {p['player']} {b['g']}/{tg2} (not {tg})"); tg = tg2
+            avail = availability(b["g"], tg)
             gl = left
             e = inj_by.get((t, n))
             if e:
-                g2 = injury_games(e, left, inj_cfg)
+                g2 = injury_games(e, left, inj_cfg, VAL_NOW)
                 if g2 is None: inj_short += 1
                 else:
                     gl = g2
+                    # his games-played rate already counts this absence; gl removes it, so not twice
+                    avail = availability_after_return(b["g"], tg)
                     rec["inj"] = "out for the season" if e["out_until"] == "season" else "out until " + e["out_until"]
                     inj_used.append(f"{t} {p['player']} ({gl}/{left})")
             per_game = (rating + 2) * (mpg / 48) * 2.7 / 82
@@ -190,6 +210,15 @@ js += "window.DATA_META=%s;\n" % json.dumps({
               "apm": val["apm_meta"],
               "prior": {"repl": REPL, "impact_k_min": IMPACT_K, "avail_p": AVAIL_P, "avail_k_games": AVAIL_K, "avail_clamp": [AVAIL_LO, AVAIL_HI]},
               "injuries": {"source": inj_cfg.get("source"), "as_of": inj_cfg.get("as_of"), "used": len(inj_used)}}})
+_inj_miss = [f"{e['team']} {e['player']}" for e in inj_cfg["injuries"] if not any(norm(p["player"]) == norm(e["player"]) for p in teams.get(e["team"], []))]
+# an unmatched injury name whose surname is on that team's roster is almost surely a spelling miss
+_last = lambda s: norm(s).split()[-1] if norm(s) else ""
+_inj_near = [f"{e['team']} {e['player']} ~ " + ", ".join(p["player"] for p in teams.get(e["team"], []) if _last(p["player"]) == _last(e["player"]))
+             for e in inj_cfg["injuries"] if f"{e['team']} {e['player']}" in _inj_miss and any(_last(p["player"]) == _last(e["player"]) for p in teams.get(e["team"], []))]
+if _inj_near:   # loud, not fatal: a daily refresh should not stop on a waived player who shares a surname
+    print("WARNING: injuries_2026-27.json names not on the roster, but the surname is (use the roster spelling): " + "; ".join(_inj_near), file=sys.stderr)
+if inj_cfg.get("as_of") and (date.fromisoformat(VAL_NOW) - date.fromisoformat(inj_cfg["as_of"])).days > INJ_STALE_DAYS:
+    print(f"WARNING: injuries_2026-27.json is from {inj_cfg['as_of']}, games are through {VAL_NOW}: refresh it (return dates past {VAL_NOW} are ignored)", file=sys.stderr)
 open(OUT, "w").write(js)
 
 nplayers = sum(len(v) for v in teams.values())
@@ -201,7 +230,7 @@ print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in 
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
 if no_value: print(f"no value, no 2026-27 minutes ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
-_inj_miss = [f"{e['team']} {e['player']}" for e in inj_cfg["injuries"] if not any(norm(p["player"]) == norm(e["player"]) for p in teams.get(e["team"], []))]
+if avail_signed: print(f"availability over games since signing ({len(avail_signed)}): {'; '.join(avail_signed)}")
 print(f"injuries applied {len(inj_used)} | short (left to the games-played rate) {inj_short} | not on a roster here ({len(_inj_miss)}): {'; '.join(_inj_miss)}")
 print("  " + "; ".join(inj_used))
 print(f"wrote {OUT} ({os.path.getsize(OUT)} bytes)")

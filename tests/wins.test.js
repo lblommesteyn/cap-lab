@@ -33,8 +33,15 @@ check("injury: out for the season -> 0 games", py(`injury_games({"out_until": "s
 check("injury: back within two weeks -> no override", py(`injury_games({"out_until": "2026-12-15"}, 59, ${cfg})`) === null);
 check("injury: back Mar 2 -> games after Mar 2 only (59 x 40/123)", py(`injury_games({"out_until": "2027-03-02"}, 59, ${cfg})`) === Math.round(59 * 40 / 123));
 check("injury: back after the season -> 0 games", py(`injury_games({"out_until": "2027-05-01"}, 59, ${cfg})`) === 0);
+// the games-left count is through the value file's build date, so the calendar runs from there, not from as_of
+check("injury: rebuilt after his return -> no override (a Jan 15 build, back Jan 2)", py(`injury_games({"out_until": "2027-01-02"}, 40, ${cfg}, "2027-01-15")`) === null);
+check("injury: rebuilt later -> fraction from the build date (Jan 15 build, back Mar 2)", py(`injury_games({"out_until": "2027-03-02"}, 40, ${cfg}, "2027-01-15")`) === Math.round(40 * 40 / 86));
+check("injury: out for the season stays 0 on a later build", py(`injury_games({"out_until": "season"}, 40, ${cfg}, "2027-01-15")`) === 0);
+check("after return: never below the prior, never below his own rate", py("[availability_after_return(3, 23), availability_after_return(23, 23)]").every((x, i) => x >= PR.avail_p && x >= py(["availability(3, 23)", "availability(23, 23)"][i])));
+check("signed mid-season: team games since signing (Nov 25 of a Dec 8 season, 21 games)", py(`team_games_since(21, "2026-11-25", "2026-12-08")`) === Math.round(21 * 13 / 49));
+check("signed before opening night: all team games", py(`team_games_since(21, "2026-08-01", "2026-12-08")`) === 21);
 
-// ---- data.js: every valued player carries a and gl, and v = per game x a x gl
+// ---- data.js: every valued player carries a and gl (v is recomputed below)
 const valued = Object.entries(R).flatMap(([t, ps]) => ps.filter((p) => typeof p.v === "number").map((p) => ({ team: t, ...p })));
 check("every valued player has availability in the clamp", valued.every((p) => p.a >= PR.avail_clamp[0] && p.a <= PR.avail_clamp[1]),
   valued.filter((p) => !(p.a >= PR.avail_clamp[0] && p.a <= PR.avail_clamp[1])).map((p) => p.player).join(", "));
@@ -42,28 +49,58 @@ const maxLeft = Math.max(...valued.map((p) => p.gl));
 check("games left is an integer in 0..82", valued.every((p) => Number.isInteger(p.gl) && p.gl >= 0 && p.gl <= 82));
 check("an injured player counts fewer games than his teammates", valued.filter((p) => p.inj).every((p) => p.gl < Math.max(...R[p.team].filter((q) => !q.inj && typeof q.gl === "number").map((q) => q.gl))),
   valued.filter((p) => p.inj).map((p) => `${p.player} ${p.gl}`).join(", "));
-// availability recomputed in JS from the value file, independent of the python code
+// availability and v recomputed in JS from the value file, independent of the python code
 const val = JSON.parse(fs.readFileSync(path.join(root, "sources", window.DATA_META.value.file), "utf8"));
 const tg = {}; for (const r of val.bpm) if (r.team && !r.team.endsWith("TM")) tg[r.team] = Math.max(tg[r.team] || 0, r.g);
-const TG = Math.max(...Object.values(tg));
+const TG = Math.max(...Object.values(tg)), NOW = window.DATA_META.value.through, START = "2026-10-20";
+const days = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+const nm = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ").replace(/\s+/g, " ").trim();
+// signed after opening night (not an extension): latest date by name
+const signed = {};
+for (const o of JSON.parse(fs.readFileSync(path.join(root, "sources", "signings_2026_27.json"), "utf8"))) {
+  const m = / signed (.+?)(?: to a .*)?$/.exec(o.text.replace(/\.+$/, ""));
+  if (o.date < START || /extension/.test(o.text) || !m) continue;
+  const k = nm(m[1]); if (!signed[k] || o.date > signed[k]) signed[k] = o.date;
+}
 // a traded player's combined row (2TM, 3TM) wins, as in build_data.py
 const row = (name, team) => val.bpm.find((r) => r.name === name && /^\dTM$/.test(r.team)) || val.bpm.find((r) => r.name === name && r.team === team);
-let checked = 0, off = [];
+const clampA = (x) => Math.min(PR.avail_clamp[1], Math.max(PR.avail_clamp[0], x));
+let checked = 0, off = [], offV = [], nSigned = 0;
 for (const p of valued) {
   const r = row(p.player, p.team); if (!r || !r.g) continue;
-  const a = Math.min(PR.avail_clamp[1], Math.max(PR.avail_clamp[0], (r.g + PR.avail_p * PR.avail_k_games) / ((tg[r.team] || TG) + PR.avail_k_games)));
+  let den = tg[r.team] || TG;
+  const sd = signed[nm(p.player)];
+  if (sd && r.team === p.team) { const d2 = Math.max(r.g, Math.round(den * Math.max(0, days(sd, NOW)) / days(START, NOW))); if (d2 < den) { den = d2; nSigned++; } }
+  let a = clampA((r.g + PR.avail_p * PR.avail_k_games) / (den + PR.avail_k_games));
+  if (p.inj) a = Math.max(PR.avail_p, a);
   checked++; if (!near(a, p.a, 0.0051)) off.push(`${p.player} ${p.a} vs ${a.toFixed(3)}`);
+  const apm = p.id && val.apm[String(p.id)] ? val.apm[String(p.id)].apm : 0;
+  const bs = (r.bpm * r.mp + PR.repl * PR.impact_k_min) / (r.mp + PR.impact_k_min);
+  const v = ((bs + apm) / 2 + 2) * (r.mp / r.g / 48) * 2.7 / 82 * a * p.gl;
+  if (!near(v, p.v, 0.0051)) offV.push(`${p.player} ${p.v} vs ${v.toFixed(3)}`);
 }
 check(`availability in data.js matches the formula (${checked} players)`, checked > 300 && !off.length, off.slice(0, 5).join("; "));
+check(`v = wins per game x a x gl for every player (${checked})`, checked > 300 && !offV.length, offV.slice(0, 5).join("; "));
+check("mid-season signings use games since signing (Porter, Plumlee, Vincent, Thomas)", nSigned >= 4
+  && ["Kevin Porter Jr.", "Mason Plumlee", "Gabe Vincent", "Cam Thomas"].every((n) => { const p = valued.find((q) => q.player === n); const r = p && row(p.player, p.team);
+    return p && r && p.a > clampA((r.g + PR.avail_p * PR.avail_k_games) / (tg[r.team] + PR.avail_k_games)) + 0.1; }), String(nSigned));
+// a long injury is not counted twice: after his return he plays at least the prior rate
+const injured = valued.filter((p) => p.inj && p.gl > 0);
+check(`overridden players: a >= prior, so a x gl >= prior x gl (${injured.length})`, injured.length >= 10 && injured.every((p) => p.a >= PR.avail_p && p.a * p.gl >= PR.avail_p * p.gl - 1e-9),
+  injured.filter((p) => p.a < PR.avail_p).map((p) => `${p.player} ${p.a}`).join(", "));
 // injury file: Asa Newell (toe, out until at least Mar 17) is valued on fewer games
 const inj = JSON.parse(fs.readFileSync(path.join(root, "sources", "injuries_2026-27.json"), "utf8"));
 check("injury file has the documented shape", ["as_of", "season_end", "min_days", "injuries"].every((k) => k in inj)
   && inj.injuries.every((e) => e.team && e.player && (e.out_until === "season" || /^\d{4}-\d\d-\d\d$/.test(e.out_until))));
 const newell = R.ATL.find((p) => p.player === "Asa Newell");
-if (newell && typeof newell.v === "number") {
-  const mates = R.ATL.filter((p) => !p.inj && typeof p.gl === "number");
-  check("override applied: Newell out until Mar 17", newell.inj === "out until 2027-03-17" && newell.gl < mates[0].gl, JSON.stringify(newell));
-}
+const mates = R.ATL.filter((p) => !p.inj && typeof p.gl === "number");
+check("override applied: Newell out until Mar 17", !!newell && typeof newell.v === "number" && newell.inj === "out until 2027-03-17" && newell.gl < mates[0].gl, JSON.stringify(newell));
+const ggj = (R.MEM || []).find((p) => p.player === "GG Jackson II");
+check("override applied: GG Jackson II (roster spelling) out until Jan 18", !!ggj && ggj.inj === "out until 2027-01-18", JSON.stringify(ggj));
+// no injury entry misses its player by spelling: an unmatched name's surname is not on that roster
+const last = (s) => nm(s).split(" ").pop();
+const miss = inj.injuries.filter((e) => !(R[e.team] || []).some((p) => nm(p.player) === nm(e.player)) && (R[e.team] || []).some((p) => last(p.player) === last(e.player)));
+check("injury names use the roster spelling", !miss.length, miss.map((e) => `${e.team} ${e.player}`).join("; "));
 
 // ---- Monte Carlo range
 const P = (t, n) => ({ team: t, ...R[t].find((p) => p.player.startsWith(n)) });
@@ -89,7 +126,7 @@ check("a deal from the search: every team's range holds its delta", (() => {
   const t = E.enumerateAcquire("BKN", [jj], 4).trades.slice(0, 20);
   return t.length > 0 && t.every((x) => { const r = E.winsRange([jj], x.outgoing); return near(r.mean, x.delta.BKN) && r.lo <= r.mean + 1e-9 && r.mean <= r.hi + 1e-9; });
 })());
-check("rangeTag renders a range and nothing when flat", /to/.test(E.rangeTag(r1)) && E.rangeTag({ lo: 1, hi: 1 }) === "" && !/\u2014/.test(E.rangeTag(r1)));
+check("rangeTag renders a labeled range and nothing when flat", /injuries: .+ to .+W/.test(E.rangeTag(r1)) && E.rangeTag({ lo: 1, hi: 1 }) === "" && !/\u2014/.test(E.rangeTag(r1)));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

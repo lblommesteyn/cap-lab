@@ -1,5 +1,5 @@
 {
- "note": "Known injuries that override a player's availability for the rest of the 2026-27 regular season. One entry per player: team (abbr), player (as on the roster), out_until (ISO date the player is expected back, or \"season\" for out for the season), injury, updated (date of the source's last update). tools/build_data.py uses an entry only when the player is out at least min_days past as_of; shorter absences are already priced into the games-played rate. Games missed are estimated from calendar days (no schedule): games left x days from out_until to season_end / days from as_of to season_end.",
+ "note": "Known injuries that override a player's availability for the rest of the 2026-27 regular season. One entry per player: team (abbr), player (as on the roster), out_until (ISO date the player is expected back, or \"season\" for out for the season), injury, updated (date of the source's last update). tools/build_data.py uses an entry only when the player is out at least min_days past the value file's build date (games are counted through that date), so entries whose return has passed drop out; shorter absences are already priced into the games-played rate. Games missed are estimated from calendar days (no schedule): games left x days from out_until to season_end / days from the build date to season_end. An overridden player's availability after his return is the 0.85 prior or his own rate, whichever is higher. Player names must match the roster spelling; the build warns when only the surname matches.",
  "as_of": "2026-12-09",
  "season_end": "2027-04-11",
  "min_days": 14,
@@ -42,7 +42,7 @@
   },
   {
    "team": "BKN",
-   "player": "Moe Wagner",
+   "player": "Moritz Wagner",
    "out_until": "2026-12-18",
    "injury": "Knee",
    "updated": "2026-12-09"
@@ -224,7 +224,7 @@
   },
   {
    "team": "MEM",
-   "player": "Gregory Jackson",
+   "player": "GG Jackson II",
    "out_until": "2027-01-18",
    "injury": "Foot",
    "updated": "2026-11-16"

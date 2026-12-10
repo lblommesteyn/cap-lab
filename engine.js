@@ -145,7 +145,7 @@ function winsRange(incoming, outgoing, { n = 2000, q = 0.1, seed = 7 } = {}) {
 function rangeTag(r) {
   if (!r || r.hi - r.lo < 0.05) return "";
   const s = (x) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "") + Math.abs(x).toFixed(1);
-  return `<small class="vrg" title="Middle 80% of 2,000 simulated seasons: each player's remaining games are drawn from his share of games played and known injuries">${s(r.lo)} to ${s(r.hi)}W</small>`;
+  return `<small class="vrg" title="Middle 80% of 2,000 simulated seasons: each player's remaining games are drawn from his share of games played and known injuries. It covers games missed only, not how well each player plays.">injuries: ${s(r.lo)} to ${s(r.hi)}W</small>`;
 }
 
 /* How a side's salary matching is done (CBA Art. VII 6(j)). Each incoming player who needs
