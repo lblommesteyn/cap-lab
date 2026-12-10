@@ -83,6 +83,11 @@ console.log("roster");
   check("IND (13) in a 1-for-1 stays at 13: no new warning", !has(side("IND", [1e6], [1e6]), "ROSTER_MIN"));
   const eleven = withState({}, () => side("BOS", [1e6, 1e6, 1e6], []));
   check("dropping to 11 says players must be signed right away", eleven.findings.some((f) => f.code === "ROSTER_MIN" && /right away/.test(f.msg)), show(eleven));
+  check("LAC is listed with 16 standard contracts", R.LAC.length === 16);
+  const dj = T("LAC", "Derrick Jones"), mb = T("BKN", "Mikel Brown");
+  const lac = E.validateTrade([{ abbr: "LAC", outgoing: [dj], incoming: [mb] }, { abbr: "BKN", outgoing: [mb], incoming: [dj] }]);
+  check("a team already at 16 in a 1-for-1 is not told to waive anyone", !has(lac, "ROSTER_MAX"), show(lac));
+  check("...but taking one more player is flagged", has(withState({}, () => side("LAC", [], [1e6])), "ROSTER_MAX", "LAC"));
   check("roster findings cite Art. XXIX", r.findings.filter((f) => f.code.startsWith("ROSTER")).every((f) => /XXIX/.test(f.clause)));
 }
 
@@ -151,6 +156,15 @@ withState({ adj: { BKN: S.tax + 1e6 }, tpe: { BKN: [X({ prior: true }), X({ amou
   const r = side("BKN", [], [9e6]);
   check("given a choice, the team uses the exception that sets no hard cap", r.legal && !has(r, "HARD_CAP_NEW") && r.perTeam[0].tpeUsed[0].amount === 9e6, show(r));
 });
+withState({ adj: { NYK: 190e6 }, tpe: { NYK: [X({ amount: 6e6 })] } }, () => {
+  for (const outs of [[10e6], [10e6, 1e6]]) {
+    const r = side("NYK", outs, [10e6, 5e6]);
+    check(`$${outs.map((x) => x / 1e6).join(" + ")}M out for $10M + $5M: the $5M goes into the exception, so 100% matched and no hard cap`,
+      r.legal && !has(r, "HARD_CAP_NEW") && r.perTeam[0].hardCapAfter === null && r.perTeam[0].tpeUsed.length === 1 && r.perTeam[0].tpeUsed[0].used === 5e6, show(r) + JSON.stringify(r.perTeam[0].groups));
+  }
+  const r = side("NYK", [10e6], [10e6, 7e6]);
+  check("...$7M doesn't fit the $6.25M exception, so more than 100% is matched: hard cap at the 1st apron", r.legal && r.perTeam[0].hardCapAfter === "apron1", show(r));
+});
 {
   const flagg = T("DAL", "Cooper Flagg"), real = [{ abbr: "UTA", outgoing: [], incoming: [flagg] }, { abbr: "DAL", outgoing: [flagg], incoming: [] }];
   const r = E.validateTrade(real);
@@ -168,7 +182,12 @@ console.log("poison pill");
   const r = E.validateTrade([{ abbr: "BKN", outgoing: [], incoming: [miller] }, { abbr: "CHA", outgoing: [miller], incoming: [] }]);
   const f = r.findings.find((x) => x.code === "POISON_PILL");
   check("acquiring him names the averaged salary", f && f.msg.includes(E.fmt(avg)) && /poison pill/.test(f.clause), show(r));
-  check("the average doesn't fit BKN's side: a warning, and the verdict is unchanged", f && f.sev === "warn" && r.legal === E.validateTrade([{ abbr: "BKN", outgoing: [], incoming: [{ ...miller }] }, { abbr: "CHA", outgoing: [miller], incoming: [] }]).legal);
+  // control: the same trade with the flag removed (synthetic, so the engine keeps the copy as given)
+  const pair = (inc) => E.validateTrade([{ abbr: "BKN", outgoing: [], incoming: [inc] }, { abbr: "CHA", outgoing: [miller], incoming: [] }], { synthetic: true });
+  const withPill = pair(miller), noPill = pair({ ...miller, rx: false });
+  const rest = (x) => JSON.stringify(x.findings.filter((y) => y.code !== "POISON_PILL"));
+  check("the average doesn't fit BKN's side: a warning, and the verdict is unchanged", f && f.sev === "warn" && has(withPill, "POISON_PILL") && !has(noPill, "POISON_PILL") &&
+    withPill.legal === noPill.legal && r.legal === noPill.legal && rest(withPill) === rest(noPill), show(withPill) + " vs " + show(noPill));
   check("the team sending him is not affected", !r.findings.some((x) => x.code === "POISON_PILL" && x.abbr === "CHA"));
 }
 withState({ adj: { BKN: S.tax + 1e6 }, tpe: {} }, () => {
@@ -179,7 +198,28 @@ withState({ adj: { BKN: S.tax + 1e6 }, tpe: {} }, () => {
   check("$15M out covers the average ($24.1M allowed): note only", b.legal && b.findings.some((f) => f.code === "POISON_PILL" && f.sev === "info"), show(b));
 });
 
-// ---- 6. z3: the deal builder knows about exceptions ----
+// ---- 6. the trade machine's incoming limit counts exceptions ----
+console.log("trade machine limit");
+{
+  const src = fs.readFileSync(path.join(root, "tm-variants.js"), "utf8");
+  const maxIn = eval("(" + src.match(/function maxIn[\s\S]*?\n}\n/)[0] + ")");
+  const fl = T("DAL", "Cooper Flagg"), al = T("DAL", "Santi Aldama"), ab = T("UTA", "Ace Bailey");
+  const r = E.validateTrade([{ abbr: "DAL", outgoing: [fl, al], incoming: [ab] }, { abbr: "UTA", outgoing: [ab], incoming: [fl, al] }]);
+  const lim = maxIn("UTA", ab.salary);
+  check("UTA takes Flagg + Aldama for Bailey (Flagg into the Kessler exception), and the limit shown covers it", r.legal && lim >= fl.salary + al.salary, `limit ${lim} vs ${fl.salary + al.salary}`);
+  check("...without exception data the limit is matching alone", withState({ tpe: null }, () => maxIn("UTA", ab.salary)) < fl.salary + al.salary);
+}
+
+// ---- 7. search time: partners' exceptions add candidates, so guard the worst case ----
+console.log("search time");
+{
+  const t0 = Date.now(), u = E.enumerateUnder("OKC", "tax", { maxOut: 2, maxIn: 1 }), ms = Date.now() - t0;
+  check(`OKC under the tax, 2 players out (default), in under 4s (took ${ms} ms)`, ms < 4000 && u.trades.length > 0);
+  check("results come cheapest first and each is legal for OKC", u.trades.every((t, i) => (!i || u.trades[i - 1].cost <= t.cost) &&
+    E.sideLegal("OKC", t.legs.flatMap((l) => l.outgoing), t.legs.flatMap((l) => l.incoming))));
+}
+
+// ---- 8. z3: the deal builder knows about exceptions ----
 let z3 = null;
 for (const bin of ["z3", "/opt/homebrew/bin/z3"]) { try { execFileSync(bin, ["--version"]); z3 = bin; break; } catch (e) {} }
 if (!z3) { console.log("z3 not found: skipping the z3 checks"); if (process.env.CI) fail++; }

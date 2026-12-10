@@ -48,10 +48,15 @@ const fmtW = (x) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "±") + Math.abs(x).to
 const restr = (t, n) => E.restrictionFor(t, n);
 
 /* biggest incoming salary this team can legally take for a given outgoing total
-   (matching + aprons + hard cap, straight from the engine, by bisection) */
+   (matching + aprons + hard cap, straight from the engine, by bisection). An existing traded
+   player exception can absorb one player on top of matching, so the incoming salary is also tried
+   as two players: one filling an exception (amount, or amount + $250K below the 1st apron) and
+   the rest matched. */
 function maxIn(t, outTot) {
-  const ok = (x) => !E.validateTrade([{ abbr: t, outgoing: outTot ? [{ salary: outTot }] : [], incomingTotal: x }], { side: true })
+  const fills = [...new Set(E.tpesFor(t).flatMap((x) => [x.amount, x.amount + 250000]))];
+  const bad = (inc) => E.validateTrade([{ abbr: t, outgoing: outTot ? [{ salary: outTot }] : [], ...inc }], { side: true })
     .findings.some((f) => f.sev === "error" && (f.code === "TRADE_MATCH" || f.code === "HARD_CAP"));
+  const ok = (x) => !bad({ incomingTotal: x }) || fills.some((r) => r < x && !bad({ incoming: [{ salary: x - r }, { salary: r }] }));
   if (!ok(0)) return 0;
   let lo = 0, hi = 2e8;
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; ok(m) ? (lo = m) : (hi = m); }

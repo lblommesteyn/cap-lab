@@ -167,7 +167,7 @@ const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
    An existing traded player exception (opt.tpes, 6(j)(1)) is one more group with no outgoing
    players and a fixed allowance: players can be absorbed into it, but two exceptions are never
    combined and an exception is never combined with outgoing salaries.
-   outs: [{salary, noagg, ms}]  ins: [salary]  opt: {allow, aggBan, noagg, minRule, tpes:[{room}]} */
+   outs: [{salary, noagg, ms}]  ins: [salary]  opt: {allow, aggBan, noagg, minRule, tpes:[{room}], regCap} */
 function findMatching(outs, insIn, opt) {
   const allow = opt.allow;
   // each incoming entry is a salary or {salary, min}; a minimum contract can come in under the
@@ -193,6 +193,8 @@ function findMatching(outs, insIn, opt) {
     const rec = (t) => {
       if (t === order.length) {
         if (opt.minRule && blocks.some((B) => B.out.length >= 3 && B.in.length && B.in.length < B.out.length && B.ms > 1)) return false;
+        // opt.regCap: at most this much taken back by matching (the rest by exceptions), 2(e)(1)
+        if (opt.regCap !== undefined && blocks.reduce((a, B) => a + (B.tpe === undefined ? B.in.reduce((s, j) => s + ins[j].salary, 0) : 0), 0) > opt.regCap) return false;
         found = blocks.filter((B) => B.in.length).map((B) => (B.tpe === undefined ? { out: B.out.slice(), in: B.in.slice() } : { out: [], in: B.in.slice(), tpe: B.tpe }));
         return true;
       }
@@ -437,8 +439,10 @@ function validateTrade(sidesIn, opts = {}) {
       }
     }
     // hard caps this trade triggers (2(e)). Several matching plans can be legal; the team picks the
-    // one with the mildest consequence, so look for a plan without aggregation, then without an
-    // exception that carries a hard cap, before settling for the plan found above.
+    // one with the mildest consequence. Look for a plan that triggers nothing (no aggregation, no
+    // exception that carries a hard cap, at most 100% back by matching with the rest absorbed into
+    // exceptions), then one that triggers at most the second apron, before settling for the plan
+    // found above. Each retry is an exhaustive search over the plans with that consequence.
     const salIn = (i) => (typeof inSals[i] === "number" ? inSals[i] : inSals[i].salary);
     const planOf = (g, list) => {
       let line = null; const why = [];
@@ -455,11 +459,11 @@ function validateTrade(sidesIn, opts = {}) {
     if (groups) {
       plan = planOf(groups, tp);
       const full = { allow, aggBan: apron2, noagg: true, minRule };
-      const plain = tp.filter((t) => !t.line);
+      const plain = tp.filter((t) => !t.line), notPrior = tp.filter((t) => t.line !== "apron1");
       // searches (side mode) only need the verdict, which doesn't depend on the plan chosen
-      for (const [list, agg] of opts.side && !opts.triggers ? [] : [[plain, true], [plain, false], [tp, true]]) {
+      for (const [list, agg] of opts.side && !opts.triggers ? [] : [[plain, true], [notPrior, false]]) {
         if (!plan.line) break;
-        const g = findMatching(outs, inSals, { ...full, aggBan: full.aggBan || agg, tpes: tpRoom(list) });
+        const g = findMatching(outs, inSals, { ...full, aggBan: full.aggBan || agg, tpes: tpRoom(list), regCap: outTot });
         const p2 = g && planOf(g, list);
         if (p2 && (LINE_RANK[p2.line] || 0) < LINE_RANK[plan.line]) plan = p2;
       }
@@ -508,12 +512,14 @@ function validateTrade(sidesIn, opts = {}) {
         clause: CLAUSE.HARDCAP });
     }
     // roster size (Art. XXIX): standard contracts after the trade; a team over the limit has to
-    // waive someone to complete the deal, and one under 14 has two weeks to sign players
+    // waive someone to complete the deal, and one under 14 has two weeks to sign players. Only a
+    // trade that adds to the count is flagged: a team already over the limit (stale data, or a
+    // pending waiver) isn't told that every trade needs a waiver
     if (side.incoming && Object.hasOwn(window.ROSTERS, side.abbr)) {
       const now = window.ROSTERS[side.abbr].length, n = now - side.outgoing.length + side.incoming.length;
       const max = d < REG_SEASON_OPEN ? S.rosterMaxOff : S.rosterMax;
       PT.roster = { before: now, after: n, max };
-      if (n > max) findings.push({ sev: "warn", code: "ROSTER_MAX", abbr: side.abbr, over: n - max,
+      if (n > max && n > now) findings.push({ sev: "warn", code: "ROSTER_MAX", abbr: side.abbr, over: n - max,
         msg: `${side.abbr} would have ${n} ${d < REG_SEASON_OPEN ? "players" : "standard contracts"} (limit ${max}), so it must waive ${n - max === 1 ? "a player" : n - max + " players"} to complete the trade.`, clause: CLAUSE.ROSTER });
       else if (d >= REG_SEASON_OPEN && n < S.rosterMin && n < now) findings.push({ sev: "warn", code: "ROSTER_MIN", abbr: side.abbr,
         msg: `${side.abbr} would have ${n} standard contracts. Teams can carry 12 or 13 for up to two weeks at a time (28 days a season), then must be back to 14${n < 12 ? "; fewer than 12 means signing players right away" : ""}.`, clause: CLAUSE.ROSTER });
@@ -865,15 +871,16 @@ function enumerateUnder(team, line, opts = {}) {
     if (front.length) subsets.push({ idx: new Set(oc), front, maxSaved: Math.max(...front.map((o) => o.saved)) });
   }
   // 2. one leg or two legs (different partners, disjoint players) that reach the line
-  const found = [];
+  // candidates that reach the line on paper; this team's own side is checked later, in ranked
+  // order, only until the list is full (partners' exceptions make for many candidates)
+  const cands = [];
   let closest = null;
   const consider = (legs) => {
     const saved = legs.reduce((a, l) => a + l.saved, 0);
     if (!closest || saved > closest.saved) closest = { legs, saved };
     if (saved < need) return;
-    const out = legs.flatMap((l) => l.outgoing), inTot = legs.reduce((a, l) => a + l.inTot, 0);
-    if (!sideLegal(team, out, legs.flatMap((l) => l.incoming))) return;   // e.g. 2nd-apron aggregation
-    found.push(legs);
+    cands.push({ legs, i: cands.length, cost: legs.reduce((a, l) => a + l.cost, 0),
+      moves: legs.reduce((a, l) => a + l.outgoing.length + l.incoming.length, 0) });
   };
   for (const S of subsets) for (const o of S.front) consider([o]);
   for (let i = 0; i < subsets.length; i++) for (let j = i + 1; j < subsets.length; j++) {
@@ -900,7 +907,14 @@ function enumerateUnder(team, line, opts = {}) {
     return { legs, outTot, inTot, after, cost: -delta[team], delta, taxSaved: teamTax(team, before) - teamTax(team, after),
       moves: legs.reduce((a, l) => a + l.outgoing.length + l.incoming.length, 0) };
   };
-  const trades = found.map(shape).sort((a, b) => a.cost - b.cost || a.legs.length - b.legs.length || a.moves - b.moves).slice(0, 300);
+  // same order and cut as ranking every legal deal: cheapest first, then fewer legs, fewer moves
+  cands.sort((a, b) => a.cost - b.cost || a.legs.length - b.legs.length || a.moves - b.moves || a.i - b.i);
+  const found = [];
+  for (const c of cands) {
+    if (found.length === 300) break;
+    if (sideLegal(team, c.legs.flatMap((l) => l.outgoing), c.legs.flatMap((l) => l.incoming))) found.push(c.legs);   // e.g. 2nd-apron aggregation
+  }
+  const trades = found.map(shape);
   // the closest attempt may reach the line on paper and still break a rule for this team (e.g. 2nd-apron aggregation)
   const why = (legs) => {
     const out = legs.flatMap((l) => l.outgoing), inTot = legs.reduce((a, l) => a + l.inTot, 0);
