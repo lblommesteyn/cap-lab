@@ -31,7 +31,7 @@ html.has-cl-nav .topbar{background:#eceef2;border:0;z-index:15}
   html.has-cl-nav body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .cl-nav{padding:calc(10px + env(safe-area-inset-top)) 16px 0;gap:0}
   .cl-brand span{font-size:17px}
-  .cl-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  .cl-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
     padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(248,249,251,.86);
     -webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
     box-shadow:0 -8px 24px rgba(27,31,43,.06)}

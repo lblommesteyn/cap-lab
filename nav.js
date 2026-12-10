@@ -6,11 +6,13 @@
     solver: '<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5.2-5.2"/>',
     machine: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
     league: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    books: '<path d="M4 5h16v15H4zM4 10h16M9 5v15M15 5v15"/>',
     how: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6"/>',
   };
   var ITEMS = [
     ["index.html", "", "Trade solver", "Solver", "solver"],
     ["machine.html", "", "Trade Machine", "Machine", "machine"],
+    ["books.html", "", "Future books", "Books", "books"],
     ["classic.html", "league", "League", "League", "league"],
     ["how.html", "", "How it works", "How", "how"],
   ];

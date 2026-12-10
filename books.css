@@ -1,0 +1,34 @@
+/* Future books page + the future-books panel in the Trade Machine and solver */
+.bk-card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:16px 18px;margin-bottom:16px;overflow-x:auto}
+.bk-card h2{font-size:16px;margin-bottom:10px}
+.bk-t,.my-t{width:100%;border-collapse:collapse;font-size:13px}
+.bk-t th,.my-t th{text-align:left;font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em;font-weight:600;padding:8px 10px;background:#fafbfc;border-bottom:1px solid var(--line2);white-space:nowrap}
+.bk-t td,.my-t td{padding:6px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.bk-t .num,.my-t .num{text-align:right;font-variant-numeric:tabular-nums}
+.bk-t th small,.bk-t td small,.my-t th small{color:var(--mut2);font-weight:500;margin-left:5px;text-transform:none;letter-spacing:0}
+.bk-t tr.tot td{font-weight:700;border-top:1px solid var(--line)}
+.bk-t tr.line td{color:var(--mut)}
+.bk-t tr.dim td,.bk-t td.dim{color:var(--mut2)}
+.bk-t td.nm small{display:inline}
+.bk-t td.po{background:#eef3ff}.bk-t td.to{background:#fdf4e3}.bk-t td.hold{color:var(--mut);font-style:italic}
+.bk-t tr.dead td{color:var(--mut)}
+.bk-k{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.bk-k.po,.bk-key i.po{background:#cddcff}.bk-k.to,.bk-key i.to{background:#f6deb0}.bk-key i.hold{background:#e7e9ef}
+.bk-key{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mut)}
+.bk-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.my-scen{display:inline-flex;gap:3px;background:var(--line2);padding:3px;border-radius:9px}
+.my-scen button{border:0;background:none;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
+.my-scen button.on{background:#fff;color:var(--text);box-shadow:var(--sh)}
+#vfuture{box-sizing:border-box;width:100%;max-width:calc(var(--wrap,1240px) + 2 * var(--gut,32px));margin:0 auto;padding:0 var(--gut,32px) 60px}
+#vfuture:empty{display:none}
+.my-panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:16px 18px;overflow-x:auto}
+.my-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.my-h h3{font-size:16px}.my-h a{font-size:12.5px;font-weight:600;margin-left:auto}
+.my-team{margin-top:12px}
+.my-th{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.my-th>b{font-size:15px;color:var(--text)}
+.my-k b{color:var(--text);font-variant-numeric:tabular-nums}
+.my-lt{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:600;color:var(--mut);background:var(--line2);border-radius:4px;padding:0 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bk-tools{align-items:center}
+.bk-card,.my-panel{max-width:100%;min-width:0}
+@media (max-width:760px){.my-k{width:100%}.tmv .bk-tools{flex-wrap:wrap;width:100%;margin-left:0}.bk-card{padding:12px}}
