@@ -220,11 +220,68 @@ function picksBlock(t, x) {
     return `<div class="pk-chip out"><b>${pkName(p)}</b><small>${pkW(p)}</small>${prot}${dest}<button class="x" data-pkrm="${pk}" title="remove">×</button></div>`;
   }).join("");
   const inc = x.pIn.map((p) => `<div class="pk-chip in">← <b>${pkName(p)}</b><small>${esc(PE.protText(PE.protOf(p, PE.slot(p))))} · ${pkW(p)} · from ${ST.picks[PE.key(p)].from}</small></div>`).join("");
-  const menu = mine.length ? `<select class="pk-add" data-t="${t}"><option value="">+ add a pick</option>${mine.map((s) => `<option value="${PE.key(s)}">${pkName(s)}${s.prot ? " (" + PE.protText(s.prot) + ")" : ""}</option>`).join("")}</select>` : `<span class="pk-none">No tradable picks left</span>`;
+  // picks are added from the strip at the top of the card; this block holds the ones in the trade
+  if (!x.pOut.length && !x.pIn.length) return "";
+  const menu = "";
   const dP = x.pOut.length || x.pIn.length ? `<span class="pk-dv">picks ${x.dP >= 0 ? "+" : "−"}${Math.abs(x.dP).toFixed(1)}W</span>` : "";
   return `<div class="pk"><div class="pk-h">Draft picks ${dP}</div>${out}${inc}${menu}</div>`;
 }
+/* the team's picks as a row of chips at the top of its card: click one it holds to add it to the
+   trade (or take it out), hover for the details. Picks it owes to others show faded. */
+const pkShort = (s) => `'${String(s.y).slice(2)} ${s.r === 1 ? "1st" : "2nd"}${s.orig !== s.holder ? " " + s.orig : ""}`;
+function pickStrip(t) {
+  if (!PE || !window.PICKS) return "";
+  const tp = PE.teamPicks(t), byKey = (a, b) => a.y - b.y || a.r - b.r || a.orig.localeCompare(b.orig);
+  const held = tp.held.filter((s) => s.y <= PE.LAST).sort(byKey), owed = tp.owed.filter((s) => s.y <= PE.LAST && s.r === 1).sort(byKey);
+  if (!held.length && !owed.length) return "";
+  const chip = (s, own) => {
+    const k = PE.key(s), inT = ST.picks[k], ok = own && PE.tradable(s);
+    const cls = ["pks-c", s.r === 1 ? "r1" : "r2", own ? "" : "owed", inT ? "in" : "", ok ? "add" : "", PE.isFrozen(s) ? "frozen" : "", s.prot ? "prot" : ""].filter(Boolean).join(" ");
+    return `<span class="${cls}" data-pkh="${k}|${own ? "h" : "o"}|${t}" ${ok ? `data-pkadd="${k}|${t}"` : ""} tabindex="0">${own ? pkShort(s) : `'${String(s.y).slice(2)} 1st → ${s.holder}`}</span>`;
+  };
+  return `<div class="pks" aria-label="${t} draft picks">${held.map((s) => chip(s, true)).join("")}${owed.map((s) => chip(s, false)).join("")}</div>`;
+}
+/* the hover card: who holds it, protection, value, chance it conveys, where it should land */
+function pickCard(k, mode, t) {
+  const all = window.PICKS.picks, s = all.find((x) => PE.key(x) === k && (mode === "h" ? x.holder === t : x.orig === t)) || all.find((x) => PE.key(x) === k);
+  if (!s) return "";
+  const inT = ST.picks[k], ref = inT && inT.prot ? { y: s.y, r: s.r, orig: s.orig, prot: inT.prot } : s;
+  const pv = PE.pickValue(ref), pr = PE.protOf(ref, s), odds = s.r === 1 ? PE.slotOdds(s.y, s.orig) : null;
+  const exp = odds ? odds.reduce((a, p, i) => a + p * (i + 1), 0) / Math.max(1e-9, odds.reduce((a, p) => a + p, 0)) : null;
+  const bars = odds ? `<svg class="pkt-odds" viewBox="0 0 120 26" aria-hidden="true">${odds.map((p, i) => { const h = Math.max(1, Math.min(24, p * 140)), kept = pr && i + 1 >= pr.lo && i + 1 <= pr.hi; return `<rect x="${i * 4}" y="${25 - h}" width="3" height="${h}" class="${kept ? "kept" : ""}"/>`; }).join("")}</svg><div class="pkt-ax"><span>#1</span><span>where it could land</span><span>#30</span></div>` : "";
+  const who = mode === "o" ? `${s.orig}'s pick, owed to ${s.holder}` : s.orig === s.holder ? `${s.holder}'s own pick` : `Held by ${s.holder}, from ${s.orig}`;
+  const status = PE.isFrozen(s) ? `<div class="pkt-st bad">Frozen: ${s.orig} finished a season above the second apron, so it can't be traded</div>`
+    : mode === "o" ? `<div class="pkt-st">Not ${t}'s to trade</div>`
+    : !PE.tradable(s) ? `<div class="pkt-st bad">Can't be traded here (its terms depend on another pick)</div>`
+    : inT ? `<div class="pkt-st on">In this trade, going to ${inT.to}. Click to take it out</div>` : `<div class="pkt-st on">Click to add it to the trade</div>`;
+  return `<div class="pkt-h"><b>${s.y} ${s.orig} ${s.r === 1 ? "1st" : "2nd"}</b><span>≈${pv.value.toFixed(1)}W</span></div>
+    <div class="pkt-r">${who}</div>
+    <div class="pkt-r">${esc(PE.protText(pr))[0].toUpperCase() + esc(PE.protText(pr)).slice(1)}${pr ? ` · conveys ${Math.round(pv.convey * 100)}% of the time` : ""}</div>
+    ${exp ? `<div class="pkt-r">Expected around pick #${Math.round(exp)} (a projection from roster values)</div>` : ""}
+    ${bars}${!pr && s.notes && s.notes.length ? `<div class="pkt-n">${esc(s.notes.join(" ").replace(/\s*;\s*/g, "; ").replace(/;\s*;/g, ";"))}</div>` : ""}${status}`;
+}
+let _pkTip = null;
+function showPickTip(el) {
+  const [k, mode, t] = el.dataset.pkh.split("|");
+  if (!_pkTip) { _pkTip = document.createElement("div"); _pkTip.className = "pkt"; document.body.appendChild(_pkTip); }
+  _pkTip.innerHTML = pickCard(k, mode, t);
+  const r = el.getBoundingClientRect(), w = 280;
+  _pkTip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + scrollX + "px";
+  _pkTip.style.top = r.bottom + 8 + scrollY + "px";
+  _pkTip.classList.add("on");
+}
+const hidePickTip = () => _pkTip && _pkTip.classList.remove("on");
 function wirePicks(root) {
+  root.querySelectorAll("[data-pkh]").forEach((c) => {
+    c.addEventListener("mouseenter", () => showPickTip(c)); c.addEventListener("focus", () => showPickTip(c));
+    c.addEventListener("mouseleave", hidePickTip); c.addEventListener("blur", hidePickTip);
+  });
+  root.querySelectorAll("[data-pkadd]").forEach((c) => (c.onclick = (e) => {
+    e.stopPropagation(); hidePickTip();
+    const [k, t] = c.dataset.pkadd.split("|");
+    if (ST.picks[k]) delete ST.picks[k]; else ST.picks[k] = { from: t, to: others(t)[0] };
+    changed();
+  }));
   root.querySelectorAll(".pk-add").forEach((s) => (s.onchange = () => { if (s.value) { ST.picks[s.value] = { from: s.dataset.t, to: others(s.dataset.t)[0] }; changed(); } }));
   root.querySelectorAll(".pk-dest").forEach((s) => (s.onchange = () => { ST.picks[s.dataset.pk].to = s.value; changed(); }));
   root.querySelectorAll("[data-pkrm]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); delete ST.picks[b.dataset.pkrm]; changed(); }));
@@ -249,9 +306,9 @@ function viewA(A) {
     const incoming = x.inc.length ? x.inc.map((p) => `<tr class="inc"><td class="ck">←</td><td class="nm">${av(p, 24)}<span>${esc(p.player)} <em>${p.team}</em></span></td><td class="vv">${pW(p)}</td><td class="ss">${E.fmtM(p.salary)}</td></tr>`).join("")
       : `<tr class="inc empty"><td colspan="4">Nothing incoming yet</td></tr>`;
     return `<section class="la-col ${A.active ? (x.ok ? "ok" : "bad") : ""}">
-      <div class="la-h">${teamSel(i, t, "big")}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}" title="remove team">×</button>` : ""}</div>
+      <div class="la-h">${teamSel(i, t, "big")}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}" title="remove team">×</button>` : ""}</div>${pickStrip(t)}
       <div class="la-stats">
-        <div><label>Payroll</label><b>${E.fmtM(x.before)} → ${E.fmtM(x.after)}</b>${fzTag(x)}</div>
+        <div><label>Payroll${fzTag(x)}</label><b>${E.fmtM(x.before)} → ${E.fmtM(x.after)}</b></div>
         <div><label>Tier after</label>${tierTag(x.tier, x)}</div>
         <div><label>Wins</label>${dW(x.dW)}${E.rangeTag(x.rg)}</div>
       </div>
@@ -277,7 +334,7 @@ function viewB(A) {
     const x = A.team[t];
     const chips = x.out.map((p) => `<span class="bchip">${av(p, 24)}<span>${esc(p.player)}<small>${E.fmtM(p.salary)} · ${pW(p)}</small></span>${destSel(p)}<button class="x" data-rm="${esc(k(t, p.player))}">×</button></span>`).join("")
       || `<span class="bnone">sends nobody yet</span>`;
-    return `<div class="bline"><div class="bteam">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div><div class="bverb">sends</div><div class="bchips">${chips}</div><div></div><div></div>${picksBlock(t, x)}</div>`;
+    return `<div class="bline"><div class="bteam">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}${pickStrip(t)}</div><div class="bverb">sends</div><div class="bchips">${chips}</div><div></div><div></div>${picksBlock(t, x)}</div>`;
   }).join("");
   const panel = ST.teams.map((t) => {
     const x = A.team[t];
@@ -336,7 +393,7 @@ function viewC(A) {
     return `<section class="crow ${A.active ? (x.ok ? "ok" : "bad") : ""}">
       <div class="crow-h">${teamSel(i, t)}<span class="c-num">${E.fmtM(x.before)} <span>→</span> <b>${E.fmtM(x.after)}</b>${fzTag(x)}</span>${tierTag(x.tier, x)}${dW(x.dW)}${E.rangeTag(x.rg)}
         ${hc ? `<span class="c-hc">hard-capped</span>` : ""}<span class="sp"></span>${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>
-      ${gauge}
+      ${pickStrip(t)}${gauge}
       <div class="cchips">${x.out.map((p) => chip(p, "out")).join("")}${x.inc.map((p) => chip(p, "in")).join("")}
         <button class="cadd" data-open="${t}">${cOpen === t ? "done" : "+ send a player"}</button></div>${pick}${picksBlock(t, x)}
       ${A.active && !x.ok ? `<div class="cerr">${x.errs.map((e) => esc(e.msg)).join(" ")}${fixList(x.fixes)}</div>` : ""}
@@ -359,7 +416,7 @@ function viewD(A) {
       ${restr(team, p.player)?.kind === "ban" ? "" : `<select class="dmove" data-k="${esc(k(team, p.player))}" aria-label="Send ${esc(p.player)} to"><option value="${team}">keep</option>${others(team).map((x) => `<option value="${x}" ${ST.send[k(team, p.player)] === x ? "selected" : ""}>→ ${x}</option>`).join("")}</select>`}</div>`;
     const incoming = x.inc.map((p) => `<div class="dcard in" draggable="true" data-drag="${esc(k(p.team, p.player))}">${av(p, 30)}<div class="dc-t"><b>${esc(p.player)}</b><small>${E.fmtM(p.salary)} · from ${p.team}</small></div></div>`).join("");
     return `<section class="dcol ${A.active ? (x.ok ? "ok" : "bad") : ""}" data-drop="${t}">
-      <div class="dcol-h">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>
+      <div class="dcol-h">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>${pickStrip(t)}
       <div class="dcol-s"><span>${E.fmtM(x.after)}${fzTag(x)}</span>${tierTag(x.tier, x)}${dW(x.dW)}${E.rangeTag(x.rg)}</div>
       <div class="dzone">${incoming || `<div class="dz-empty">Drop players here to send them to ${t}</div>`}</div>
       ${picksBlock(t, x)}

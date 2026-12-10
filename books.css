@@ -32,3 +32,17 @@
 .bk-tools{align-items:center}
 .bk-card,.my-panel{max-width:100%;min-width:0}
 @media (max-width:760px){.my-k{width:100%}.tmv .bk-tools{flex-wrap:wrap;width:100%;margin-left:0}.bk-card{padding:12px}}
+
+/* league context */
+.bk-t tr.rank td{color:var(--mut,#6b7180);font-size:12.5px}.bk-rank{font-weight:700;color:var(--text,#1b1f2b)}
+.bk-lg-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.bk-seg{display:inline-flex;gap:2px;background:var(--line2,#f1f2f5);padding:3px;border-radius:10px}
+.bk-seg button{border:0;background:none;padding:5px 10px;border-radius:8px;font:inherit;font-size:12.5px;color:var(--mut,#6b7180);cursor:pointer}
+.bk-seg button.on{background:#fff;color:var(--text,#1b1f2b);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.bk-lg-s{margin:4px 0 10px;color:var(--mut,#6b7180);font-size:13px}
+.bk-lg tbody tr{cursor:pointer}.bk-lg tbody tr:hover{background:var(--line2,#f6f7f9)}.bk-lg tr.me{background:#edf1fe}.bk-lg tr.me td{font-weight:600}
+.bk-lg td.bk-bcol{width:34%}
+.bk-bar{position:relative;height:8px;background:var(--line2,#eef0f3);border-radius:4px}
+.bk-bar i{position:absolute;left:0;top:0;bottom:0;background:#9db3f5;border-radius:4px}
+.bk-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1b1f2b;opacity:.5}
+@media (max-width:700px){.bk-lg td.bk-bcol,.bk-lg th:nth-child(3){display:none}}
