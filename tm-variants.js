@@ -35,6 +35,7 @@ function toggleSend(team, player, dest) {
 function setTeam(i, t) {
   const old = ST.teams[i]; if (ST.teams.includes(t)) return;
   ST.teams[i] = t;
+  if (ST.cash) delete ST.cash[old];
   for (const key of Object.keys(ST.send)) if (key.startsWith(old + "|") || ST.send[key] === old) delete ST.send[key];
   changed();
 }
@@ -46,6 +47,7 @@ function addTeam(t) {
 function removeTeam(t) {
   if (ST.teams.length <= 2) return;
   ST.teams = ST.teams.filter((x) => x !== t);
+  if (ST.cash) delete ST.cash[t];
   for (const key of Object.keys(ST.send)) if (key.startsWith(t + "|") || ST.send[key] === t) delete ST.send[key];
   changed();
 }
@@ -60,10 +62,15 @@ const fmtW = (x) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "±") + Math.abs(x).to
 const restr = (t, n) => E.restrictionFor(t, n);
 
 /* biggest incoming salary this team can legally take for a given outgoing total
-   (matching + aprons + hard cap, straight from the engine, by bisection) */
+   (matching + aprons + hard cap, straight from the engine, by bisection). An existing traded
+   player exception can absorb one player on top of matching, so the incoming salary is also tried
+   as two players: one filling an exception (amount, or amount + $250K below the 1st apron) and
+   the rest matched. */
 function maxIn(t, outTot) {
-  const ok = (x) => !E.validateTrade([{ abbr: t, outgoing: outTot ? [{ salary: outTot }] : [], incomingTotal: x }], { side: true })
+  const fills = [...new Set(E.tpesFor(t).flatMap((x) => [x.amount, x.amount + 250000]))];
+  const bad = (inc) => E.validateTrade([{ abbr: t, outgoing: outTot ? [{ salary: outTot }] : [], ...inc }], { side: true })
     .findings.some((f) => f.sev === "error" && (f.code === "TRADE_MATCH" || f.code === "HARD_CAP"));
+  const ok = (x) => !bad({ incomingTotal: x }) || fills.some((r) => r < x && !bad({ incoming: [{ salary: x - r }, { salary: r }] }));
   if (!ok(0)) return 0;
   let lo = 0, hi = 2e8;
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; ok(m) ? (lo = m) : (hi = m); }
@@ -77,19 +84,30 @@ function needOut(t, inTot) {
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; maxIn(t, m) >= inTot ? (hi = m) : (lo = m); }
   return Math.ceil(hi);
 }
+/* cash sent in the trade: ST.cash[team] = {amt (dollars), to}; the receiver defaults to the other team */
+const cashOf = (t) => { const c = ST.cash && ST.cash[t]; return c && c.amt > 0 ? { amt: c.amt, to: ST.teams.includes(c.to) && c.to !== t ? c.to : others(t)[0] } : null; };
+const cashIn = (t) => ST.teams.reduce((a, x) => { const c = cashOf(x); return a + (c && c.to === t ? c.amt : 0); }, 0);
+function setCash(t, amt, to) {
+  ST.cash = ST.cash || {};
+  const v = Math.round(Math.max(0, +amt || 0) * 1e6);
+  if (!v) delete ST.cash[t]; else ST.cash[t] = { amt: v, to: to || (ST.cash[t] && ST.cash[t].to) || others(t)[0] };
+  changed();
+}
 function analyze() {
-  const sides = ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incoming: inOf(t) }));
+  const sides = ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incoming: inOf(t), cashOut: cashOf(t)?.amt || 0, cashIn: cashIn(t) }));
   const r = E.validateTrade(sides);
   const team = {};
   for (const t of ST.teams) {
     const out = outOf(t), inc = inOf(t), before = E.teamSalary(t);
     const outTot = sum(out), inTot = sum(inc), after = before - outTot + inTot;
     const errs = r.findings.filter((f) => f.abbr === t && f.sev === "error");
+    // warnings (roster size, a new hard cap, the poison pill) and notes (an exception used)
+    const notes = r.findings.filter((f) => f.abbr === t && (f.sev === "warn" || f.code === "TPE_USED" || f.code === "POISON_PILL"));
     const room = maxIn(t, outTot);
-    team[t] = { t, out, inc, before, outTot, inTot, after, room, errs,
+    team[t] = { t, out, inc, before, outTot, inTot, after, room, errs, notes,
       ok: !errs.length, dW: wins(inc) - wins(out), rg: E.winsRange(inc, out), tier: E.tierOf(after), fixes: fixesFor(t, errs, outTot, inTot, room) };
   }
-  const active = sides.some((s) => s.outgoing.length);
+  const active = sides.some((s) => s.outgoing.length || s.cashOut);
   return { r, team, active, legal: active && r.legal };
 }
 /* concrete, clickable fixes: {text, action?} */
@@ -110,13 +128,24 @@ function fixesFor(t, errs, outTot, inTot, room) {
     } else if (e.code === "AGGREGATION") fx.push({ text: `Send one contract, or take back less so ${t} ends under the 2nd apron` });
     else if (e.code === "RESTRICTED") fx.push({ text: `Remove ${e.player} (eligible ${E.niceDate(e.until)})`, remove: k(t, e.player) });
     else if (e.code === "NO_AGG") fx.push({ text: `Send ${e.player} alone (until ${E.niceDate(e.until)})` });
+    else if (e.code === "CASH_LIMIT" || e.code === "CASH_APRON2") fx.push({ text: e.code === "CASH_LIMIT" ? `Send at most ${E.fmtM(Math.max(0, e.left))} in cash` : "Remove the cash" });
   }
   return fx;
 }
 const shortMsg = (e) => ({
   TRADE_MATCH: "Salaries don't match", AGGREGATION: "Can't combine salaries", HARD_CAP: "Over hard cap",
   RESTRICTED: `${e.player} not tradable until ${E.niceDate(e.until || "2026-12-15")}`, NO_AGG: `${e.player} must go alone`,
+  CASH_LIMIT: "Over the cash limit", CASH_APRON2: "Can't send cash over the 2nd apron", CASH_UNBALANCED: "Cash doesn't add up",
 }[e.code] || e.code);
+const noteList = (x) => x.notes.length ? `<div class="vnote">${x.notes.map((f) => `<div class="${f.sev === "warn" ? "w" : ""}">${f.sev === "warn" ? "! " : ""}${esc(f.msg)}</div>`).join("")}</div>` : "";
+/* cash this team sends: an amount in $M and, in a 3-4 team deal, who gets it */
+function cashRow(t) {
+  const c = cashOf(t), hist = E.cashSoFar(t), lim = E.S.cashLimit;
+  const left = hist ? lim - hist.sent : null;
+  return `<div class="la-cash"><label>Cash sent ($M)</label><input class="cash-in" type="number" min="0" step="0.1" data-cash="${t}" value="${c ? +(c.amt / 1e6).toFixed(3) : ""}" placeholder="0">
+    ${c && others(t).length > 1 ? `<select class="cash-to" data-cashto="${t}">${others(t).map((x) => `<option ${x === c.to ? "selected" : ""}>${x}</option>`).join("")}</select>` : c ? `<span class="dto">→ ${c.to}</span>` : ""}
+    <small>${left == null ? "cash sent so far: unavailable" : `${E.fmtM(Math.max(0, left))} left of ${E.fmtM(lim)}`}</small></div>`;
+}
 
 /* ---------------- small shared bits ---------------- */
 function av(p, s = 28) {
@@ -141,6 +170,8 @@ function wireCommon(root) {
   root.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); delete ST.send[b.dataset.rm]; changed(); }));
   root.querySelectorAll("[data-tog]").forEach((b) => (b.onclick = (e) => { if (e.target.closest("select,.fxb")) return; const [t, n] = b.dataset.tog.split("|"); toggleSend(t, n); }));
   root.querySelectorAll("[data-addteam]").forEach((b) => (b.onclick = () => addTeam()));
+  root.querySelectorAll("[data-cash]").forEach((i) => (i.onchange = () => setCash(i.dataset.cash, i.value)));
+  root.querySelectorAll("[data-cashto]").forEach((s) => (s.onchange = () => setCash(s.dataset.cashto, (ST.cash[s.dataset.cashto] || {}).amt / 1e6, s.value)));
   root.querySelectorAll("[data-rmteam]").forEach((b) => (b.onclick = () => removeTeam(b.dataset.rmteam)));
 }
 const sortRoster = (t) => [...R[t]].sort((a, b) => b.salary - a.salary);
@@ -168,7 +199,8 @@ function viewA(A) {
       </div>
       <div class="la-room"><div class="la-room-t"><span>Incoming ${E.fmtM(x.inTot)}</span><span>limit ${E.fmtM(x.room)}</span></div>
         <div class="meter"><i class="${x.inTot > x.room ? "over" : ""}" style="width:${pct}%"></i></div></div>
-      <div class="la-status">${!A.active ? "" : x.ok ? "✓ This side is legal" : x.errs.map((e) => "✕ " + esc(e.msg)).join("<br>")}${fixList(x.fixes)}</div>
+      <div class="la-status">${!A.active ? "" : x.ok ? "✓ This side is legal" : x.errs.map((e) => "✕ " + esc(e.msg)).join("<br>")}${fixList(x.fixes)}${A.active ? noteList(x) : ""}</div>
+      ${cashRow(t)}
       <table class="la-t"><thead><tr><th colspan="2">Receiving</th><th>Value</th><th>Salary</th></tr></thead><tbody>${incoming}</tbody>
       <thead><tr><th colspan="2">Roster · click to send</th><th>Value</th><th>Salary</th></tr></thead><tbody>${rows}</tbody></table>
     </section>`;
@@ -191,7 +223,7 @@ function viewB(A) {
   const panel = ST.teams.map((t) => {
     const x = A.team[t];
     return `<div class="bp-team"><div class="bp-h"><b>${t}</b>${dW(x.dW)}${E.rangeTag(x.rg)}<span class="bp-sal">${E.fmtM(x.before)} → ${E.fmtM(x.after)}</span></div>
-      ${!A.active ? "" : x.ok ? `<div class="bp-ok">✓ Legal · can take in up to ${E.fmtM(x.room)}</div>` : x.errs.map((e) => `<div class="bp-bad">✕ ${esc(shortMsg(e))}</div>`).join("") + fixList(x.fixes)}</div>`;
+      ${!A.active ? "" : x.ok ? `<div class="bp-ok">✓ Legal · can take in up to ${E.fmtM(x.room)}</div>` : x.errs.map((e) => `<div class="bp-bad">✕ ${esc(shortMsg(e))}</div>`).join("") + fixList(x.fixes)}${A.active ? noteList(x) : ""}</div>`;
   }).join("");
   return `<div class="bwrap"><div class="bmain">
       <div class="bsearch"><input id="bq" placeholder="Add any player in the league…" value="${esc(bQuery)}" autocomplete="off"><div id="bdrop"></div></div>

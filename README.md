@@ -39,6 +39,8 @@ and let a real SMT solver build the multi-team deals nobody else can.
 | Trade restrictions | Hoops Rumors (Dec 15, Jan 15, special dates) | `sources/rules_2026-27.json` |
 | Hard caps, taxpayer MLE | Hoops Rumors tracker, one entry per team with trigger, source and date checked | `sources/rules_2026-27.json` |
 | Season-end dates (trading reopens after the deadline) | none yet: engine assumes after the Finals | `sources/rules_2026-27.json` `season_over` |
+| Traded player exceptions | Hoops Rumors outstanding TPE list (Dec 4, 2026), via `tools/hoopsrumors_import.py tpe` | `sources/tpe_2026-27.json` |
+| Cash sent and received in trades | Hoops Rumors 2026/27 cash tracker, via `tools/hoopsrumors_import.py cash` | `sources/cash_2026-27.json` |
 
 `python3 tools/build_data.py` regenerates `data.js` and prints a match report, including a per-team table of
 rebuilt Team Salary vs the Spotrac snapshot and any off-season signing that looks like a hard-cap trigger
@@ -62,6 +64,8 @@ from. Minutes per game are his minutes on his current team; a new team's rotatio
 - `node tests/engine.test.js` runs the engine regression tests.
 - `node tests/payroll.test.js` checks the rebuilt team payrolls (sane totals, recent published totals, sourced dead money and hard caps).
 - `node tests/wins.test.js` checks the wins model: availability, priors, injury override, and the injury range.
+- `node tests/rules.test.js` covers cash limits, roster size, hard caps a trade triggers, existing traded player exceptions
+  (engine and z3) and the poison pill.
 - `node tests/differential.test.js 5000` checks the matching search against a brute-force copy of the Lean spec.
 - `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
 - `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up

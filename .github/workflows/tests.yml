@@ -16,6 +16,8 @@ jobs:
         run: node tests/payroll.test.js
       - name: Wins model (availability, priors, injuries, range)
         run: node tests/wins.test.js
+      - name: Cash, roster size, triggered hard caps, traded player exceptions, poison pill
+        run: node tests/rules.test.js
       - name: Matching search vs Lean spec (differential)
         run: node tests/differential.test.js 20000
       - name: z3 encoding vs engine

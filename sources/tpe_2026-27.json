@@ -1,0 +1,550 @@
+{
+ "season": "2026-27",
+ "as_of": "2026-12-04",
+ "source": "https://hoopsrumors.com/2012/02/outstanding-trade-exceptions.html (Hoops Rumors, Outstanding NBA Trade Exceptions)",
+ "note": "Existing traded player exceptions. amount = what is left. prior = created during the 2025/26 regular season or earlier (italic on the page): a team above either apron can't use it, and using it hard-caps a team at the first apron. An exception can't be combined with another; it absorbs players whose salaries fit in it (plus $250K below the first apron).",
+ "format": {
+  "team": "team code",
+  "amount": "dollars left",
+  "expires": "yyyy-mm-dd (last listed day)",
+  "from": "player (team) it came from",
+  "prior": "true if created on or before the last day of the 2025/26 regular season (expires - 1 year <= 2026-04-12)",
+  "listed_ineligible": "italic on the page (the team cannot use it right now)",
+  "sign_and_trade": "optional, created by a sign-and-trade (using it hard-caps the team at the second apron)",
+  "initial": "optional, original amount",
+  "used": "optional, what used part of it"
+ },
+ "exceptions": [
+  {
+   "team": "ATL",
+   "amount": 1357994,
+   "from": "Trae Young (Wizards)",
+   "expires": "2027-01-11",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "ATL",
+   "amount": 2349578,
+   "from": "Vit Krejci (Trail Blazers)",
+   "expires": "2027-02-01",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "ATL",
+   "amount": 1971962,
+   "from": "Luke Kennard (Lakers)",
+   "initial": 11000000,
+   "used": "Aaron Wiggins ($9,028,038)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "ATL",
+   "amount": 2150917,
+   "from": "Ryan Nembhard (Hornets)",
+   "expires": "2027-09-22",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "BOS",
+   "amount": 27678571,
+   "from": "Anfernee Simons (Bulls)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "BOS",
+   "amount": 2296274,
+   "from": "Chris Boucher (Jazz)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "BOS",
+   "amount": 2378870,
+   "from": "Josh Minott (Nets)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "BOS",
+   "amount": 2546675,
+   "from": "Xavier Tillman Sr. (Hornets)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "BOS",
+   "amount": 2952348,
+   "from": "Jaylen Brown (Sixers)",
+   "expires": "2027-07-06",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "CHA",
+   "amount": 2296274,
+   "from": "Mason Plumlee (Thunder)",
+   "expires": "2027-02-04",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "CHA",
+   "amount": 8200962,
+   "from": "Collin Sexton (Bulls)",
+   "expires": "2027-02-04",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "CHA",
+   "amount": 110680,
+   "from": "Tyus Jones (Mavericks)",
+   "initial": 7000000,
+   "used": "Rob Dillingham ($6,889,320)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "CHA",
+   "amount": 40770520,
+   "from": "LaMelo Ball (Timberwolves)",
+   "expires": "2027-07-12",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "CHA",
+   "amount": 4538438,
+   "from": "Dorian Finney-Smith (Hawks)",
+   "expires": "2027-09-22",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "CHA",
+   "amount": 9658536,
+   "from": "Buddy Hield (Bulls)",
+   "expires": "2027-09-27",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "CLE",
+   "amount": 1439674,
+   "from": "De’Andre Hunter (Kings)",
+   "initial": 6897984,
+   "used": "Cam Whitmore ($5,458,310)",
+   "expires": "2027-02-01",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "CLE",
+   "amount": 10000000,
+   "from": "Lonzo Ball (Jazz)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "CLE",
+   "amount": 16660836,
+   "from": "Max Strus (Clippers)",
+   "expires": "2027-08-20",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "DAL",
+   "amount": 7004114,
+   "from": "Anthony Davis (Wizards)",
+   "initial": 20830154,
+   "used": "Zaccharie Risacher ($13,826,040)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "DAL",
+   "amount": 2909520,
+   "from": "Jaden Hardy (Wizards)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "DAL",
+   "amount": 2150917,
+   "from": "Ryan Nembhard (Hawks)",
+   "expires": "2027-07-19",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "DEN",
+   "amount": 2221677,
+   "from": "Hunter Tyson (Nets)",
+   "expires": "2027-02-05",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "DEN",
+   "amount": 10232558,
+   "from": "Peyton Watson (Cavaliers)",
+   "expires": "2027-08-20",
+   "listed_ineligible": true,
+   "prior": false,
+   "sign_and_trade": true
+  },
+  {
+   "team": "DET",
+   "amount": 15000000,
+   "from": "Isaiah Stewart (Grizzlies)",
+   "expires": "2027-07-08",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "DET",
+   "amount": 5198983,
+   "from": "Marcus Sasser (Mavericks)",
+   "expires": "2027-07-08",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "GSW",
+   "amount": 2221677,
+   "from": "Trayce Jackson-Davis (Raptors)",
+   "expires": "2027-02-05",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "HOU",
+   "amount": 13335000,
+   "from": "Dorian Finney-Smith (Hornets)",
+   "expires": "2027-07-06",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "IND",
+   "amount": 1075459,
+   "from": "Kam Jones (Bulls)",
+   "expires": "2027-06-24",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "LAC",
+   "amount": 145357,
+   "from": "Chris Paul (Raptors)",
+   "initial": 2296274,
+   "used": "Johni Broome ($2,150,917)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "LAC",
+   "amount": 2654880,
+   "from": "Kobe Brown (Pacers)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "LAC",
+   "amount": 1314427,
+   "from": "Ivica Zubac (Pacers)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "LAC",
+   "amount": 339164,
+   "from": "John Collins (Pistons)",
+   "initial": 17000000,
+   "used": "Max Strus ($16,660,836)",
+   "expires": "2027-07-08",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "LAC",
+   "amount": 3168490,
+   "from": "Kawhi Leonard (Raptors)",
+   "expires": "2027-09-14",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "MEM",
+   "amount": 28872920,
+   "from": "Jaren Jackson Jr. (Jazz)",
+   "expires": "2027-02-03",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "MEM",
+   "amount": 2163172,
+   "from": "Ja Morant (Trail Blazers)",
+   "initial": 4314089,
+   "used": "Micah Peavy ($2,150,917)",
+   "expires": "2027-06-29",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "MIL",
+   "amount": 85673,
+   "from": "Bobby Portis (Heat)",
+   "expires": "2027-07-06",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "MIL",
+   "amount": 25456566,
+   "from": "Giannis Antetokounmpo (Heat)",
+   "expires": "2027-07-06",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "MIN",
+   "amount": 10774038,
+   "from": "Mike Conley (Bulls)",
+   "expires": "2027-02-03",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "MIN",
+   "amount": 6576120,
+   "from": "Rob Dillingham (Bulls)",
+   "expires": "2027-02-05",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "MIN",
+   "amount": 2498412,
+   "from": "Josh Green (Jazz)",
+   "expires": "2027-08-30",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "NOP",
+   "amount": 4500000,
+   "from": "Jose Alvarado (Knicks)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "NOP",
+   "amount": 7021895,
+   "from": "Jordan Hawkins (Grizzlies)",
+   "expires": "2027-09-08",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "NYK",
+   "amount": 100882,
+   "from": "Guerschon Yabusele (Bulls)",
+   "expires": "2027-02-05",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "NYK",
+   "amount": 899118,
+   "from": "Dalen Terry (Pelicans)",
+   "expires": "2027-02-05",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "OKC",
+   "amount": 2449522,
+   "from": "Ousmane Dieng (Hornets)",
+   "initial": 6670882,
+   "used": "Jared McCain ($4,221,360)",
+   "expires": "2027-02-04",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "OKC",
+   "amount": 5764638,
+   "from": "Aaron Wiggins (Hawks)",
+   "initial": 9028038,
+   "used": "Nique Clifford ($3,263,400)",
+   "expires": "2027-07-06",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "OKC",
+   "amount": 11323006,
+   "from": "Isaiah Joe (Pistons)",
+   "expires": "2027-07-06",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "OKC",
+   "amount": 17722222,
+   "from": "Luguentz Dort (Hawks)",
+   "expires": "2027-07-19",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "ORL",
+   "amount": 7000000,
+   "from": "Tyus Jones (Hornets)",
+   "expires": "2027-02-04",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "PHI",
+   "amount": 4221360,
+   "from": "Jared McCain (Thunder)",
+   "expires": "2027-02-04",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "PHI",
+   "amount": 2296274,
+   "from": "Eric Gordon (Grizzlies)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "PHI",
+   "amount": 2150917,
+   "from": "Johni Broome (Clippers)",
+   "expires": "2027-07-28",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "PHX",
+   "amount": 5000000,
+   "from": "Nick Richards (Bulls)",
+   "expires": "2027-02-05",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "PHX",
+   "amount": 2048494,
+   "from": "Nigel Hayes-Davis (Bucks)",
+   "expires": "2027-02-05",
+   "listed_ineligible": true,
+   "prior": true
+  },
+  {
+   "team": "PHX",
+   "amount": 3466095,
+   "from": "Jalen Green (Pelicans)",
+   "expires": "2027-12-03",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "POR",
+   "amount": 3132000,
+   "from": "Kris Murray (Grizzlies)",
+   "expires": "2027-06-29",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "SAC",
+   "amount": 5426400,
+   "from": "Dario Saric (Bulls)",
+   "expires": "2027-02-01",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "SAC",
+   "amount": 4923720,
+   "from": "Devin Carter (Hawks)",
+   "expires": "2027-06-30",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "SAC",
+   "amount": 3263400,
+   "from": "Nique Clifford (Thunder)",
+   "expires": "2027-11-08",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "TOR",
+   "amount": 6383525,
+   "from": "Ochai Agbaji (Nets)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "UTA",
+   "amount": 2296274,
+   "from": "Jock Landale (Hawks)",
+   "expires": "2027-02-05",
+   "listed_ineligible": false,
+   "prior": true
+  },
+  {
+   "team": "UTA",
+   "amount": 15054411,
+   "from": "Walker Kessler (Lakers)",
+   "expires": "2027-07-08",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "WAS",
+   "amount": 6000000,
+   "from": "Jaden Hardy (Lakers)",
+   "expires": "2027-07-07",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "WAS",
+   "amount": 5969250,
+   "from": "D’Angelo Russell (Grizzlies)",
+   "expires": "2027-07-08",
+   "listed_ineligible": false,
+   "prior": false
+  }
+ ]
+}

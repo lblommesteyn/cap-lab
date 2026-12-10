@@ -8,6 +8,7 @@ node tests/engine.test.js
 node tests/share.test.js
 node tests/payroll.test.js
 node tests/wins.test.js
+node tests/rules.test.js
 node tests/differential.test.js 5000
 node tests/z3-agree.test.js 100
 node tests/optimizer.test.js 24

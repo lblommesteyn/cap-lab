@@ -140,3 +140,11 @@ tr.on .box{background:var(--accent);border-color:var(--accent)}
 .dc-t{display:flex;flex-direction:column;min-width:0}.dc-t small{color:var(--mut)}
 .dcol-add{min-width:64px;align-self:stretch;border:1.5px dashed #c6cbd6;background:none;border-radius:14px;color:var(--mut);font-weight:700;cursor:pointer;line-height:1.4}
 .dc-t .vr{align-self:flex-start;margin:2px 0 0}
+
+/* warnings and notes under a side's verdict; cash sent */
+.vnote{margin-top:8px;font-size:12px;font-weight:500;color:var(--mut);display:grid;gap:4px}
+.vnote .w{color:#9a6700}
+.la-cash{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:0 16px 12px;font-size:12px;color:var(--mut)}
+.la-cash label{font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.la-cash input{width:76px;padding:4px 8px;border-radius:8px;font:inherit;font-variant-numeric:tabular-nums}
+.la-cash small{flex-basis:100%;color:var(--mut2)}

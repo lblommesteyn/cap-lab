@@ -368,6 +368,11 @@ function ruleTree(sides, r) {
     const hcErr = errs.find(e => e.code === "HARD_CAP"), line = E.hardCapLine(p.abbr);
     if (line) checks.push({ ok: !hcErr, name: "Hard cap", detail: hcErr ? hcErr.msg : `stays at or under ${fmtM(line)}`,
       clause: hcErr?.clause, fixes: hcErr ? [`Take in at least <b>${fmt(hcErr.over)}</b> less so ${p.abbr} stays at ${fmtM(line)}.`] : [] });
+    // everything else: other errors (cash, deadline, ...) and warnings (roster size, a new hard cap, poison pill)
+    const handled = ["TRADE_MATCH", "AGGREGATION", "RESTRICTED", "NO_AGG", "HARD_CAP"];
+    const rest = errs.filter(e => !handled.includes(e.code)), warns = r.findings.filter(f => f.abbr === p.abbr && f.sev === "warn");
+    if (rest.length || warns.length) checks.push({ ok: !rest.length, name: rest.length ? "Other rules" : "Warnings",
+      detail: [...rest, ...warns].map(f => (f.sev === "warn" ? "! " : "") + f.msg).join(" "), clause: [...new Set([...rest, ...warns].map(f => f.clause))].join(" · ") });
     const nodes = checks.map(c => `<div class="rc-check ${c.ok ? "ok" : "bad"}"><span class="rck">${c.ok ? "✓" : "✕"}</span><div style="flex:1"><b>${c.name}</b><div class="rc-d">${c.detail}</div>${c.clause ? `<div class="cl">${c.clause}</div>` : ""}${fixBlock(c.fixes || [])}</div></div>`).join("");
     return `<div class="rt-team"><div class="rt-teamhead">${p.abbr} <span class="tchip t-${p.tier}">${E.TIER_LABEL[p.tier]}</span><span class="rt-flow">${fmt(p.before)} → ${fmt(p.after)}</span></div>${nodes}</div>`;
   }).join("");
