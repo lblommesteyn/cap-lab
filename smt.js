@@ -98,7 +98,9 @@
       L.push(`(define-fun out${j} () Int ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.s})`))})`);
       L.push(`(define-fun in${j} () Int ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.s} 0)`))})`);
       L.push(`(define-fun after${j} () Int (+ (- ${before} out${j}) in${j}))`);
-      L.push(`(define-fun afterA${j} () Int (+ (- ${beforeA} out${j}) in${j}))`);
+      // Apron Team Salary moves with each player's unlikely incentives too (engine: p.ui)
+      const ui = (p) => p.s + Math.round(p.ref.ui || 0);
+      L.push(`(define-fun afterA${j} () Int (+ (- ${beforeA} ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${ui(p)})`))}) ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${ui(p)} 0)`))}))`);
       L.push(`(define-fun dv${j} () Int (- ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.v} 0)`))} ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.v})`))}))`);
       const ap1 = `(> afterA${j} ${S.apron1})`, ap2 = `(> afterA${j} ${S.apron2})`;
       // cap room covers everyone but minimum contracts, which can use the minimum exception

@@ -82,9 +82,9 @@ const fuzzy = (abbr) => { const b = payrollBand(abbr), c = apronBand(abbr); retu
 /* the tier a team sits in: aprons read Apron Team Salary, the cap and tax read Team Salary */
 function tierFor(ts, ap = ts) { return ap > S.apron2 ? "second_apron" : ap > S.apron1 ? "first_apron" : tierOf(ts); }
 /* tier after a change of `delta` in salary, at both ends of the ranges: {lo, hi, sure} */
-function tierRange(abbr, delta = 0) {
+function tierRange(abbr, delta = 0, apronDelta = delta) {
   const b = payrollBand(abbr), c = apronBand(abbr);
-  const lo = tierFor(b[0] + delta, c[0] + delta), hi = tierFor(b[1] + delta, c[1] + delta);
+  const lo = tierFor(b[0] + delta, c[0] + apronDelta), hi = tierFor(b[1] + delta, c[1] + apronDelta);
   return { lo, hi, sure: lo === hi };
 }
 /* run fn with every team's payroll at one end of its range (0 = low, 1 = high) */
@@ -490,7 +490,10 @@ function validateTrade(sidesIn, opts = {}) {
     // incoming players for matching (or one lump if only a total is known); minimum contracts may
     // use the minimum-salary exception or join a traded player exception
     const inSals = side.incoming ? side.incoming.map((p) => ({ salary: p.salary, min: !!p.min })) : (inMatch > 0 ? [inMatch] : []);
-    const after = before - outTot + inTot, afterApron = beforeApron - outTot + inTot;
+    // Apron Team Salary moves with each player's unlikely incentives (p.ui): they leave and arrive with him
+    const uiOf = (ps) => (ps || []).reduce((a, p) => a + ((p && p.ui) || 0), 0);
+    const outUi = uiOf(side.outgoing), inUi = uiOf(side.incoming);
+    const after = before - outTot + inTot, afterApron = beforeApron - outTot - outUi + inTot + inUi;
     perTeam.push({ abbr: side.abbr, before, after, afterApron, outTot, inTot,
                    tier: tierFor(after, afterApron), nOut: side.outgoing.length });
 

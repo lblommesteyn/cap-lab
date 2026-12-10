@@ -107,6 +107,8 @@ function setCash(t, amt, to) {
   if (!v) delete ST.cash[t]; else ST.cash[t] = { amt: v, to: to || (ST.cash[t] && ST.cash[t].to) || others(t)[0] };
   changed();
 }
+/* how a team's Apron Team Salary moves: salaries plus each player's unlikely incentives (p.ui) */
+const apronMove = (inc, out) => inc.reduce((a, p) => a + p.salary + (p.ui || 0), 0) - out.reduce((a, p) => a + p.salary + (p.ui || 0), 0);
 function analyze() {
   const sides = ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incoming: inOf(t), cashOut: cashOf(t)?.amt || 0, cashIn: cashIn(t), picksOut: picksOut(t), picksIn: picksIn(t) }));
   // checked at our payroll estimates and at both ends of every team's range (engine.robustVerdict)
@@ -122,7 +124,7 @@ function analyze() {
     const pOut = picksOut(t), pIn = picksIn(t);
     team[t] = { t, out, inc, before, outTot, inTot, after, room, errs, notes, pOut, pIn, dP: pkVal(pIn) - pkVal(pOut),
       ok: !errs.length, dW: wins(inc) - wins(out), rg: E.winsRange(inc, out),
-      tier: E.tierFor(after, E.apronSalary(t) - outTot + inTot), tr: E.tierRange(t, inTot - outTot), fz: E.fuzzNote(t), fixes: fixesFor(t, errs, outTot, inTot, room) };
+      tier: E.tierFor(after, E.apronSalary(t) + apronMove(inc, out)), tr: E.tierRange(t, inTot - outTot, apronMove(inc, out)), fz: E.fuzzNote(t), fixes: fixesFor(t, errs, outTot, inTot, room) };
   }
   const active = sides.some((s) => s.outgoing.length || s.cashOut || s.picksOut.length);
   return { r, rv, team, active, legal: active && rv.legal, close: active && rv.close };

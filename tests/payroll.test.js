@@ -152,6 +152,17 @@ check("engine default season end is after the Finals", !Object.keys(so).length ?
       check("no uncertain team: no close call, same verdict", !rv.close && rv.legal === E.validateTrade(sides).legal);
     }
   }
+  // a traded player's unlikely incentives move with him: Denver sheds Gordon's salary + $1.68M of apron salary
+  {
+    const g = R.DEN.find((p) => p.player === "Aaron Gordon"), m = R.MIL.find((p) => !E.restrictionFor("MIL", p.player) && p.salary > 25e6 && !p.ui);
+    check("Gordon carries his unlikely incentive", g && g.ui === 1680000);
+    if (g && m) {
+      const r = E.validateTrade([{ abbr: "DEN", outgoing: [g], incoming: [m] }, { abbr: "MIL", outgoing: [m], incoming: [g] }]);
+      const den = r.perTeam.find((p) => p.abbr === "DEN"), mil = r.perTeam.find((p) => p.abbr === "MIL");
+      check("DEN's apron salary drops by Gordon's salary and incentive", Math.abs(den.afterApron - (E.apronSalary("DEN") - g.salary - g.ui + m.salary)) <= 1, M(den.afterApron));
+      check("MIL's apron salary takes on both", Math.abs(mil.afterApron - (E.apronSalary("MIL") - m.salary + g.salary + g.ui)) <= 1, M(mil.afterApron));
+    }
+  }
   // a real close call: BKN absorbs a big salary into cap room only if its payroll is at the low end
   {
     const saved = window.ADJ, z = "WAS", o = "BKN";

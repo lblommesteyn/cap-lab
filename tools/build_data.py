@@ -342,6 +342,11 @@ for t, rec in adj_built.items():
         rec["apron_salary"] = round(rec["official_salary"] + (lo + hi) / 2)
         rec["apron_band"] = [rec["band"][0] + lo, rec["band"][1] + hi]
         rec["incentives"] = [{"player": e["player"], "lo": e["lo"], "hi": e["hi"]} for e in inc]
+        # each player carries his own: traded, his unlikely incentives leave the team's apron salary with him
+        for e in inc:
+            hit = [p for p in teams.get(t, []) if norm(p["player"]) == norm(e["player"])]
+            assert hit, f"incentive for a player not in {t}'s tradable roster: {e['player']}"
+            for p in hit: p["ui"] = round((e["lo"] + e["hi"]) / 2)
     else:
         rec["apron_band"] = list(rec["band"])
         if t not in (_inc_src.get("checked_none") or {}).get("teams", []): rec["inc_unknown"] = 1
