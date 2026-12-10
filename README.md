@@ -36,12 +36,16 @@ and let a real SMT solver build the multi-team deals nobody else can.
 | NBA person ids (headshots only) | NBA player list | `sources/nba_ids.json` |
 | Trade restrictions | Hoops Rumors (Dec 15, Jan 15, special dates) | `sources/rules_2026-27.json` |
 | Hard caps | JJNBA tracker (Dec 7, 2026) | `sources/rules_2026-27.json` |
+| Traded player exceptions | Hoops Rumors outstanding TPE list (Dec 4, 2026), via `tools/hoopsrumors_import.py tpe` | `sources/tpe_2026-27.json` |
+| Cash sent and received in trades | Hoops Rumors 2026/27 cash tracker, via `tools/hoopsrumors_import.py cash` | `sources/cash_2026-27.json` |
 
 `python3 tools/build_data.py` regenerates `data.js` and prints a match report.
 
 ## Develop and deploy
 
 - `node tests/engine.test.js` runs the engine regression tests.
+- `node tests/rules.test.js` covers cash limits, roster size, hard caps a trade triggers, existing traded player exceptions
+  (engine and z3) and the poison pill.
 - `node tests/differential.test.js 5000` checks the matching search against a brute-force copy of the Lean spec.
 - `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
 - `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up

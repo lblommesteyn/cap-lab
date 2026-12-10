@@ -1,0 +1,53 @@
+{
+ "season": "2026-27",
+ "limit": 8495000,
+ "source": "https://www.hoopsrumors.com/2026/08/cash-sent-received-in-nba-trades-for-2026-27.html (Hoops Rumors, read 2026-12-09)",
+ "note": "Cash sent and received in trades this league year. The limits on sending and receiving are separate (5.15% of the cap each). A team above the second apron can't send cash.",
+ "trades": [
+  {
+   "from": "ATL",
+   "to": "CHA",
+   "amount": 150000
+  },
+  {
+   "from": "CHA",
+   "to": "HOU",
+   "amount": 110000
+  },
+  {
+   "from": "CHA",
+   "to": "CHI",
+   "amount": 2000000
+  },
+  {
+   "from": "CLE",
+   "to": "CHA",
+   "amount": 4350000
+  },
+  {
+   "from": "CLE",
+   "to": "WAS",
+   "amount": 3000000
+  },
+  {
+   "from": "LAC",
+   "to": "MIL",
+   "amount": 1100000
+  },
+  {
+   "from": "LAC",
+   "to": "PHI",
+   "amount": 1000000
+  },
+  {
+   "from": "MIN",
+   "to": "UTA",
+   "amount": 4000000
+  },
+  {
+   "from": "PHX",
+   "to": "NOP",
+   "amount": 3200000
+  }
+ ]
+}

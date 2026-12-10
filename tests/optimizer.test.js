@@ -72,7 +72,12 @@ function makeLeague() {
     ADJ[t] = { official_salary: Math.max(payroll, roster) };
     if (rnd() < 0.2) hardCaps[t] = pick(["apron1", "apron2"]);
   });
-  return { R, ADJ, RULES: { ...window.RULES, restrict, hardCaps, taxpayerMLE: rnd() < 0.2 ? [pick(TEAMS)] : [], seasonOver: {} } };
+  const taxpayerMLE = rnd() < 0.2 ? [pick(TEAMS)] : [];
+  // existing traded player exceptions, some prior-year or from a sign-and-trade (they carry hard caps)
+  const tpe = {};
+  for (const t of TEAMS) if (rnd() < 0.35) tpe[t] = [{ amount: 2e6 + Math.floor(rnd() * 20) * 1e6, expires: "2027-06-01", from: `${t} exception`,
+    prior: rnd() < 0.3, sign_and_trade: rnd() < 0.15 }];
+  return { R, ADJ, RULES: { ...window.RULES, restrict, hardCaps, taxpayerMLE, tpe, seasonOver: {} } };
 }
 
 /* every trade: each player stays or goes to another team, at most maxMoves move */
@@ -133,7 +138,7 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
     const all = truth(players, acq, maxMoves, fixed);
     const tag = `league ${n} (${window.CAP_TODAY}, ${all.length} legal deals)`;
     if (process.env.DUMP == n) {   // DUMP=<league> prints it and writes z3's model of its first legal deal
-      console.log(JSON.stringify({ ADJ: L.ADJ, restrict: L.RULES.restrict, hardCaps: L.RULES.hardCaps, tmle: L.RULES.taxpayerMLE, acq, target: target.player, protect, keep }, null, 1));
+      console.log(JSON.stringify({ ADJ: L.ADJ, restrict: L.RULES.restrict, hardCaps: L.RULES.hardCaps, tmle: L.RULES.taxpayerMLE, tpe: L.RULES.tpe, acq, target: target.player, protect, keep }, null, 1));
       TEAMS.forEach((t) => console.log(t, JSON.stringify(L.R[t].map((p) => [p.player, p.salary, p.min, p.v]))));
       all.forEach((x) => console.log("LEGAL", x.moves.map((m) => `${m.p.player} -> ${m.to}`).join("; ")));
       const m = SMT.buildDeal(args);

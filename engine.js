@@ -15,6 +15,10 @@ const S = {
     { ub: Infinity, pct: 1.25, flat: 250000 },
   ],
   maxPct: [0.25, 0.30, 0.35], // 0-6, 7-9, 10+ YOS
+  // cash a team may send, and separately receive, in trades this league year: 5.15% of the cap
+  // ($8,495,491 rounded; Hoops Rumors cash tracker for 2026/27 gives $8,495,000)
+  cashLimit: 8495000,
+  rosterMax: 15, rosterMaxOff: 21, rosterMin: 14,
 };
 
 const CLAUSE = {
@@ -28,6 +32,14 @@ const CLAUSE = {
   NOAGG: "CBA Art. VII 6(j)(4)(i): a recently acquired player can't be aggregated with other salaries for two months",
   MINAGG: "CBA Art. VII 6(j)(4)(ii): outside Dec 15 to the deadline, 3+ salaries combined for fewer players may include only one minimum contract",
   EXPIRING: "CBA Art. VII 8(c): a player can't be traded after the deadline in the last season of his contract",
+  CASH: "CBA Art. VII: cash sent in trades, and cash received, are each capped at 5.15% of the cap per league year ($8,495,000 in 2026-27)",
+  CASH_APRON2: "CBA Art. VII 2(e): a team above the second apron after a trade can't send cash in it",
+  CASH_BAL: "Cash in a trade goes from one team to another: the cash sent must equal the cash received",
+  ROSTER: "CBA Art. XXIX Sec. 2: at most 15 standard contracts in the season (21 players before opening night); at least 14, or 12-13 for up to two weeks at a time and 28 days a season",
+  HARDCAP1: "CBA Art. VII 2(e): taking back more than 100% of outgoing salary by salary matching, or using a traded player exception from the prior year, hard-caps a team at the first apron for the rest of the league year",
+  HARDCAP2: "CBA Art. VII 2(e): aggregating salaries in a trade, sending cash, or using an exception from a sign-and-trade hard-caps a team at the second apron for the rest of the league year",
+  TPE: "CBA Art. VII 6(j)(1): a traded player exception lasts one year and absorbs players whose salaries fit in it (plus $250K below the first apron); exceptions can't be combined",
+  POISON: "CBA Art. VII (rookie scale extension, the 'poison pill'): until the extension starts, the team receiving the player counts the average of this season's salary and every extension year",
 };
 
 const fmt = (x) => "$" + Math.round(x).toLocaleString("en-US");
@@ -115,6 +127,28 @@ function hardCapLine(team) {
   const hc = window.RULES && window.RULES.hardCaps[team];
   return hc === "apron2" ? S.apron2 : hc === "apron1" ? S.apron1 : null;
 }
+const LINE_RANK = { apron2: 1, apron1: 2 };              // stricter line = higher rank
+const stricter = (a, b) => ((LINE_RANK[a] || 0) >= (LINE_RANK[b] || 0) ? a : b) || null;
+const lineVal = (k) => (k === "apron1" ? S.apron1 : k === "apron2" ? S.apron2 : null);
+/* Existing traded player exceptions usable today (RULES.tpe from sources/tpe_2026-27.json).
+   line: the hard cap using it triggers, so a team ending above that line can't use it
+   (prior-year exception: first apron; one created by a sign-and-trade: second apron). */
+let _tpe = null;
+function tpesFor(team) {
+  const all = window.RULES && window.RULES.tpe;
+  if (!all || !Object.hasOwn(all, team)) return [];
+  const d = today();
+  if (!_tpe || _tpe.src !== all || _tpe.d !== d) _tpe = { src: all, d, by: {} };   // searches call this per candidate
+  return _tpe.by[team] || (_tpe.by[team] = all[team].filter((t) => d < t.expires).map((t) => ({ ...t, line: t.prior ? "apron1" : t.sign_and_trade ? "apron2" : null })));
+}
+const hasTpeData = () => !!(window.RULES && window.RULES.tpe);
+/* cash a team has already sent / received in trades this league year, or null if unknown */
+function cashSoFar(team) {
+  const c = window.RULES && window.RULES.cash;
+  if (!c) return null;
+  return Object.hasOwn(c, team) ? c[team] : { sent: 0, received: 0 };
+}
+const REG_SEASON_OPEN = "2026-10-20";   // opening night: the 15-contract limit applies from here
 // a team can always play a replacement-level player, so value is floored at 0
 const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
 
@@ -130,7 +164,10 @@ const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
        may hold at most one minimum-salary contract (6(j)(4)(ii)).
    The search is exhaustive over set partitions of the outgoing players and assignments of
    incoming players to groups; trades are small. Returns the groups found, or null.
-   outs: [{salary, noagg, ms}]  ins: [salary]  opt: {allow, aggBan, noagg, minRule} */
+   An existing traded player exception (opt.tpes, 6(j)(1)) is one more group with no outgoing
+   players and a fixed allowance: players can be absorbed into it, but two exceptions are never
+   combined and an exception is never combined with outgoing salaries.
+   outs: [{salary, noagg, ms}]  ins: [salary]  opt: {allow, aggBan, noagg, minRule, tpes:[{room}]} */
 function findMatching(outs, insIn, opt) {
   const allow = opt.allow;
   // each incoming entry is a salary or {salary, min}; a minimum contract can come in under the
@@ -138,9 +175,9 @@ function findMatching(outs, insIn, opt) {
   const ins = insIn.map((x) => (typeof x === "number" ? { salary: x, min: false } : { salary: x.salary, min: !!x.min }));
   const order = ins.map((v, i) => i).sort((a, b) => ins[b].salary - ins[a].salary);
   const needIn = ins.filter((x) => !x.min).reduce((a, x) => a + x.salary, 0);
-  const n = outs.length;
+  const n = outs.length, tpes = opt.tpes || [];
   if (!ins.some((x) => !x.min)) return [];          // everyone can come in under the minimum exception
-  if (!n) return null;
+  if (!n && !tpes.length) return null;
   const label = new Array(n).fill(0);
   let found = null;
   const tryPartition = (k) => {
@@ -148,21 +185,22 @@ function findMatching(outs, insIn, opt) {
     label.forEach((b, i) => { const B = blocks[b]; B.out.push(i); B.sal += outs[i].salary; if (outs[i].ms) B.ms++; if (outs[i].noagg) B.noagg = true; });
     for (const B of blocks) {
       B.agg = B.out.length > 1;
-      B.ok = !B.agg || (!(opt.aggBan) && !(opt.noagg && B.noagg));
+      B.ok = B.out.length > 0 && (!B.agg || (!(opt.aggBan) && !(opt.noagg && B.noagg)));
       B.room = B.ok ? allow(B.sal) : -1;
     }
+    tpes.forEach((t, ti) => blocks.push({ out: [], sal: 0, ms: 0, noagg: false, in: [], agg: false, ok: true, room: t.room, tpe: ti }));
     if (blocks.reduce((a, B) => a + Math.max(0, B.room), 0) < needIn) return false;
     const rec = (t) => {
       if (t === order.length) {
         if (opt.minRule && blocks.some((B) => B.out.length >= 3 && B.in.length && B.in.length < B.out.length && B.ms > 1)) return false;
-        found = blocks.filter((B) => B.in.length).map((B) => ({ out: B.out.slice(), in: B.in.slice() }));
+        found = blocks.filter((B) => B.in.length).map((B) => (B.tpe === undefined ? { out: B.out.slice(), in: B.in.slice() } : { out: [], in: B.in.slice(), tpe: B.tpe }));
         return true;
       }
       const i = order[t], v = ins[i].salary, seen = new Set();
       if (ins[i].min && rec(t + 1)) return true;    // minimum-salary exception
       for (const B of blocks) {
         if (B.room < v) continue;
-        const key = B.room + "|" + B.out.length + "|" + B.ms + "|" + B.in.length;
+        const key = B.room + "|" + B.out.length + "|" + B.ms + "|" + B.in.length + "|" + (B.tpe ?? "");
         if (seen.has(key)) continue;
         seen.add(key);
         B.room -= v; B.in.push(i);
@@ -255,6 +293,7 @@ function shapeProblem(sides, opts = {}) {
     if (s.incoming !== undefined && !Array.isArray(s.incoming)) return `${w}: incoming must be a list`;
     if (s.incoming === undefined && s.incomingTotal !== undefined && !money(s.incomingTotal)) return `${w}: incomingTotal must be a non-negative number`;
     if (s.incoming === undefined && s.incomingTotal === undefined && opts.side) return `${w}: needs incoming or incomingTotal`;
+    for (const k of ["cashOut", "cashIn"]) if (s[k] !== undefined && !money(s[k])) return `${w}: ${k} must be a non-negative number`;
     for (const [k, list] of [["outgoing", s.outgoing], ["incoming", s.incoming || []]])
       for (let j = 0; j < list.length; j++) { const e = player(list[j], `${w} ${k} ${j + 1}`); if (e) return e; }
   }
@@ -272,7 +311,7 @@ function validateTrade(sidesIn, opts = {}) {
   }
   // a whole trade is about the teams that take part: a team the UI shows but that sends and
   // receives nobody is not in the transaction, so none of its rules (e.g. a hard cap) apply
-  if (!opts.side) sides = sides.filter((x) => x.outgoing.length || (x.incoming && x.incoming.length));
+  if (!opts.side) sides = sides.filter((x) => x.outgoing.length || (x.incoming && x.incoming.length) || x.cashOut || x.cashIn);
   if (!validDate(d)) {
     err("BAD_DATE", "", `${d} is not a real date.`);
     return { legal: false, findings, perTeam };
@@ -364,7 +403,11 @@ function validateTrade(sidesIn, opts = {}) {
       return { salary: p.salary, ms: !!(p.ms || p.min), noagg: !!(r && r.kind === "noagg"), player: p.player };
     });
     if (outTot > before || outTot > beforeApron) err("OVER_PAYROLL", side.abbr, `${side.abbr} sends out more salary than it has.`);
-    let groups = null;
+    // existing traded player exceptions this team may use in this trade (6(j)(1)): one whose use
+    // would hard-cap the team at a line it ends above is out (2(e))
+    const tp = tpesFor(side.abbr).filter((t) => !t.line || afterApron <= lineVal(t.line));
+    const tpRoom = (list) => list.map((t) => ({ room: t.amount + (apron1 ? 0 : 250000) }));
+    let groups = null, plan = null;
     if (!absorbs && inSals.length) {
       // add the restrictions one at a time so the error names the rule that actually blocks it
       const stages = [
@@ -374,10 +417,10 @@ function validateTrade(sidesIn, opts = {}) {
         ["MIN_AGG", { aggBan: apron2, noagg: true, minRule }],
       ];
       for (const [code, o] of stages) {
-        groups = findMatching(outs, inSals, { allow, ...o });
+        groups = findMatching(outs, inSals, { allow, tpes: tpRoom(tp), ...o });
         if (groups) continue;
         if (code === "TRADE_MATCH") findings.push({ sev: "error", code, abbr: side.abbr,
-          msg: `${side.abbr} takes in ${fmt(inMatch)}${inMin ? ` (plus ${fmt(inMin)} in minimum contracts, which don't need matching)` : ""} but its outgoing salaries can't cover it (combined, they allow at most ${fmt(pooled)}; ${rule}).`,
+          msg: `${side.abbr} takes in ${fmt(inMatch)}${inMin ? ` (plus ${fmt(inMin)} in minimum contracts, which don't need matching)` : ""} but its outgoing salaries can't cover it (combined, they allow at most ${fmt(pooled)}; ${rule})${tp.length ? `, and no traded player exception fits (largest ${fmt(Math.max(...tpRoom(tp).map((t) => t.room)))})` : ""}.`,
           clause: apron1 ? CLAUSE.APRON1 : CLAUSE.MATCH });
         else if (code === "AGGREGATION") findings.push({ sev: "error", code, abbr: side.abbr,
           msg: `${side.abbr} would be over the second apron after this trade, so each incoming player must be covered by a single outgoing salary; this trade needs salaries combined.`,
@@ -393,13 +436,99 @@ function validateTrade(sidesIn, opts = {}) {
         break;
       }
     }
-    perTeam[perTeam.length - 1].groups = groups && groups.map((g) => ({ out: g.out.map((i) => side.outgoing[i].player),
-      in: g.in.map((i) => (side.incoming ? side.incoming[i].player : inMatch)) }));
-    const line = hardCapLine(side.abbr);
+    // hard caps this trade triggers (2(e)). Several matching plans can be legal; the team picks the
+    // one with the mildest consequence, so look for a plan without aggregation, then without an
+    // exception that carries a hard cap, before settling for the plan found above.
+    const salIn = (i) => (typeof inSals[i] === "number" ? inSals[i] : inSals[i].salary);
+    const planOf = (g, list) => {
+      let line = null; const why = [];
+      const regIn = g.filter((x) => x.tpe === undefined).reduce((a, x) => a + x.in.reduce((b, i) => b + salIn(i), 0), 0);
+      if (regIn > outTot) { line = stricter(line, "apron1"); why.push({ line: "apron1", text: `takes back ${fmt(regIn)} by salary matching for ${fmt(outTot)} sent out (more than 100%)` }); }
+      if (g.some((x) => x.out.length > 1)) { line = stricter(line, "apron2"); why.push({ line: "apron2", text: "combines salaries to match" }); }
+      for (const x of g) if (x.tpe !== undefined && list[x.tpe].line) {
+        const t = list[x.tpe];
+        line = stricter(line, t.line);
+        why.push({ line: t.line, text: `uses the ${t.from} exception (${t.prior ? "from the prior year" : "from a sign-and-trade"})` });
+      }
+      return { groups: g, list, line, why };
+    };
+    if (groups) {
+      plan = planOf(groups, tp);
+      const full = { allow, aggBan: apron2, noagg: true, minRule };
+      const plain = tp.filter((t) => !t.line);
+      // searches (side mode) only need the verdict, which doesn't depend on the plan chosen
+      for (const [list, agg] of opts.side && !opts.triggers ? [] : [[plain, true], [plain, false], [tp, true]]) {
+        if (!plan.line) break;
+        const g = findMatching(outs, inSals, { ...full, aggBan: full.aggBan || agg, tpes: tpRoom(list) });
+        const p2 = g && planOf(g, list);
+        if (p2 && (LINE_RANK[p2.line] || 0) < LINE_RANK[plan.line]) plan = p2;
+      }
+      groups = plan.groups;
+    }
+    const PT = perTeam[perTeam.length - 1];
+    PT.groups = groups && groups.map((g) => ({ out: g.out.map((i) => side.outgoing[i].player),
+      in: g.in.map((i) => (side.incoming ? side.incoming[i].player : inMatch)), ...(g.tpe !== undefined ? { tpe: plan.list[g.tpe].from } : {}) }));
+    PT.tpeUsed = groups ? groups.filter((g) => g.tpe !== undefined).map((g) => {
+      const t = plan.list[g.tpe], used = g.in.reduce((a, i) => a + salIn(i), 0);
+      return { from: t.from, amount: t.amount, expires: t.expires, used };
+    }) : [];
+    for (const u of PT.tpeUsed) findings.push({ sev: "info", code: "TPE_USED", abbr: side.abbr,
+      msg: `${side.abbr} absorbs ${fmt(u.used)} into its ${fmt(u.amount)} traded player exception from ${u.from} (expires ${niceDate(u.expires)}, ${u.expires.slice(0, 4)}).`, clause: CLAUSE.TPE });
+    // cash (Art. VII): per-season limits, sent and received counted separately; no cash out above the second apron
+    const cOut = side.cashOut || 0, cIn = side.cashIn || 0, hist = cashSoFar(side.abbr);
+    PT.cashOut = cOut; PT.cashIn = cIn;
+    if (cOut && apron2) findings.push({ sev: "error", code: "CASH_APRON2", abbr: side.abbr,
+      msg: `${side.abbr} would be over the second apron after this trade, so it can't send cash in it.`, clause: CLAUSE.CASH_APRON2 });
+    for (const [amt, k, verb] of [[cOut, "sent", "send"], [cIn, "received", "receive"]]) {
+      if (!amt) continue;
+      const so = hist ? hist[k] : 0, left = S.cashLimit - so;
+      if (amt > left) findings.push({ sev: "error", code: "CASH_LIMIT", abbr: side.abbr, left,
+        msg: `${side.abbr} can ${verb} at most ${fmt(Math.max(0, left))} more in cash this season (${fmt(so)} ${k} so far, limit ${fmt(S.cashLimit)}); this trade has ${fmt(amt)}.`, clause: CLAUSE.CASH });
+    }
+    if ((cOut || cIn) && !hist) findings.push({ sev: "warn", code: "CASH_UNKNOWN", abbr: side.abbr,
+      msg: `Cash already ${cOut ? "sent" : "received"} by ${side.abbr} this season is not available, so only this trade's amount is checked.`, clause: CLAUSE.CASH });
+    // hard caps: the team's current one, plus what this trade triggers
+    const had = window.RULES && window.RULES.hardCaps && Object.hasOwn(window.RULES.hardCaps, side.abbr) ? window.RULES.hardCaps[side.abbr] : null;
+    const why = plan ? plan.why.slice() : [];
+    if (cOut) why.push({ line: "apron2", text: `sends ${fmt(cOut)} in cash` });
+    const trig = why.reduce((a, w) => stricter(a, w.line), null);
+    PT.hardCap = had; PT.hardCapAfter = stricter(had, trig); PT.triggers = why;
+    if (trig && (LINE_RANK[trig] || 0) > (LINE_RANK[had] || 0)) {
+      const w = why.filter((x) => x.line === trig).map((x) => x.text).join("; ");
+      findings.push({ sev: "warn", code: "HARD_CAP_NEW", abbr: side.abbr, line: lineVal(trig),
+        msg: `${side.abbr} becomes hard-capped at the ${trig === "apron2" ? "second" : "first"} apron (${fmtM(lineVal(trig))}) for the rest of the season: it ${w}.`,
+        clause: trig === "apron2" ? CLAUSE.HARDCAP2 : CLAUSE.HARDCAP1 });
+    }
+    // the cap the team must stay under in this trade: its current one and any this trade triggers
+    // (cash above the second apron has its own error)
+    const lineKey = stricter(had, plan && plan.line), line = lineVal(lineKey);
     if (line && afterApron > line) {
       findings.push({ sev: "error", code: "HARD_CAP", abbr: side.abbr, line, over: afterApron - line,
         msg: `${side.abbr} is hard-capped at the ${line === S.apron2 ? "second" : "first"} apron (${fmtM(line)}) and would end at ${fmt(afterApron)}.`,
         clause: CLAUSE.HARDCAP });
+    }
+    // roster size (Art. XXIX): standard contracts after the trade; a team over the limit has to
+    // waive someone to complete the deal, and one under 14 has two weeks to sign players
+    if (side.incoming && Object.hasOwn(window.ROSTERS, side.abbr)) {
+      const now = window.ROSTERS[side.abbr].length, n = now - side.outgoing.length + side.incoming.length;
+      const max = d < REG_SEASON_OPEN ? S.rosterMaxOff : S.rosterMax;
+      PT.roster = { before: now, after: n, max };
+      if (n > max) findings.push({ sev: "warn", code: "ROSTER_MAX", abbr: side.abbr, over: n - max,
+        msg: `${side.abbr} would have ${n} ${d < REG_SEASON_OPEN ? "players" : "standard contracts"} (limit ${max}), so it must waive ${n - max === 1 ? "a player" : n - max + " players"} to complete the trade.`, clause: CLAUSE.ROSTER });
+      else if (d >= REG_SEASON_OPEN && n < S.rosterMin && n < now) findings.push({ sev: "warn", code: "ROSTER_MIN", abbr: side.abbr,
+        msg: `${side.abbr} would have ${n} standard contracts. Teams can carry 12 or 13 for up to two weeks at a time (28 days a season), then must be back to 14${n < 12 ? "; fewer than 12 means signing players right away" : ""}.`, clause: CLAUSE.ROSTER });
+    }
+    // poison pill: a player on a rookie scale extension that hasn't started counts, for the team
+    // receiving him, as the average of this season and the extension years. Flagged, not enforced.
+    const pp = side.incoming ? side.incoming.filter((p) => p.rx && p.yrs && p.yrs.length > 1) : [];
+    if (pp.length) {
+      const avg = (p) => Math.round(p.yrs.reduce((a, y) => a + y, 0) / p.yrs.length);
+      const ins2 = side.incoming.map((p) => ({ salary: p.rx && p.yrs && p.yrs.length > 1 ? avg(p) : p.salary, min: !!p.min }));
+      const in2 = ins2.filter((x) => !x.min).reduce((a, x) => a + x.salary, 0);
+      const ok2 = before - outTot + in2 <= S.cap + ROOM_CUSHION || !!findMatching(outs, ins2, { allow, aggBan: apron2, noagg: true, minRule, tpes: tpRoom(tp) });
+      for (const p of pp) findings.push({ sev: ok2 ? "info" : "warn", code: "POISON_PILL", abbr: side.abbr, player: p.player,
+        msg: `${p.player} signed a rookie scale extension, so ${side.abbr} counts him at ${fmt(avg(p))} (average of ${p.yrs.length} seasons), not ${fmt(p.salary)}. ${ok2 ? "The trade still works for " + side.abbr + " at that figure." : "At that figure " + side.abbr + "'s side does not match; Cap Lab flags this but does not enforce it yet."}`,
+        clause: CLAUSE.POISON });
     }
     for (const p of side.outgoing) {
       if (!p.player) continue;
@@ -418,6 +547,11 @@ function validateTrade(sidesIn, opts = {}) {
         msg: `${side.abbr} ends under the cap and absorbs ${fmt(inTot)} into cap room (no matching needed).`,
         clause: CLAUSE.ROOM });
     }
+  }
+  if (!opts.side && sides.some((x) => x.cashOut || x.cashIn)) {
+    const sent = sides.reduce((a, x) => a + (x.cashOut || 0), 0), got = sides.reduce((a, x) => a + (x.cashIn || 0), 0);
+    if (sent !== got) findings.push({ sev: "error", code: "CASH_UNBALANCED", abbr: sides[0].abbr,
+      msg: `Teams send ${fmt(sent)} in cash but receive ${fmt(got)}.`, clause: CLAUSE.CASH_BAL });
   }
   if (afterDeadline) {
     const closed = sides.filter((x) => !(seasonOver(x.abbr) && d > seasonOver(x.abbr)));
@@ -776,7 +910,7 @@ function enumerateUnder(team, line, opts = {}) {
 }
 
 window.ENG = { shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, tierOf, TIER_LABEL,
-  validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
+  validateTrade, findAcquisition, tpesFor, hasTpeData, cashSoFar, stricter, lineVal, REG_SEASON_OPEN, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
   keepReason, isCore, yearsLeft, owedTotal, contractNote };

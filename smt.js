@@ -12,7 +12,13 @@
    the team ends over the first apron, the expanded formula otherwise), and a group that
    aggregates (2+ outgoing) may not do so above the second apron, with a recently acquired
    player, or (outside Dec 15 to the deadline) with 2+ minimum contracts for fewer players.
-   Plus hard caps and the move limit. Value: rest-of-season wins from Cap Lab APM + BPM (floored at 0).
+   An incoming player may instead be absorbed into one of the receiving team's existing traded
+   player exceptions (h = G + t for exception t): what an exception absorbs must fit in it (plus
+   $250K below the first apron), and one whose use triggers a hard cap (prior-year: first apron;
+   from a sign-and-trade: second apron) needs the team to end at or under that line.
+   Plus hard caps and the move limit. Not encoded (the engine re-checks every deal): cash, which
+   the deal builder never adds; roster limits, hard caps a deal triggers and the poison pill, which
+   are warnings, not errors. Value: rest-of-season wins from Cap Lab APM + BPM (floored at 0).
 
    Modes
      fairest. Binary-search the smallest W such that no other team loses more
@@ -69,10 +75,13 @@
     // at most min(out, in) groups per team can receive anyone, and out + in ≤ maxMoves
     const G = Math.max(1, Math.floor(maxMoves / 2));
     const minRule = !(d >= "2026-12-15" && d <= "2027-02-11");
+    const TP = K.map((t) => E.tpesFor(t)), maxT = Math.max(0, ...TP.map((x) => x.length));
     P.forEach((p) => {
       // g = -1: sent out but not part of any matching group (Lean's "unused" label)
       L.push(`(declare-const g${p.i} Int) (assert (and (>= g${p.i} -1) (< g${p.i} ${G})))`);
-      L.push(`(declare-const h${p.i} Int) (assert (and (>= h${p.i} ${p.ref.min ? -1 : 0}) (< h${p.i} ${G})))`);
+      L.push(`(declare-const h${p.i} Int) (assert (and (>= h${p.i} ${p.ref.min ? -1 : 0}) (< h${p.i} ${G + maxT})))`);
+      // labels G.. are the receiving team's existing exceptions: only as many as that team has
+      K.forEach((t, j) => { if (j !== p.own && TP[j].length < maxT) L.push(`(assert (=> (= d${p.i} ${j}) (< h${p.i} ${G + TP[j].length})))`); });
       // labels only mean something for players who move: pin the rest (symmetry breaking)
       L.push(`(assert (=> (= d${p.i} ${p.own}) (and (= g${p.i} 0) (= h${p.i} 0))))`);
     });
@@ -108,6 +117,11 @@
         if (minRule) limits.push(`(not (and (>= no${j}_${k} 3) (< ni${j}_${k} no${j}_${k}) (>= ${nms} 2)))`);
         L.push(`(assert (or ${room} (= ni${j}_${k} 0) (and ${fits} (or (<= no${j}_${k} 1) (and ${limits.join(" ")}))))) ; group ${k}`);
       }
+      TP[j].forEach((t, x) => {
+        const tin = sum(others.map((p) => `(ite (and (= d${p.i} ${j}) (= h${p.i} ${G + x})) ${p.s} 0)`));
+        const cap = E.lineVal(t.line);
+        L.push(`(assert (or ${room} (= ${tin} 0) (and (<= ${tin} (ite ${ap1} ${t.amount} ${t.amount + 250000}))${cap ? ` (<= afterA${j} ${cap})` : ""}))) ; exception from ${t.from.replace(/[;\n]/g, " ")}`);
+      });
       const line = E.hardCapLine(team);
       // like the engine, the hard cap binds teams that take part: one already over its line
       // (stale books) must not make every deal impossible for the others

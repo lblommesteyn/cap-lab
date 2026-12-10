@@ -74,6 +74,7 @@
   hit.addEventListener("pointerleave", hideTip);
   setOut(20e6);
   const nRestrict = Object.keys((window.RULES || {}).restrict || {}).length, nHard = Object.keys((window.RULES || {}).hardCaps || {}).length;
+  const RU = window.RULES, tpeN = RU.tpe ? Object.values(RU.tpe).reduce((a, x) => a + x.length, 0) : null;
   $("#hRules").innerHTML = [
     `<b>Cap room.</b> A team that ends the trade under the cap (${M(S.cap)}) can absorb salary without matching. Almost nobody has room in December, which is why salary dumps are hard.`,
     `<b>Second apron.</b> A team that would end a trade above ${M(S.apron2)} can't combine two or more salaries in it. What counts is salary after the trade, so a team just over the line can still combine salaries in a deal that takes it under (it's then hard-capped there).`,
@@ -81,6 +82,10 @@
     `<b>Minimum contracts.</b> Until Dec 15 (and again after the deadline), a team combining three or more salaries for fewer players can include only one minimum contract among them.`,
     `<b>Trade dates.</b> ${nRestrict} players can't be traded yet, mostly free agents signed this summer (eligible Dec 15) and re-signings with a big raise (Jan 15). After the Feb 11 deadline, a team can trade again once its season ends, but not players in the last year of their contract.`,
     `<b>Hard caps.</b> ${nHard} teams may not go over an apron at all this season. Trades almost never break this, because crossing the 1st apron already triggers the stricter matching rule.`,
+    `<b>Trades that set a hard cap.</b> Taking back more than 100% of the salary sent, or using a traded player exception from last season, hard-caps a team at the 1st apron. Combining salaries or sending cash hard-caps it at the 2nd. The trade is still legal; Cap Lab shows it as a warning.`,
+    `<b>Traded player exceptions.</b> ${tpeN == null ? "Exception data is unavailable." : `${tpeN} existing exceptions (as of ${E.niceDate(RU.tpeMeta.asOf)}).`} A team can absorb a player into one if his salary fits (plus $250K below the 1st apron). Two exceptions can't be combined.`,
+    `<b>Cash.</b> A team can send up to ${M(S.cashLimit)} in trades this season and receive up to ${M(S.cashLimit)}, counted separately. A team above the 2nd apron after the trade can't send any.`,
+    `<b>Roster size.</b> 15 standard contracts at most (21 players before opening night). A trade that goes over needs a waiver; one that drops a team below 14 gives it two weeks to sign players. Both are warnings.`,
   ].map((x) => `<li>${x}</li>`).join("");
 
   /* ---------- the lines: every team's payroll ---------- */
@@ -156,9 +161,10 @@
 
   /* ---------- limits + data ---------- */
   $("#hLimits").innerHTML = [
-    `<b>No draft picks or cash.</b> Real deals often balance value with picks. Cap Lab can't yet, so dumps show who <i>could</i> take a contract, not who would.`,
+    `<b>No draft picks.</b> Real deals often balance value with picks. Cap Lab can't yet, so dumps show who <i>could</i> take a contract, not who would. Cash can be added in the Trade Machine.`,
     `<b>Value is this season only.</b> No premium for youth, contract value or playoff impact beyond the flags above.`,
-    `<b>No roster limits or trade exceptions.</b> A search can leave a team above 15 players, and traded player exceptions aren't used.`,
+    `<b>Roster limits are warnings.</b> A search can leave a team above 15 players; the deal then needs a waiver. Two-way contracts aren't counted.`,
+    `<b>Not modeled:</b> sign-and-trades, base-year compensation, and new exceptions a trade creates. The poison pill on rookie scale extensions is flagged, not enforced.`,
     `<b>No-trade clauses and player consent</b> aren't modeled.`,
     `<b>The multi-team solver can't run inside some in-app browsers</b> (X, Instagram). Open the page in Safari or Chrome; everything else works anywhere.`,
     `<b>Snapshots.</b> Payrolls, restrictions and hard caps are as of the dates below and can drift as teams make moves.`,
@@ -168,6 +174,7 @@
     `Official cap totals and dead money: Spotrac`,
     `Trade restrictions and repeat taxpayers: <a href="https://www.hoopsrumors.com/">Hoops Rumors</a>`,
     `Hard caps: JJNBA hard-cap tracker (Dec 7, 2026)`,
+    `Traded player exceptions and cash sent or received: <a href="https://hoopsrumors.com/2012/02/outstanding-trade-exceptions.html">Hoops Rumors trackers</a>`,
     `Player value: Cap Lab APM from this season's play-by-play, plus <a href="https://www.basketball-reference.com/leagues/NBA_2027_advanced.html">Basketball-Reference BPM</a>${meta ? ` (built ${E.niceDate(meta.through)})` : ""}`,
     `Solver: <a href="https://github.com/Z3Prover/z3">z3</a> compiled to WebAssembly. Headshots: NBA.`,
     `The rules are also formalised in Lean 4, with machine-checked proofs: <a href="lean.html?ref=how">github.com/lblommesteyn/cap-lab-lean</a>`,
