@@ -148,7 +148,9 @@
      value. Each later season: (rating + 2) x (minutes per game / 48) x 2.7, a full 82 games, with
      minutes held at this season's and the rating moved by a simple aging curve (a Cap Lab
      assumption, not fitted): +0.6 a year through age 23, +0.3 to 26, flat 27-28, -0.4 to 31,
-     -0.8 from 32. Option years count as played. Floored at zero (a replacement player). */
+     -0.8 from 32. Each later season is scaled by the player's availability (the share of games
+     he's projected to play, as this season's value uses; 0.85 when unknown), so a full 82 games
+     is never assumed. Option years count as played. Floored at zero (a replacement player). */
   const ageStep = (a) => (a <= 23 ? 0.6 : a <= 26 ? 0.3 : a <= 28 ? 0 : a <= 31 ? -0.4 : -0.8);
   function longTerm(p, team) {
     const nY = p.yrs ? p.yrs.length : 1, mpg = F.mpg[(team || p.team) + "|" + p.player];
@@ -156,9 +158,10 @@
     const left = F.left[team || p.team] ?? 82;
     const wins = [], pay = [];
     let r = p.r;
+    const avail = typeof p.a === "number" ? p.a : 0.85;
     for (let i = 0; i < nY; i++) {
       if (i > 0 && known) r += ageStep((p.age || 27) + i - 1);
-      wins.push(i === 0 ? E.valOf(p) : known ? Math.max(0, (r + 2) * (mpg / 48) * 2.7) : 0);
+      wins.push(i === 0 ? E.valOf(p) : known ? Math.max(0, (r + 2) * (mpg / 48) * 2.7) * avail : 0);
       pay.push(i === 0 ? salAt(p, 0) * left / 82 : salAt(p, i));
     }
     const total = wins.reduce((a, x) => a + x, 0), owed = pay.reduce((a, x) => a + x, 0);

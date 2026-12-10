@@ -127,5 +127,18 @@ check("share verdict == engine verdict with picks and cash", S.verdict(stPk).leg
 const notHeld = PE && window.PICKS.picks.find((s) => s.holder !== "ATL" && s.orig !== "ATL" && s.kind === "own" && s.r === 1);
 const stBad = notHeld && { ...stPk, picks: { [`${notHeld.y}-1-${notHeld.orig}`]: { from: "ATL", to: "BKN" } }, cash: undefined };
 check("a pick the sender doesn't hold makes the shared verdict illegal", !!stBad && S.verdict(stBad).legal === false && E.validateTrade(sidesOf(stBad)).legal === false);
+// picks and cash a team receives are on the card and in the post, not only in the link
+{
+  const cade = R.DET.find((p) => p.player === "Cade Cunningham"), iq = R.TOR.find((p) => p.player === "Immanuel Quickley"), jp = R.TOR.find((p) => p.player === "Jakob Poeltl");
+  const st = { teams: ["DET", "TOR"], send: { "DET|Cade Cunningham": "TOR", "TOR|Immanuel Quickley": "DET", "TOR|Jakob Poeltl": "DET" },
+    picks: { "2028-1-TOR": { from: "TOR", to: "DET", prot: { top: 10, conv: "none" } } }, cash: { TOR: { amt: 2000000, to: "DET" } } };
+  const det = S.sides(st).find((x) => x.team === "DET");
+  check("DET's side lists the pick with its protection", det.extras.some((e) => e.label === "2028 TOR 1st" && /top-10 protected/.test(e.sub)));
+  check("DET's side lists the cash", det.extras.some((e) => e.label === "$2.0M cash" && /from TOR/.test(e.sub)));
+  check("the post text names the pick", /DET gets .*2028 TOR 1st/.test(S.summary(st)));
+  check("a pick-only team still gets a column", S.sides({ teams: ["DET", "TOR"], send: { "TOR|Jakob Poeltl": "DET" }, picks: { "2029-2-DET": { from: "DET", to: "TOR" } } }).some((x) => x.team === "TOR" && x.extras.length === 1));
+  check("the round trip keeps them", JSON.stringify(S.decode(S.encode(st)).st.picks) === JSON.stringify(st.picks));
+}
+
 console.log(`share: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

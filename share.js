@@ -2,7 +2,7 @@
    pre-filled post on X, and each team's salary change in future seasons.
    A trade is the Trade Machine's state: { teams: [abbr], send: { "TEAM|Player": destAbbr },
    picks?: { "2028-1-ATL": { from, to, prot? } }, cash?: { TEAM: { amt, to } } }. The card and
-   the future table show players only; picks and cash ride along in the link and the verdict. */
+   the card and the post text list picks and cash with the players; the future table is salaries only. */
 (function () {
   const E = () => window.ENG, R = () => window.ROSTERS;
   const SEASON0 = 2026, NSEASONS = 6;
@@ -68,8 +68,27 @@
         if (to === t) gets.push({ team: from, ...p });
         if (from === t) sends.push({ team: from, ...p, to });
       }
-      return { team: t, gets, sends };
-    }).filter((s) => s.gets.length || s.sends.length);
+      return { team: t, gets, sends, extras: extrasFor(st, t) };
+    }).filter((s) => s.gets.length || s.sends.length || s.extras.length);
+  }
+  /* picks and cash a team receives, labelled for the card and the post: "2028 TOR 1st" + "top-10 protected · from TOR" */
+  // protection wording comes from picks.js, exactly as the Trade Machine shows it
+  const protWords = (ref) => {
+    const PE = window.PICKS_ENG;
+    try { if (PE) return PE.protText(PE.protOf(ref, PE.slot(ref))); } catch (e) {}
+    return ref.prot ? `top-${ref.prot.top} protected` : "";
+  };
+  function extrasFor(st, t) {
+    const out = [];
+    for (const [key, v] of Object.entries(st.picks || {})) {
+      if (v.to !== t) continue;
+      const [y, r, orig] = key.split("-");
+      const ref = v.prot ? { y: +y, r: +r, orig, prot: v.prot } : { y: +y, r: +r, orig };
+      out.push({ kind: "pick", label: `${y} ${orig} ${+r === 1 ? "1st" : "2nd"}`, sub: [protWords(ref), `from ${v.from}`].filter(Boolean).join(" · ") });
+    }
+    for (const [from, c] of Object.entries(st.cash || {}))
+      if (c && c.to === t && c.amt > 0) out.push({ kind: "cash", label: `$${(c.amt / 1e6).toFixed(1)}M cash`, sub: `from ${from}` });
+    return out;
   }
   /* picks and cash in the Trade Machine's shape, so the verdict here matches the Trade Machine's */
   const pkRefs = (st, t, dir) => Object.entries(st.picks || {}).filter(([, v]) => v[dir] === t).map(([key, v]) => {
@@ -125,7 +144,7 @@
   /* ---------- text for a post ---------- */
   function summary(st) {
     const s = sides(st), v = verdict(st);
-    const lines = s.filter((x) => x.gets.length).map((x) => `${x.team} gets ${x.gets.map((p) => p.player).join(", ")}`);
+    const lines = s.filter((x) => x.gets.length || x.extras.length).map((x) => `${x.team} gets ${[...x.gets.map((p) => p.player), ...x.extras.map((e) => e.label)].join(", ")}`);
     const tail = v.legal ? "Legal under the 2026-27 CBA." : "Not legal yet under the 2026-27 CBA.";
     let txt = lines.join("\n") + "\n\n" + tail + " Checked on Cap Lab:";
     // X counts any link as 23 characters; keep the post under 280
@@ -151,18 +170,26 @@
     g.fillStyle = v.legal ? "#17a673" : "#e0483e"; roundRect(g, W - 56 - bw, 46, bw, 40, 20); g.fill();
     g.fillStyle = "#fff"; g.fillText(badge, W - 56 - bw + 18, 73);
     // team columns: who each team gets, then its salary change in every season the deal touches
-    const cols = s.filter((x) => x.gets.length || x.sends.length), gap = 20, small = cols.length >= 4;
+    const cols = s.filter((x) => x.gets.length || x.sends.length || x.extras.length), gap = 20, small = cols.length >= 4;
+    const items = (x) => [...x.gets, ...x.extras];
     const cw = (W - 112 - gap * (cols.length - 1)) / Math.max(1, cols.length);
     const last = lastSeason(fut), seasons = Array.from({ length: last + 1 }, (_, i) => i);
-    const maxRows = 4, rowsUsed = Math.min(maxRows, Math.max(1, ...cols.map((x) => x.gets.length)));
-    const listH = 70 + rowsUsed * 60 + (cols.some((x) => x.gets.length > maxRows) ? 26 : 0);
+    const maxRows = 4, rowsUsed = Math.min(maxRows, Math.max(1, ...cols.map((x) => items(x).length)));
+    const listH = 70 + rowsUsed * 60 + (cols.some((x) => items(x).length > maxRows) ? 26 : 0);
     const futH = 40 + seasons.length * 26, ch = Math.min(H - 116 - 120, listH + futH + 24), top = Math.round(110 + (H - 110 - 120 - ch) / 2);
     cols.forEach((x, i) => {
       const x0 = 56 + i * (cw + gap);
       g.fillStyle = "#fff"; roundRect(g, x0, top, cw, ch, 18); g.fill();
       g.fillStyle = "#1b1f2b"; g.font = F(800, 28); g.fillText(x.team + " gets", x0 + 24, top + 48);
       let y = top + 92;
-      x.gets.slice(0, maxRows).forEach((p) => {
+      items(x).slice(0, maxRows).forEach((p) => {
+        if (p.kind) {   // a pick or cash: a tag instead of initials, then its label and terms
+          g.fillStyle = p.kind === "pick" ? "#fff4e5" : "#e8f6ef"; g.beginPath(); g.arc(x0 + 44, y - 8, 20, 0, Math.PI * 2); g.fill();
+          g.fillStyle = p.kind === "pick" ? "#c2410c" : "#17a673"; g.font = F(800, 13); g.textAlign = "center"; g.fillText(p.kind === "pick" ? "PICK" : "$", x0 + 44, y - 3); g.textAlign = "left";
+          g.fillStyle = "#1b1f2b"; g.font = F(700, small ? 18 : 21); g.fillText(fit(g, p.label, cw - 96), x0 + 76, y - 6);
+          g.fillStyle = "#6b7180"; g.font = F(500, small ? 14 : 16); g.fillText(fit(g, p.sub, cw - 96), x0 + 76, y + 16);
+          y += 60; return;
+        }
         g.fillStyle = "#edf1fe"; g.beginPath(); g.arc(x0 + 44, y - 8, 20, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#3d63d9"; g.font = F(700, 15); g.textAlign = "center"; g.fillText(E().initials(p.player), x0 + 44, y - 3); g.textAlign = "left";
         g.fillStyle = "#1b1f2b"; g.font = F(700, small ? 18 : 21); g.fillText(fit(g, p.player, cw - 96), x0 + 76, y - 6);
@@ -171,8 +198,8 @@
         g.fillText(fit(g, small ? `${E().fmtM(p.salary)} · ${n === 1 ? "expiring" : n + " yrs"}` : `${E().fmtM(p.salary)} · ${n === 1 ? "expiring" : n + " yrs left"} · from ${p.team}`, cw - 96), x0 + 76, y + 16);
         y += 60;
       });
-      if (x.gets.length > maxRows) { g.fillStyle = "#6b7180"; g.font = F(600, 17); g.fillText(`+ ${x.gets.length - maxRows} more`, x0 + 76, y - 12); }
-      if (!x.gets.length) { g.fillStyle = "#9ba1ad"; g.font = F(500, 18); g.fillText("nobody back (salary dump)", x0 + 24, y - 6); }
+      if (items(x).length > maxRows) { g.fillStyle = "#6b7180"; g.font = F(600, 17); g.fillText(`+ ${items(x).length - maxRows} more`, x0 + 76, y - 12); }
+      if (!items(x).length) { g.fillStyle = "#9ba1ad"; g.font = F(500, 18); g.fillText("nobody back (salary dump)", x0 + 24, y - 6); }
       // salary change by season
       const f = fut.find((r) => r.team === x.team), fy = top + listH;
       g.fillStyle = "#f4f5f8"; roundRect(g, x0 + 16, fy, cw - 32, futH, 12); g.fill();

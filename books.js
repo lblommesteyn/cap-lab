@@ -41,10 +41,10 @@
         return h ? `<td class="num hold" title="Estimated cap hold">hold ${M(h.amt)}</td>` : `<td class="num dim">--</td>`;
       }).join("");
       return `<tr><td class="nm">${esc(p.player)}<small>${p.age ? "age " + p.age : ""}</small></td>${cells}
-        <td class="num">${lt.known ? lt.total.toFixed(1) + "W" : "--"}</td><td class="num">${lt.perWin ? M(lt.perWin) : "--"}</td></tr>`;
+        <td class="num" title="${lt.known ? `${lt.years} season${lt.years > 1 ? "s" : ""}: ${lt.wins.map((w) => w.toFixed(1)).join(", ")}` : ""}">${lt.known ? lt.total.toFixed(1) + "W" : "--"}${lt.known ? `<small> ${lt.years} yr${lt.years > 1 ? "s" : ""}</small>` : ""}</td><td class="num">${lt.perWin ? M(lt.perWin) : "--"}</td></tr>`;
     }).join("");
     const dead = (window.FUTURE.dead[team] || []).map((d) => `<tr class="dead"><td class="nm">${esc(d.player)}<small>dead money</small></td>${bs.map((b) => `<td class="num">${b.i && d.yrs[b.i] ? M(d.yrs[b.i]) : "--"}</td>`).join("")}<td></td><td></td></tr>`).join("");
-    return `<table class="bk-t bk-p"><thead><tr><th>Player</th>${bs.map((b) => `<th class="num">${b.season}</th>`).join("")}<th class="num" title="Wins above replacement over the rest of the contract">Contract wins</th><th class="num">$ per win</th></tr></thead>
+    return `<table class="bk-t bk-p"><thead><tr><th>Player</th>${bs.map((b) => `<th class="num">${b.season}</th>`).join("")}<th class="num" title="Wins above replacement over every remaining contract year, including years past the columns shown">Contract wins</th><th class="num">$ per win</th></tr></thead>
       <tbody>${rows}${dead}</tbody></table>
       <div class="bk-key"><span><i class="po"></i>player option (or later year)</span><span><i class="to"></i>team option (or later year)</span><span><i class="hold"></i>estimated cap hold</span></div>`;
   }

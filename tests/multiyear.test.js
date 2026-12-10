@@ -111,7 +111,13 @@ check("one-year contract: long-term = rest of season", near(MY.longTerm(conley).
 check("long-term covers every contract year", lt.wins.length === tatum.yrs.length && near(lt.wins[0], E.valOf(tatum), 1e-9));
 check("aging curve: growth young, flat at 27-28, decline after", MY.ageStep(22) > 0 && MY.ageStep(27) === 0 && MY.ageStep(30) < 0 && MY.ageStep(34) < MY.ageStep(30));
 const mpg = F.mpg["BOS|" + tatum.player];
-check("year 2 wins = (rating + aging + 2) x mpg/48 x 2.7", near(lt.wins[1], Math.max(0, (tatum.r + MY.ageStep(tatum.age) + 2) * (mpg / 48) * 2.7), 1e-9));
+check("year 2 wins = (rating + aging + 2) x mpg/48 x 2.7 x availability", near(lt.wins[1], Math.max(0, (tatum.r + MY.ageStep(tatum.age) + 2) * (mpg / 48) * 2.7) * (typeof tatum.a === "number" ? tatum.a : 0.85), 1e-9));
+// later seasons never assume all 82 games: across the league they stay near a realistic total
+{
+  let y2 = 0, n2 = 0;
+  for (const [t, ps] of Object.entries(R)) for (const p of ps) { const x = MY.longTerm(p, t); if (x.wins.length > 1) { y2 += x.wins[1]; n2++; } }
+  check(`next season's wins for players under contract stay under ~2.5 per player (${(y2 / n2).toFixed(2)})`, y2 / n2 < 2.5);
+}
 check("salary owed: this season prorated by games left", near(lt.pay[0], tatum.salary * F.left.BOS / 82) && near(lt.owed - lt.pay[0], tatum.yrs.slice(1).reduce((a, x) => a + x, 0)));
 check("player without minutes: unknown, not invented", (() => { const p = Object.values(R).flat().find((x) => typeof x.r !== "number" && x.yrs.length > 1); return !p || (MY.longTerm(p, Object.keys(R).find((t) => R[t].includes(p))).known === false); })());
 const ltd = MY.ltDeltas([{ team: "ATL", gets: [mann, demin, wolf], sends: [jj] }, { team: "BKN", gets: [jj], sends: [mann, demin, wolf] }]);
