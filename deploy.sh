@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 # one test per line: under set -e a failure inside an && chain does NOT stop the script
 node tests/engine.test.js
 node tests/share.test.js
+node tests/payroll.test.js
 node tests/differential.test.js 5000
 node tests/z3-agree.test.js 100
 node tests/optimizer.test.js 24

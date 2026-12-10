@@ -4,11 +4,14 @@
 
 Inputs (sources/):
   rosters_2026_27.json        Basketball-Reference contracts (per-player salary)
-  cap_adjustments_2026_27.json official cap salary + dead money (Spotrac)
+  contracts_full_2026_27.json  Basketball-Reference contracts: Team Salary is rebuilt from these + dead money
+  waived_2026-27.json          waived-player overrides + dead money that is on no contract page
+  cap_adjustments_2026_27.json Spotrac cap-total snapshot (fallback + comparison only)
+  signings_2026_27.json        this season's signings (mid-season minimums, hard-cap check)
   nba_ids.json                 NBA person ids (name, team, id) for headshots
   value_*.json                 player value: in-house APM (court-live play-by-play) + Basketball-Reference BPM
   nba_stats_2025-26.csv        fallback NBA person ids for headshots
-  rules_2026-27.json           hard caps + per-player trade restrictions
+  rules_2026-27.json           hard caps (with sources) + per-player trade restrictions + season-end dates
 """
 import csv, glob, json, os, re, unicodedata
 
@@ -25,7 +28,8 @@ def norm(s):
 
 
 ros = json.load(open(os.path.join(SRC, "rosters_2026_27.json")))["teams"]
-adj = json.load(open(os.path.join(SRC, "cap_adjustments_2026_27.json")))["adjustments"]
+adj_src = json.load(open(os.path.join(SRC, "cap_adjustments_2026_27.json")))
+adj = adj_src["adjustments"]           # Spotrac snapshot: fallback + comparison only
 rules = json.load(open(os.path.join(SRC, "rules_2026-27.json")))
 dun = json.load(open(os.path.join(SRC, "nba_ids.json")))     # NBA person ids only (headshots)
 
@@ -63,7 +67,8 @@ for r in rows[1:]:
 # full contracts (age, future years, options, draft slot) from Basketball-Reference
 import glob as _g
 _cf = sorted(_g.glob(os.path.join(SRC, "contracts_full_*.json")))
-contracts = json.load(open(_cf[-1], encoding="utf-8"))["teams"] if _cf else {}
+_cf_doc = json.load(open(_cf[-1], encoding="utf-8")) if _cf else {}
+contracts = _cf_doc.get("teams", {})
 con_by = {(t, norm(c["player"])): c for t, cs in contracts.items() for c in cs}
 OPTC = {"player": "P", "team": "T", "eto": "E"}
 MIN_SCALE = list(rules["minimum_scale"]["by_years_of_service"].values())
@@ -94,6 +99,19 @@ for o in waived_cfg["overrides"]:
 for t, cs in contracts.items():
     for c in cs:
         if c.get("waived"): dead.setdefault((t, norm(c["player"])), "waived or stretched (Basketball-Reference)")
+# waived and re-signed by the same team: one Basketball-Reference row holds both amounts; the dead part comes off his salary
+split_amt = {(e["team"], norm(e["player"])): e["dead"] for e in waived_cfg.get("split", [])}
+for (t, n), d in split_amt.items():   # stop if Basketball-Reference has already split or moved the row
+    c = con_by.get((t, n))
+    assert c and c["years"] and c["years"][0] - d >= MIN_SCALE[0], \
+        f"split entry {t} {n}: contract row {c and c['years'][:1]} cannot hold ${d:,.0f} dead; update waived_2026-27.json split"
+# one-year veteran minimum (CBA minimum-salary rules; Hoops Rumors minimum-salary explainer): a player with 3+ years of service on a one-year minimum
+# contract counts at the 2-year minimum; the league pays him the rest. Basketball-Reference shows
+# his full salary. One-year row at a 3+ year scale value, signed in the off-season (not multi-year).
+_offseason = {i for o in _sg if "2026-06-30" <= o["date"] < "2026-10-20" and not re.search(r"multi-year|two-way|10-day|extension", o["text"]) for i in o["bbref"][:1]}
+vet_min = {(t, norm(c["player"])): MIN_SCALE[2] for t, cs in contracts.items() for c in cs
+           if not c.get("waived") and c["years"] and not any(c["years"][1:]) and c.get("bbref") in _offseason
+           and c.get("bbref") not in MIDSEASON and any(abs(c["years"][0] - v) <= 1 for v in MIN_SCALE[3:])}
 unresolved = [n for n, ts in listed.items() if len(ts) > 1 and not any((t, n) in dead for t in ts)]
 
 teams, no_value = {}, []
@@ -103,7 +121,7 @@ for t, ps in ros.items():
         n = norm(p["player"])
         if (t, n) in dead: continue          # dead money, not a tradable player
         d = by_team_name.get((t, n)) or (by_name.get(n, [None])[0] if len(by_name.get(n, [])) == 1 else None)
-        rec = {"player": p["player"], "salary": p["salary"]}
+        rec = {"player": p["player"], "salary": vet_min.get((t, n), p["salary"] - split_amt.get((t, n), 0))}
         pid = (d and d.get("pid")) or ids.get(n)
         if pid: rec["id"] = int(pid)
         b = bpm_n.get(n) if n in bpm_n and bpm_n[n]["team"].endswith("TM") else (bpm_tn.get((t, n)) or bpm_n.get(n))
@@ -123,6 +141,7 @@ for t, ps in ros.items():
         c = con_by.get((t, n))
         if c:
             yrs = list(c["years"])
+            if yrs: yrs[0] = vet_min.get((t, n), yrs[0] - split_amt.get((t, n), 0))
             while yrs and not yrs[-1]: yrs.pop()
             if c.get("age") is not None: rec["age"] = c["age"]
             rec["yrs"] = [round(y) for y in yrs]                  # salary per season from 2026-27
@@ -154,16 +173,110 @@ for r in rules["restrictions"]:
     else:
         unmatched.append(f"{r['team']} {r['player']}")
 
+# ---- Team Salary, rebuilt from our own contract rows ---------------------------------------
+# Team Salary (CBA Art. VII 1(a), 2(a)) in season = this season's Salary of every player under
+# contract (two-way contracts don't count, 2(a)(1), and Basketball-Reference leaves them out)
+# + amounts still owed to waived players, including stretched ones (2(a)(4), 7(k)): the italic
+# Basketball-Reference rows, players listed on two teams that we put on the waiving team (see
+# `dead` above), the few charges that are on no contract page (waived_2026-27.json dead_money,
+# each with a source), and the dead part of a waived-then-re-signed player's row (split). A one-year
+# veteran minimum counts at the 2-year minimum (vet_min above). Not included: cap holds (none matter in season for an over-cap team),
+# incomplete-roster charges, set-off when a waived player signs elsewhere (7(e); his old team's
+# charge falls by half the excess over the minimum), and incentive adjustments. The Spotrac
+# snapshot (cap_adjustments_2026_27.json) is a fallback for a team with no contract rows.
+extra_dead = waived_cfg.get("dead_money", [])
+for e in extra_dead:
+    assert (e["team"], norm(e["player"])) not in con_by, f"dead_money entry double counts a contract row: {e}"
+
+
+def rebuild_payroll():
+    out, rows = {}, []
+    for t in sorted(set(ros) | set(adj)):
+        cs = contracts.get(t) or []
+        snap = adj.get(t, {})
+        if not cs:                                 # no contract rows (a broken fetch): Spotrac snapshot, flagged in the UI
+            out[t] = {"official_salary": snap.get("official_salary", 0), "dead_money": snap.get("dead_money", 0), "src": "snapshot"}
+            rows.append((t, None, None, snap.get("official_salary")))
+            continue
+        dead_amt = sum(vet_min.get((t, norm(c["player"])), c["years"][0]) for c in cs if (t, norm(c["player"])) in dead)
+        dead_amt += sum(e["amount"] for e in extra_dead if e["team"] == t) + sum(v for (st, _), v in split_amt.items() if st == t)
+        total = sum(vet_min.get((t, norm(c["player"])), c["years"][0]) for c in cs) + sum(e["amount"] for e in extra_dead if e["team"] == t)
+        rec = {"official_salary": round(total), "dead_money": round(dead_amt), "src": "contracts"}
+        if snap.get("official_salary"): rec["snap"] = round(snap["official_salary"])
+        out[t] = rec
+        rows.append((t, total, dead_amt, snap.get("official_salary")))
+    return out, rows
+
+
+adj_built, payroll_rows = rebuild_payroll()
+
+# ---- hard caps: is anyone missing from the manual list? --------------------------------------
+# The list in rules_2026-27.json comes from the Hoops Rumors tracker. Our signings data doesn't
+# say which exception was used, so this only flags likely triggers to check by hand (not an error):
+# a new player (other 2025-26 team) signed in the off-season at exactly the bi-annual amount, or
+# above the taxpayer MLE and up to the non-taxpayer MLE, by a team that is over the cap without him
+# (so not cap room). Sign-and-trades, expanded TPEs and aggregation can't be seen in signings.
+BAE, MLE_TAX, MLE_NON, CAP = 5477000, 6064000, 15044000, 164961000
+TEAM_NAMES = {"Atlanta Hawks": "ATL", "Boston Celtics": "BOS", "Brooklyn Nets": "BKN", "Charlotte Hornets": "CHA",
+    "Chicago Bulls": "CHI", "Cleveland Cavaliers": "CLE", "Dallas Mavericks": "DAL", "Denver Nuggets": "DEN",
+    "Detroit Pistons": "DET", "Golden State Warriors": "GSW", "Houston Rockets": "HOU", "Indiana Pacers": "IND",
+    "Los Angeles Clippers": "LAC", "Los Angeles Lakers": "LAL", "Memphis Grizzlies": "MEM", "Miami Heat": "MIA",
+    "Milwaukee Bucks": "MIL", "Minnesota Timberwolves": "MIN", "New Orleans Pelicans": "NOP", "New York Knicks": "NYK",
+    "Oklahoma City Thunder": "OKC", "Orlando Magic": "ORL", "Philadelphia 76ers": "PHI", "Phoenix Suns": "PHX",
+    "Portland Trail Blazers": "POR", "Sacramento Kings": "SAC", "San Antonio Spurs": "SAS", "Toronto Raptors": "TOR",
+    "Utah Jazz": "UTA", "Washington Wizards": "WAS"}
+
+
+def implied_hard_caps():
+    prev = {}                                              # 2025-26 team by name, from the stats table
+    for r in rows[1:]:
+        if len(r) > max(pi, ni) + 1: prev[norm(r[ni])] = r[ni + 1]
+    by_bb = {c.get("bbref"): (t, c) for t, cs in contracts.items() for c in cs}
+    hits = {}
+    for o in _sg:
+        m = re.match(r"The (.+?) signed", o["text"])
+        team = TEAM_NAMES.get(m.group(1)) if m else None
+        if not team or o["date"] >= "2026-10-20" or re.search(r"two-way|10-day|Exhibit 10|extension", o["text"]): continue
+        tc = by_bb.get((o["bbref"] or [None])[0])
+        if not tc or tc[0] != team or tc[1].get("waived") or (tc[1].get("draft") or {}).get("year") == 2026: continue
+        c = tc[1]; sal = c["years"][0]; n = norm(c["player"])
+        if prev.get(n) == team: continue                   # re-signed his own player (Bird rights): no trigger
+        if adj_built[team]["official_salary"] - sal < CAP: continue   # likely signed with cap room
+        if abs(sal - BAE) <= 1: why = "bi-annual amount"
+        elif MLE_TAX < sal <= MLE_NON: why = "above the taxpayer MLE (non-taxpayer MLE?)"
+        else: continue
+        hits.setdefault(team, []).append(f"{c['player']} ${sal:,.0f} ({why}, {o['date']})")
+    return hits
+
+
+hard_cap_flags = {t: h for t, h in implied_hard_caps().items() if t not in rules["hard_caps"]}
+for t in rules["hard_caps"]:
+    e = rules.get("hard_cap_entries", {}).get(t)
+    assert e and e["line"] == rules["hard_caps"][t] and e.get("source") and e.get("checked"), f"hard cap {t} needs a source entry"
+
+# ---- season-end dates (RULES.seasonOver) ----------------------------------------------------
+# After the deadline a team may trade again from the day after its season ends. Dates go in
+# rules_2026-27.json season_over; until then the engine assumes after the Finals for everyone.
+season_over = rules.get("season_over", {})
+for t, d in season_over.items():
+    assert t in ros and re.fullmatch(r"2027-0[4-6]-\d\d", d), f"season_over {t}: {d}"
+assert not season_over or rules.get("season_over_source"), "season_over dates need season_over_source"
+
 js = "// Auto-generated by tools/build_data.py. Do not edit by hand.\n"
 js += "window.ROSTERS=%s;\n" % json.dumps(teams, separators=(",", ":"))
-js += "window.ADJ=%s;\n" % json.dumps(adj, separators=(",", ":"))
+js += "window.ADJ=%s;\n" % json.dumps(adj_built, separators=(",", ":"))
 js += "window.RULES=%s;\n" % json.dumps({"hardCaps": rules["hard_caps"], "taxpayerMLE": rules.get("taxpayer_mle", []), "restrict": restrict,
                                           "sources": rules["sources"], "asOf": rules["as_of"],
-                                          "repeaters": rules["repeaters"], "tax": rules["tax"]}, separators=(",", ":"))
+                                          "repeaters": rules["repeaters"], "tax": rules["tax"],
+                                          "hardCapWhy": {t: e["why"] for t, e in rules.get("hard_cap_entries", {}).items()},
+                                          **({"seasonOver": season_over} if season_over else {})}, separators=(",", ":"))
 js += "window.DATA_META=%s;\n" % json.dumps({
     "season": "2026-27",
     "value": {"model": "Cap Lab APM + BPM", "through": val["built"], "file": os.path.basename(val_file),
-              "apm": val["apm_meta"]}})
+              "apm": val["apm_meta"]},
+    # no public source splits Apron Team Salary (2(e)(1): unlikely incentives in, likely out) from Team Salary
+    "payroll": {"method": "contracts + dead money", "contracts": _cf_doc.get("fetched"),
+                "snapshot": "Spotrac, Sept 10 (BKN, CHA, DET, SAC Dec 8)", "apronApprox": True}})
 open(OUT, "w").write(js)
 
 nplayers = sum(len(v) for v in teams.values())
@@ -172,7 +285,24 @@ print(f"players {nplayers} | with value {nplayers - len(no_value)} | with headsh
 print(f"waived contracts removed from rosters ({len(dead)}): " + "; ".join(f"{t} {n}" for (t, n) in dead) + (f" | UNRESOLVED duplicates: {unresolved}" if unresolved else ""))
 print(f"mid-season signings counted as minimum contracts ({len(midseason_min)}): {'; '.join(midseason_min)}")
 print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in p)} | no contract row ({len(no_contract)}): {'; '.join(no_contract[:12])}")
+print(f"one-year veteran minimums counted at the 2-year minimum ({len(vet_min)}): " + "; ".join(f"{t} {n} ${con_by[(t, n)]['years'][0]:,.0f}" for (t, n) in vet_min))
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
 if no_value: print(f"no value, no 2026-27 minutes ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
+refs = {}
+for r in adj_src.get("reference_totals", []):
+    refs.setdefault(r["team"], {})["fanspo" if "fanspo" in r["source"] else "spotrac_live"] = r
+print("Team Salary rebuilt from contracts + dead money, vs published totals ($M; snapshot = Spotrac Sept 10,")
+print("Spotrac Dec 8 for BKN CHA DET SAC; Fanspo checked Dec 9). '<- check' marks a gap over $5M to both.")
+print("  team  rebuilt   dead | snapshot   diff | fanspo  diff  dead")
+for t, tot, d, snap in payroll_rows:
+    if tot is None: print(f"  {t}   -- no contract rows, snapshot {snap/1e6:8.2f} used"); continue
+    sp = refs.get(t, {}).get("spotrac_live", {}).get("total") or snap
+    f = refs.get(t, {}).get("fanspo")
+    gaps = [abs(tot - x) for x in (sp, f and f["total"]) if x]
+    fs = f"{f['total']/1e6:7.2f} {(tot - f['total'])/1e6:+5.2f} {f['dead']/1e6:5.2f}" if f else ""
+    print(f"  {t}  {tot/1e6:7.2f} {d/1e6:6.2f} | {(sp or 0)/1e6:8.2f} {(tot - (sp or 0))/1e6:+6.2f} | {fs}" + ("  <- check" if gaps and min(gaps) > 5e6 else ""))
+if hard_cap_flags: print("possible hard-cap triggers for teams NOT in the hard-cap list (check by hand):", "; ".join(f"{t}: {', '.join(h)}" for t, h in hard_cap_flags.items()))
+else: print("hard caps: no signing implies a hard cap missing from the list")
+print(f"season-end dates: {len(season_over)} teams (default 2027-06-24 for the rest)")
 print(f"wrote {OUT} ({os.path.getsize(OUT)} bytes)")

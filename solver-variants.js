@@ -202,7 +202,7 @@ function viewA() {
 }
 function detail(t, res) {
   const after = (tm) => E.teamSalary(tm) - (tm === Q.acq ? t.outTot : targets().filter((p) => p.team === tm).reduce((a, p) => a + p.salary, 0)) + (tm === Q.acq ? res.totalIn : t.routing[tm].reduce((a, p) => a + p.salary, 0));
-  return `<div class="det-in">${Object.keys(t.delta).map((tm) => `<div><b>${tm}</b> payroll ${E.fmtM(E.teamSalary(tm))} → ${E.fmtM(after(tm))} <span class="vtier t-${E.tierOf(after(tm))}">${E.TIER_LABEL[E.tierOf(after(tm))]}</span></div>`).join("")}
+  return `<div class="det-in">${Object.keys(t.delta).map((tm) => `<div><b>${tm}</b> payroll ${E.fmtM(E.teamSalary(tm))} → ${E.fmtM(after(tm))} <span class="vtier t-${E.tierOf(after(tm))}" title="${E.APRON_NOTE}">${E.TIER_LABEL[E.tierOf(after(tm))]}</span></div>`).join("")}
     <a class="btn" href="${esc(SHARE.link(stOf(t)))}">Open in the Trade Machine</a>${SHARE.button(stOf(t), "solver-list")}</div>
     <div class="det-p">${t.outgoing.map((p) => prow(p, Q.acq, 24)).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}`;
 }
@@ -269,7 +269,7 @@ function viewC() {
         const after = E.teamSalary(tm) + gets.reduce((a, p) => a + p.salary, 0) - sends.reduce((a, p) => a + p.salary, 0);
         return `<div class="cd-team"><div class="cd-th"><b>${tm}</b>${dW(t.delta[tm])}</div>
           <div class="bc-l">gets</div>${gets.map((p) => prow(p, tm === Q.acq ? p.team : Q.acq, 34)).join("")}
-          <div class="cd-pay">Payroll ${E.fmtM(E.teamSalary(tm))} → <b>${E.fmtM(after)}</b> <span class="vtier t-${E.tierOf(after)}">${E.TIER_LABEL[E.tierOf(after)]}</span></div></div>`;
+          <div class="cd-pay">Payroll ${E.fmtM(E.teamSalary(tm))} → <b>${E.fmtM(after)}</b> <span class="vtier t-${E.tierOf(after)}" title="${E.APRON_NOTE}">${E.TIER_LABEL[E.tierOf(after)]}</span></div></div>`;
       }).join("")}</div>
       ${t.multi ? `<p class="muted">Routing: ${t.outgoing.map((p) => `${esc(p.player)} → ${d[p.player]}`).join(" · ")}</p>` : ""}
       ${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}<div class="cd-why"><b>Why it's legal.</b> Each team's incoming salary is within its matching limit, nobody crosses an apron or hard cap they can't, and every player sent is eligible today.</div><div class="shr-inline">${SHARE.button(stOf(t), "solver-detail", "Share this deal")}<a class="btn" href="${esc(SHARE.link(stOf(t)))}">Open in the Trade Machine</a></div>${SHARE.futureTable(stOf(t))}`;

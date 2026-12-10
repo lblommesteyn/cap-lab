@@ -1,6 +1,81 @@
 {
  "note": "Waived contracts still on a team's books (dead money). The player is listed on two teams' contract pages; he is tradable only by the team he plays for. Detected automatically from 2026-27 minutes; overrides below are for players without minutes yet.",
  "overrides": [
-  {"player": "Bradley Beal", "dead_team": "PHX", "plays_for": "LAC", "why": "bought out and stretched by Phoenix (2025), signed with the Clippers"}
+  {
+   "player": "Bradley Beal",
+   "dead_team": "PHX",
+   "plays_for": "LAC",
+   "why": "bought out and stretched by Phoenix (2025), signed with the Clippers"
+  }
+ ],
+ "dead_money_note": "Dead money that is not a row on any Basketball-Reference contract page (rare: most waived and stretched contracts appear there as italic rows and are counted from contracts_full). Each entry is a cap charge for 2026-27 with its public source and the date it was checked.",
+ "dead_money": [
+  {
+   "team": "CHI",
+   "player": "Kam Jones",
+   "amount": 1075459,
+   "why": "waived by Chicago before his 2026-27 salary was fully guaranteed; $1,075,459 guaranteed",
+   "source": "https://fanspo.com/nba/teams/x/5/cap-sheet (dead money row)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DAL",
+   "player": "Dwight Powell",
+   "amount": 1000000,
+   "why": "waived by Dallas",
+   "source": "https://fanspo.com/nba/teams/x/7/cap-sheet (dead money row)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DEN",
+   "player": "Jonas Valanciunas",
+   "amount": 666667,
+   "why": "waived by Denver (2026 off-season), $2M partial guarantee stretched over three seasons",
+   "source": "https://www.yardbarker.com/nba/articles/nuggets_to_use_stretch_provision_on_jonas_valanciunas/s1_14822_44226710; https://fanspo.com/nba/teams/x/8/cap-sheet (dead money row, $666,667)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "LAC",
+   "player": "Blake Wesley",
+   "amount": 140771,
+   "why": "waived by the Clippers",
+   "source": "https://fanspo.com/nba/teams/x/13/cap-sheet (dead money row)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "NYK",
+   "player": "Drew Eubanks",
+   "amount": 15000,
+   "why": "waived by New York (partial guarantee)",
+   "source": "https://fanspo.com/nba/teams/x/20/cap-sheet (dead money row)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "OKC",
+   "player": "Dalen Terry",
+   "amount": 105629,
+   "why": "waived by Oklahoma City (partial guarantee)",
+   "source": "https://fanspo.com/nba/teams/x/21/cap-sheet (dead money row)",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "SAC",
+   "player": "DeMar DeRozan",
+   "amount": 3333333,
+   "why": "waived and stretched by Sacramento (2026 off-season), $10M over three seasons",
+   "source": "https://fanspo.com/nba/teams/x/26/cap-sheet (dead money row)",
+   "checked": "2026-12-09"
+  }
+ ],
+ "split_note": "A player waived and re-signed by the same team shows on Basketball-Reference as one row with both amounts added. The dead part is dead money, not his tradable salary.",
+ "split": [
+  {
+   "team": "ORL",
+   "player": "Jonathan Isaac",
+   "dead": 8000000,
+   "why": "waived by Orlando in June 2026 ($8M guaranteed, not stretched), then re-signed for the minimum",
+   "source": "https://fanspo.com/nba/teams/x/22/cap-sheet (dead money row); https://www.yardbarker.com/nba/articles/magic_officially_cut_ties_with_veteran_forward/s1_17411_44003783",
+   "checked": "2026-12-09"
+  }
  ]
 }

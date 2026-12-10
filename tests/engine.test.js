@@ -112,6 +112,9 @@ for (const tm of ["PHX", "MIN"]) {
 // ---- second-apron aggregation is judged on salary AFTER the trade (CBA; Hoops Rumors glossary) ----
 {
   const gordon = T("DEN", "Aaron Gordon"), strawther = T("DEN", "Julian Strawther"), herro = T("MIA", "Tyler Herro");
+  // fixture: Denver $2M over the 2nd apron (its rebuilt Dec 2026 payroll is just under it)
+  const savedDEN = window.ADJ.DEN;
+  window.ADJ.DEN = { ...savedDEN, official_salary: E.S.apron2 + 2e6 };
   const before = E.teamSalary("DEN");
   check("DEN starts over the 2nd apron", before > E.S.apron2);
   // two DEN players out, less back: ends under the 2nd apron, so aggregating is allowed
@@ -130,6 +133,7 @@ for (const tm of ["PHX", "MIN"]) {
   check("fitsWithoutAggregation: 30+10 out, 25+9 in fits; 35 in does not",
     E.fitsWithoutAggregation([30, 10], [25, 9], (o) => o) && !E.fitsWithoutAggregation([30, 10], [35], (o) => o));
   check("Denver can get under the 1st apron by trade", E.enumerateUnder("DEN", "apron1", { maxOut: 3 }).trades.length > 0);
+  window.ADJ.DEN = savedDEN;
 }
 
 // ---- audit fixes (Dec 8): matching formula, $250K room cushion, minimum contracts, deadline ----
