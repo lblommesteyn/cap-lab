@@ -153,7 +153,8 @@ tr.on .box{background:var(--accent);border-color:var(--accent)}
 .pk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px 12px;font-size:12.5px}
 .pk-h{flex-basis:100%;font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em;font-weight:600;display:flex;gap:8px;align-items:center}
 .pk-dv{text-transform:none;letter-spacing:0;color:var(--mut);font-variant-numeric:tabular-nums}
-.pk-chip{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:3px 6px 3px 10px;font-size:12px}
+.pk-chip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border-radius:16px;padding:4px 6px 4px 10px;font-size:12px;max-width:100%;min-width:0}
+.pk-chip b{white-space:nowrap}.pk-chip select{max-width:100%}
 .pk-chip.out{background:#fdf0ee}.pk-chip.in{background:var(--accent-weak);padding-right:10px}
 .pk-chip small{color:var(--mut);font-variant-numeric:tabular-nums}
 .pk select{width:auto;padding:2px 6px;font-size:12px;border-radius:6px}
@@ -185,3 +186,5 @@ tr.on .box{background:var(--accent);border-color:var(--accent)}
 .pkt-odds{display:block;width:100%;height:30px;margin-top:8px}.pkt-odds rect{fill:#8fb0ff}.pkt-odds rect.kept{fill:#5b6170}
 .pkt-ax{display:flex;justify-content:space-between;font-size:10px;color:#7d8391}
 .pkt-st{margin-top:8px;padding-top:8px;border-top:1px solid #30364a;color:#c4c8d2}.pkt-st.on{color:#8fb0ff}.pkt-st.bad{color:#f19a8f}
+
+.bpks{grid-column:1/-1}.bpks .pks{margin:0}.bline .pk{grid-column:1/-1}

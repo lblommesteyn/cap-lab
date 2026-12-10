@@ -219,7 +219,7 @@ html.has-cl-nav .topbar,html.has-cl-nav .content{padding-left:var(--gut);padding
   .d-tile .me{display:none}
   /* results list cards: numbers left, verdict tag pinned right */
   .tmv .a-t tr[data-i]{grid-template-columns:auto auto auto 1fr;column-gap:16px}
-  .tmv .a-t tr[data-i] td:last-child{justify-self:end}
+  .tmv .a-t tr[data-i] td:last-child{grid-column:1/-1;justify-self:start;display:flex;gap:6px;flex-wrap:wrap}
   /* List view search card: team + package size side by side */
   .sv-a .aq{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;grid-template-areas:"t t" "l1 l2" "s1 s2"}
   .sv-a .aq>span.aq-w:nth-of-type(1){display:none}
@@ -244,4 +244,13 @@ html.has-cl-nav .topbar,html.has-cl-nav .content{padding-left:var(--gut);padding
   .bk-t td.nm small{display:none}
   .bk-t th small{display:none}
   .bk-t th,.bk-t td{padding-left:8px;padding-right:8px}
+}
+
+/* Trade Machine on phones: payroll gets its own row so "before -> after" never wraps */
+@media (max-width:760px){
+  .la-stats{grid-template-columns:1fr 1fr;row-gap:8px}
+  .la-stats>div:first-child{grid-column:1/-1}
+  .la-stats b{white-space:nowrap}
+  .pk-chip.in small{flex-basis:100%}
+  .pkt{width:min(280px,calc(100vw - 16px))}
 }

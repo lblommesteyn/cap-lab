@@ -336,7 +336,7 @@ function viewB(A) {
     const x = A.team[t];
     const chips = x.out.map((p) => `<span class="bchip">${av(p, 24)}<span>${esc(p.player)}<small>${E.fmtM(p.salary)} · ${pW(p)}</small></span>${destSel(p)}<button class="x" data-rm="${esc(k(t, p.player))}">×</button></span>`).join("")
       || `<span class="bnone">sends nobody yet</span>`;
-    return `<div class="bline"><div class="bteam">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}${pickStrip(t)}</div><div class="bverb">sends</div><div class="bchips">${chips}</div><div></div><div></div>${picksBlock(t, x)}</div>`;
+    return `<div class="bline"><div class="bteam">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div><div class="bverb">sends</div><div class="bchips">${chips}</div><div></div><div></div><div class="bpks">${pickStrip(t)}</div>${picksBlock(t, x)}</div>`;
   }).join("");
   const panel = ST.teams.map((t) => {
     const x = A.team[t];
