@@ -81,6 +81,9 @@ const incentivesUnknown = (abbr) => !!(Object.hasOwn(window.ADJ, abbr) && window
 const fuzzy = (abbr) => { const b = payrollBand(abbr), c = apronBand(abbr); return b[1] - b[0] > 1e5 || c[1] - c[0] > 1e5; };
 /* the tier a team sits in: aprons read Apron Team Salary, the cap and tax read Team Salary */
 function tierFor(ts, ap = ts) { return ap > S.apron2 ? "second_apron" : ap > S.apron1 ? "first_apron" : tierOf(ts); }
+/* a team's tier at a Team Salary of `ts`, its apron salary moving the same amount (plus uiDelta,
+   the change in unlikely incentives when players carrying them move) */
+function tierOfTeam(team, ts = teamSalary(team), uiDelta = 0) { return tierFor(ts, apronSalary(team) - teamSalary(team) + ts + uiDelta); }
 /* tier after a change of `delta` in salary, at both ends of the ranges: {lo, hi, sure} */
 function tierRange(abbr, delta = 0, apronDelta = delta) {
   const b = payrollBand(abbr), c = apronBand(abbr);
@@ -102,7 +105,8 @@ function atPayrollEnd(end, fn) {
 function robustVerdict(sides, opts = {}) {
   const r = validateTrade(sides, opts), savedAdj = window.ADJ;
   const inTrade = (Array.isArray(sides) ? sides : []).filter((x) => x && typeof x.abbr === "string" && Object.hasOwn(window.ADJ, x.abbr)).map((x) => x.abbr);
-  const unsure = inTrade.filter(fuzzy);
+  // any range at all is checked (a $1,000 gap can decide a hard cap); fuzzy() only decides the ± label
+  const unsure = inTrade.filter((t) => { const b = payrollBand(t), c = apronBand(t); return b[1] > b[0] || c[1] > c[0]; });
   // a team ending within $2M of an apron (or its hard cap) whose incentives nobody has checked:
   // unlikely incentives could put it over, so the verdict carries a caveat (no number is invented)
   const caveats = inTrade.filter((t) => {
@@ -110,7 +114,7 @@ function robustVerdict(sides, opts = {}) {
     const pt = r.perTeam.find((p) => p.abbr === t), ap = pt && typeof pt.afterApron === "number" ? pt.afterApron : apronSalary(t);
     return [S.apron1, S.apron2, hardCapLine(t)].some((l) => l && ap <= l && l - ap < 2e6);
   });
-  if (!unsure.length) return { r, legal: r.legal, close: false, lo: r.legal, hi: r.legal, teams: [], caveats };
+  if (!unsure.length) return withStatus({ r, legal: r.legal, close: false, lo: r.legal, hi: r.legal, teams: [], caveats });
   const lo = atPayrollEnd(0, () => validateTrade(sides, opts).legal), hi = atPayrollEnd(1, () => validateTrade(sides, opts).legal);
   const close = !(r.legal === lo && lo === hi);
   // name the teams whose own range flips the answer (the others' ranges don't matter here)
@@ -119,7 +123,21 @@ function robustVerdict(sides, opts = {}) {
     window.ADJ = Object.fromEntries(Object.entries(real).map(([k, a]) => [k, k === t ? pinned[k] : { ...a, _pinned: 1 }]));
     return validateTrade(sides, opts).legal;
   }) !== r.legal)) : [];
-  return { r, legal: r.legal && lo && hi, close, lo, hi, teams: deciding.length ? deciding : unsure, caveats };
+  return withStatus({ r, legal: r.legal && lo && hi, close, lo, hi, teams: deciding.length ? deciding : unsure, caveats });
+}
+/* One of four verdicts, in this order of precedence:
+     illegal     : breaks a modelled rule at our numbers and at both ends of every range
+     uncertain   : the answer depends on disputed or unchecked payroll data (a close call)
+     conditional : legal, but only with another transaction: a waiver to get back under the
+                   roster limit, or signings right away when a team drops under 12
+     legal       : every modelled requirement is met
+   `needs` lists the extra moves a conditional trade requires. */
+function withStatus(v) {
+  const needs = v.r.findings.filter((f) => f.code === "ROSTER_MAX" || (f.code === "ROSTER_MIN" && /right away/.test(f.msg)))
+    .map((f) => ({ abbr: f.abbr, what: f.code === "ROSTER_MAX" ? `${f.abbr} waives ${f.over === 1 ? "a player" : f.over + " players"}` : `${f.abbr} signs players right away` }));
+  v.needs = needs;
+  v.status = !v.r.legal && !v.close ? "illegal" : v.close || (v.caveats && v.caveats.length) ? "uncertain" : needs.length ? "conditional" : "legal";
+  return v;
 }
 /* how unsure a team's payroll is, in words for a hover and a short label ("±$0.8M"), or null */
 function fuzzNote(abbr) {
@@ -409,6 +427,13 @@ function shapeProblem(sides, opts = {}) {
   }
   return null;
 }
+/* Trade salary for the RECEIVING team (rookie scale extension "poison pill"): until the extension
+   starts, the receiving team counts the average of this season's salary and every extension
+   year (p.rx marks the extension, p.yrs holds the years); the sending team counts his salary.
+   Matching and cap room use this; Team Salary after the trade uses his real salary. */
+function tradeSalaryIn(p) {
+  return p && p.rx && Array.isArray(p.yrs) && p.yrs.length > 1 ? Math.round(p.yrs.reduce((a, y) => a + y, 0) / p.yrs.length) : (p ? p.salary : 0);
+}
 function validateTrade(sidesIn, opts = {}) {
   let sides = sidesIn;
   const findings = [], perTeam = [];
@@ -484,17 +509,20 @@ function validateTrade(sidesIn, opts = {}) {
   for (const side of sides) {
     const before = teamSalary(side.abbr), beforeApron = apronSalary(side.abbr);
     const outTot = side.outgoing.reduce((a, p) => a + p.salary, 0);
+    // two incoming figures: Team Salary impact (his salary) and trade salary (what matching and
+    // cap room count for this team; differs for a poison-pill player, see tradeSalaryIn)
     const inTot = side.incoming ? side.incoming.reduce((a, p) => a + p.salary, 0) : side.incomingTotal;
+    const inTrade = side.incoming ? side.incoming.reduce((a, p) => a + tradeSalaryIn(p), 0) : side.incomingTotal;
     const inMin = side.incoming ? side.incoming.filter((p) => p.min).reduce((a, p) => a + p.salary, 0) : 0;
-    const inMatch = inTot - inMin;            // what salary matching has to cover at most
+    const inMatch = inTrade - inMin;          // what salary matching has to cover at most
     // incoming players for matching (or one lump if only a total is known); minimum contracts may
     // use the minimum-salary exception or join a traded player exception
-    const inSals = side.incoming ? side.incoming.map((p) => ({ salary: p.salary, min: !!p.min })) : (inMatch > 0 ? [inMatch] : []);
+    const inSals = side.incoming ? side.incoming.map((p) => ({ salary: tradeSalaryIn(p), min: !!p.min })) : (inMatch > 0 ? [inMatch] : []);
     // Apron Team Salary moves with each player's unlikely incentives (p.ui): they leave and arrive with him
     const uiOf = (ps) => (ps || []).reduce((a, p) => a + ((p && p.ui) || 0), 0);
     const outUi = uiOf(side.outgoing), inUi = uiOf(side.incoming);
     const after = before - outTot + inTot, afterApron = beforeApron - outTot - outUi + inTot + inUi;
-    perTeam.push({ abbr: side.abbr, before, after, afterApron, outTot, inTot,
+    perTeam.push({ abbr: side.abbr, before, after, afterApron, outTot, inTot, inTrade,
                    tier: tierFor(after, afterApron), nOut: side.outgoing.length });
 
     // apron tests use Apron Team Salary after the trade (2(e)(1)): a team that ends over the first
@@ -504,7 +532,7 @@ function validateTrade(sidesIn, opts = {}) {
     const apron2 = afterApron > S.apron2;
     // cap room (6(j)(1)(v)): the players it takes must fit in room + $250K; minimum contracts can
     // come in under the minimum exception (6(i)) on top, which 6(j)(1)(v) doesn't rule out
-    const absorbs = before - outTot + (inTot - inMin) <= S.cap + ROOM_CUSHION;
+    const absorbs = before - outTot + (inTrade - inMin) <= S.cap + ROOM_CUSHION;
     // over the first apron after the trade: 100%, no $250K (6(j)(3)). A team that signed someone
     // with the taxpayer MLE this season can't use the expanded exception (2(e)(2)(iii)(B)), so it
     // gets the standard 100% + $250K.
@@ -640,18 +668,11 @@ function validateTrade(sidesIn, opts = {}) {
       else if (d >= REG_SEASON_OPEN && n < S.rosterMin && n < now) findings.push({ sev: "warn", code: "ROSTER_MIN", abbr: side.abbr,
         msg: `${side.abbr} would have ${n} standard contracts. Teams can carry 12 or 13 for up to two weeks at a time (28 days a season), then must be back to 14${n < 12 ? "; fewer than 12 means signing players right away" : ""}.`, clause: CLAUSE.ROSTER });
     }
-    // poison pill: a player on a rookie scale extension that hasn't started counts, for the team
-    // receiving him, as the average of this season and the extension years. Flagged, not enforced.
-    const pp = side.incoming ? side.incoming.filter((p) => p.rx && p.yrs && p.yrs.length > 1) : [];
-    if (pp.length) {
-      const avg = (p) => Math.round(p.yrs.reduce((a, y) => a + y, 0) / p.yrs.length);
-      const ins2 = side.incoming.map((p) => ({ salary: p.rx && p.yrs && p.yrs.length > 1 ? avg(p) : p.salary, min: !!p.min }));
-      const in2 = ins2.filter((x) => !x.min).reduce((a, x) => a + x.salary, 0);
-      const ok2 = before - outTot + in2 <= S.cap + ROOM_CUSHION || !!findMatching(outs, ins2, { allow, aggBan: apron2, noagg: true, minRule, tpes: tpRoom(tp) });
-      for (const p of pp) findings.push({ sev: ok2 ? "info" : "warn", code: "POISON_PILL", abbr: side.abbr, player: p.player,
-        msg: `${p.player} signed a rookie scale extension, so ${side.abbr} counts him at ${fmt(avg(p))} (average of ${p.yrs.length} seasons), not ${fmt(p.salary)}. ${ok2 ? "The trade still works for " + side.abbr + " at that figure." : "At that figure " + side.abbr + "'s side does not match; Cap Lab flags this but does not enforce it yet."}`,
+    // poison pill: enforced above (matching and cap room use his trade salary); say so
+    for (const p of side.incoming || []) if (tradeSalaryIn(p) !== p.salary)
+      findings.push({ sev: "info", code: "POISON_PILL", abbr: side.abbr, player: p.player,
+        msg: `${p.player} signed a rookie scale extension that hasn't started, so ${side.abbr} counts him at ${fmt(tradeSalaryIn(p))} for matching and cap room (average of ${p.yrs.length} seasons), not his ${fmt(p.salary)} salary.`,
         clause: CLAUSE.POISON });
-    }
     for (const p of side.outgoing) {
       if (!p.player) continue;
       const r = restrictionFor(side.abbr, p.player);
@@ -979,7 +1000,11 @@ function enumerateSell(team, outgoing, opts = {}) {
    Per partner: up to maxOut players sent, up to maxIn taken back. */
 function enumerateUnder(team, line, opts = {}) {
   const maxOut = opts.maxOut ?? 2, maxIn = opts.maxIn ?? 1, tol = opts.tol ?? 0.5, protect = new Set(opts.protect || []);
-  const L = LINES[line](), before = teamSalary(team), need = before - L;
+  // aprons are measured on Apron Team Salary, and a player's unlikely incentives leave with him;
+  // the cap and tax lines use Team Salary and salaries alone
+  const apr = line === "apron1" || line === "apron2";
+  const amt = (ps) => ps.reduce((a, p) => a + p.salary + (apr ? p.ui || 0 : 0), 0);
+  const L = LINES[line](), before = apr ? apronSalary(team) : teamSalary(team), need = before - L;
   if (need <= 0) return { trades: [], already: true, before, L, need };
   const mine = eligible(team, protect).filter((p) => opts.allowOwnCore || !isCore(team, p));
   opts.keepSet = new Set(opts.keep || []);
@@ -994,12 +1019,12 @@ function enumerateUnder(team, line, opts = {}) {
     for (const { t: B, roster } of partners) {
       for (const ic of combosUpTo(roster, maxIn)) {
         const inc = ic.map((i) => roster[i]), inTot = sumSal(inc);
-        if (inTot >= outTot) continue;                      // must shed salary
+        if (amt(inc) >= amt(out)) continue;                 // must shed salary (counted against this line)
         checked++;
         if (!sideLegal(B, inc, out)) continue;
         const gain = outVal - sumVal(inc);                  // partner's win change
         if (gain < -tol) continue;
-        opts2.push({ partner: B, outgoing: out, incoming: inc, outTot, inTot, saved: outTot - inTot, cost: gain });
+        opts2.push({ partner: B, outgoing: out, incoming: inc, outTot, inTot, saved: amt(out) - amt(inc), cost: gain });
       }
     }
     // HEURISTIC. For each partner, keep the deals not beaten on both salary shed and wins lost.
@@ -1047,10 +1072,12 @@ function enumerateUnder(team, line, opts = {}) {
     }
   }
   const shape = (legs) => {
-    const outTot = legs.reduce((a, l) => a + l.outTot, 0), inTot = legs.reduce((a, l) => a + l.inTot, 0), after = before - outTot + inTot;
+    const outTot = legs.reduce((a, l) => a + l.outTot, 0), inTot = legs.reduce((a, l) => a + l.inTot, 0);
+    const after = before - legs.reduce((a, l) => a + l.saved, 0);                 // on the line's own measure
+    const tsBefore = teamSalary(team), tsAfter = tsBefore - outTot + inTot;        // tax is on Team Salary
     const delta = { [team]: -legs.reduce((a, l) => a + l.cost, 0) };
     legs.forEach((l) => (delta[l.partner] = l.cost));
-    return { legs, outTot, inTot, after, cost: -delta[team], delta, taxSaved: teamTax(team, before) - teamTax(team, after),
+    return { legs, outTot, inTot, after, cost: -delta[team], delta, taxSaved: teamTax(team, tsBefore) - teamTax(team, tsAfter),
       moves: legs.reduce((a, l) => a + l.outgoing.length + l.incoming.length, 0) };
   };
   // same order and cut as ranking every legal deal: cheapest first, then fewer legs, fewer moves
@@ -1069,7 +1096,7 @@ function enumerateUnder(team, line, opts = {}) {
   return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
 
-window.ENG = { fuzzNote, payrollBand, apronBand, incentivesUnknown, fuzzy, tierFor, tierRange, atPayrollEnd, robustVerdict, shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
+window.ENG = { tierOfTeam, tradeSalaryIn, fuzzNote, payrollBand, apronBand, incentivesUnknown, fuzzy, tierFor, tierRange, atPayrollEnd, robustVerdict, shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, tpesFor, hasTpeData, cashSoFar, stricter, lineVal, REG_SEASON_OPEN, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, winsRange, rangeTag, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,

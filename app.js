@@ -336,7 +336,7 @@ function renderTrade() {
     card.innerHTML = `<h3>${abbr}</h3><select class="pick" data-idx="${idx}">${opts}</select>
       <div class="flow">Sending ▸ (click to add)</div><ul class="plist out">${outList}</ul>
       <div class="flow">Receiving ◂</div><ul class="plist in">${inList}</ul>
-      <div class="tsum">${fmt(E.teamSalary(abbr))} → ${fmt(after)} · ${E.TIER_LABEL[E.tierOf(after)]}</div>`;
+      <div class="tsum">${fmt(E.teamSalary(abbr))} → ${fmt(after)} · ${E.TIER_LABEL[E.tierOfTeam(abbr, after)]}</div>`;
     grid.appendChild(card);
   });
   grid.querySelectorAll(".pick").forEach(s => s.onchange = () => { const i = +s.dataset.idx, old = TT[i]; TT[i] = s.value; Object.keys(SEND).forEach(k => { if (k.startsWith(old + "|") || SEND[k] === old) delete SEND[k]; }); renderTrade(); runTrade(); });

@@ -54,7 +54,7 @@
       const r = E.restrictionFor(team, p.player);
       if (r && r.kind === "ban") return;                            // can't be traded today
       if (closed.has(team) || (afterDeadline && p.yrs && p.yrs.length === 1)) return;
-      P.push({ i: P.length, team, own: j, player: p.player, s: Math.round(p.salary),
+      P.push({ i: P.length, team, own: j, player: p.player, s: Math.round(p.salary), ts: Math.round(E.tradeSalaryIn(p)),
                v: Math.round(E.valOf(p) * C), noagg: !!(r && r.kind === "noagg"), ref: p,
                target: targetKeys.has(team + "|" + p.player), protect: (team === acq && protectSet.has(p.player)) || keepSet.has(team + "|" + p.player) });
     }));
@@ -104,7 +104,7 @@
       L.push(`(define-fun dv${j} () Int (- ${sum(others.map((p) => `(ite (= d${p.i} ${j}) ${p.v} 0)`))} ${sum(mine.map((p) => `(ite (= d${p.i} ${j}) 0 ${p.v})`))}))`);
       const ap1 = `(> afterA${j} ${S.apron1})`, ap2 = `(> afterA${j} ${S.apron2})`;
       // cap room covers everyone but minimum contracts, which can use the minimum exception
-      L.push(`(define-fun inR${j} () Int ${sum(others.filter((p) => !p.ref.min).map((p) => `(ite (= d${p.i} ${j}) ${p.s} 0)`))})`);
+      L.push(`(define-fun inR${j} () Int ${sum(others.filter((p) => !p.ref.min).map((p) => `(ite (= d${p.i} ${j}) ${p.ts} 0)`))})`);
       const room = `(<= (+ (- ${before} out${j}) inR${j}) ${S.cap + E.ROOM_CUSHION})`;
       L.push(`(assert (<= out${j} ${Math.min(before, beforeA)})) ; can't send more than its payroll`);
       if (closed.has(team)) L.push(`(assert (= in${j} 0)) ; season not over: can't trade after the deadline`);
@@ -113,7 +113,7 @@
         const og = (p) => `(and (not (= d${p.i} ${j})) (= g${p.i} ${k}))`, ig = (p) => `(and (= d${p.i} ${j}) (= h${p.i} ${k}))`;
         L.push(`(define-fun o${j}_${k} () Int ${sum(mine.map((p) => `(ite ${og(p)} ${p.s} 0)`))})`);
         L.push(`(define-fun no${j}_${k} () Int ${sum(mine.map((p) => `(ite ${og(p)} 1 0)`))})`);
-        L.push(`(define-fun i${j}_${k} () Int ${sum(others.map((p) => `(ite ${ig(p)} ${p.s} 0)`))})`);
+        L.push(`(define-fun i${j}_${k} () Int ${sum(others.map((p) => `(ite ${ig(p)} ${p.ts} 0)`))})`); // trade salary (poison pill)
         L.push(`(define-fun ni${j}_${k} () Int ${sum(others.map((p) => `(ite ${ig(p)} 1 0)`))})`);
         const tier = `(or (and (<= i${j}_${k} (+ (* 2 o${j}_${k}) 250000)) (<= i${j}_${k} (+ o${j}_${k} ${E.TPE_BUFFER}))) (<= (* 4 i${j}_${k}) (+ (* 5 o${j}_${k}) 1000000)))`;
         const below = tmle ? `(<= i${j}_${k} (+ o${j}_${k} 250000))` : tier;   // taxpayer-MLE teams: no expanded matching
@@ -126,7 +126,7 @@
         L.push(`(assert (or ${room} (= ni${j}_${k} 0) (and ${fits} (or (<= no${j}_${k} 1) (and ${limits.join(" ")}))))) ; group ${k}`);
       }
       TP[j].forEach((t, x) => {
-        const tin = sum(others.map((p) => `(ite (and (= d${p.i} ${j}) (= h${p.i} ${G + x})) ${p.s} 0)`));
+        const tin = sum(others.map((p) => `(ite (and (= d${p.i} ${j}) (= h${p.i} ${G + x})) ${p.ts} 0)`));
         const cap = E.lineVal(t.line);
         L.push(`(assert (or ${room} (= ${tin} 0) (and (<= ${tin} (ite ${ap1} ${t.amount} ${t.amount + 250000}))${cap ? ` (<= afterA${j} ${cap})` : ""}))) ; exception from ${t.from.replace(/[;\n]/g, " ")}`);
       });

@@ -16,8 +16,12 @@ const realTag = (f) => { const [c, l] = real(f); return `<span class="real ${c}"
 /* a deal that is legal on our payroll estimates but not at one end of a team's payroll range */
 const _closeMemo = new WeakMap();
 const closeTag = (t) => {
-  if (!_closeMemo.has(t)) { let v = false; try { v = SHARE.verdict(stOf(t)).close; } catch (e) {} _closeMemo.set(t, v); }
-  return _closeMemo.get(t) ? `<span class="real meh" title="Legal on our payroll numbers, but not at one end of a team's payroll range (our total and the published ones disagree, or unlikely incentives). Check before relying on it.">close call</span>` : "";
+  if (!_closeMemo.has(t)) { let v = null; try { v = SHARE.verdict(stOf(t)); } catch (e) {} _closeMemo.set(t, v); }
+  const v = _closeMemo.get(t);
+  if (!v) return "";
+  if (v.close) return `<span class="real meh" title="Legal on our payroll numbers, but not at one end of a team's payroll range (our total and the published ones disagree, or unlikely incentives). Check before relying on it.">close call</span>`;
+  if (v.status === "conditional") return `<span class="real cond" title="Legal, but only with another move: ${v.needs.map((n) => n.what).join(" and ")} (roster limits)">needs a move</span>`;
+  return "";
 };
 const EVEN_NOTE = `<p class="even-note"><b>How to read these.</b> Every deal is legal under the CBA on our payroll numbers; <span class="real meh">close call</span> marks one that depends on a team's exact payroll. <span class="real ok">even</span> means no team gives up more than half a win of value <i>this season</i>. It does not mean a team would say yes: <span class="real ok">even</span> ignores age, contract length and draft picks, so check <b>why they might say no</b>. The grey <span class="my-lt">contract</span> figure is the separate long-term view: wins over each player's remaining contract, with a simple aging curve. Click any player to keep him off the table.</p>`;
 
@@ -218,11 +222,11 @@ function wireBuilder(root) {
   });
 }
 function builtResult(r, secs, filtered) {
-  if (r.status === "unsat") return `<div class="sv-empty"><b>No deal found</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table${filtered ? " and your return filters" : ""}. z3 proved it.</div>`;
+  if (r.status === "unsat") return `<div class="sv-empty"><b>No deal found</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table${filtered ? " and your return filters" : ""}. z3 proved it, on our payroll numbers (a team whose payroll is a range could differ).</div>`;
   if (r.status !== "sat") return `<div class="sv-empty">Ran out of time (${secs}s) without a deal. Try fewer teams.</div>`;
   const opts = [{ deal: r.deal, without: [] }, ...(r.alts || [])];
   const head = r.proven
-    ? `The most even legal deal with these teams, to within ${((r.gap || 0) / 100 + 0.01).toFixed(2)} wins: no team loses more than ${(r.bound / 100).toFixed(2)} wins this season, and z3 proved no deal keeps every team's loss under ${(r.floor / 100).toFixed(2)}.`
+    ? `The most even legal deal with these teams, to within ${((r.gap || 0) / 100 + 0.01).toFixed(2)} wins: no team loses more than ${(r.bound / 100).toFixed(2)} wins this season, and z3 proved no deal keeps every team's loss under ${(r.floor / 100).toFixed(2)}. The proof uses our payroll numbers and player values; each deal below is also checked at both ends of every payroll range.`
     : `The most even deal z3 found in time (the search didn't finish, so a more even one may exist).`;
   const cards = opts.map((o, i) => {
     const v = window.SMT.verifyDeal(o.deal.moves, r.model.K);
@@ -273,7 +277,7 @@ function viewA() {
 }
 function detail(t, res) {
   const after = (tm) => E.teamSalary(tm) - (tm === Q.acq ? t.outTot : targets().filter((p) => p.team === tm).reduce((a, p) => a + p.salary, 0)) + (tm === Q.acq ? res.totalIn : t.routing[tm].reduce((a, p) => a + p.salary, 0));
-  return `<div class="det-in">${Object.keys(t.delta).map((tm) => `<div><b>${tm}</b> payroll ${E.fmtM(E.teamSalary(tm))} → ${E.fmtM(after(tm))} <span class="vtier t-${E.tierOf(after(tm))}" title="${E.APRON_NOTE}">${E.TIER_LABEL[E.tierOf(after(tm))]}</span></div>`).join("")}
+  return `<div class="det-in">${Object.keys(t.delta).map((tm) => `<div><b>${tm}</b> payroll ${E.fmtM(E.teamSalary(tm))} → ${E.fmtM(after(tm))} <span class="vtier t-${E.tierOfTeam(tm, after(tm))}" title="${E.APRON_NOTE}">${E.TIER_LABEL[E.tierOfTeam(tm, after(tm))]}</span></div>`).join("")}
     <a class="btn" href="${esc(SHARE.link(stOf(t)))}">Open in the Trade Machine</a>${SHARE.button(stOf(t), "solver-list")}</div>
     <div class="det-p">${t.outgoing.map((p) => prow(p, Q.acq, 24)).join("")}</div>${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}${futureOf(t)}`;
 }
@@ -344,7 +348,7 @@ function viewC() {
         const after = E.teamSalary(tm) + gets.reduce((a, p) => a + p.salary, 0) - sends.reduce((a, p) => a + p.salary, 0);
         return `<div class="cd-team"><div class="cd-th"><b>${tm}</b>${dW(t.delta[tm])}${lt(t, tm)}</div>
           <div class="bc-l">gets</div>${gets.map((p) => prow(p, tm === Q.acq ? p.team : Q.acq, 34)).join("")}
-          <div class="cd-pay">Payroll ${E.fmtM(E.teamSalary(tm))} → <b>${E.fmtM(after)}</b> <span class="vtier t-${E.tierOf(after)}" title="${E.APRON_NOTE}">${E.TIER_LABEL[E.tierOf(after)]}</span></div></div>`;
+          <div class="cd-pay">Payroll ${E.fmtM(E.teamSalary(tm))} → <b>${E.fmtM(after)}</b> <span class="vtier t-${E.tierOfTeam(tm, after)}" title="${E.APRON_NOTE}">${E.TIER_LABEL[E.tierOfTeam(tm, after)]}</span></div></div>`;
       }).join("")}</div>
       ${t.multi ? `<p class="muted">Routing: ${t.outgoing.map((p) => `${esc(p.player)} → ${d[p.player]}`).join(" · ")}</p>` : ""}
       ${flagsFor([{ team: Q.acq, players: t.outgoing, gets: targets() }])}<div class="cd-why"><b>Why it's legal.</b> Each team's incoming salary is within its matching limit, nobody crosses an apron or hard cap they can't, and every player sent is eligible today.</div><div class="shr-inline">${SHARE.button(stOf(t), "solver-detail", "Share this deal")}<a class="btn" href="${esc(SHARE.link(stOf(t)))}">Open in the Trade Machine</a></div>${SHARE.futureTable(stOf(t))}`;

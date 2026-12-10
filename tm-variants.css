@@ -188,3 +188,4 @@ tr.on .box{background:var(--accent);border-color:var(--accent)}
 .pkt-st{margin-top:8px;padding-top:8px;border-top:1px solid #30364a;color:#c4c8d2}.pkt-st.on{color:#8fb0ff}.pkt-st.bad{color:#f19a8f}
 
 .bpks{grid-column:1/-1}.bpks .pks{margin:0}.bline .pk{grid-column:1/-1}
+.la-foot.cond{background:#2d6cdf}.bp-v.cond{background:#eaf1fe;color:#2453b3}

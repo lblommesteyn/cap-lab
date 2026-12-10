@@ -138,7 +138,7 @@
     b.fill = i === 0 ? 0 : Math.max(0, 14 - b.players) * L.minRookie;
     b.payroll = b.committed + b.fill;
     b.tax = i === 0 ? E.teamTax(team, b.committed) : taxAt(b.payroll, L, E.isRepeater(team));
-    b.tier = i === 0 ? E.tierOf(b.committed) : tierAt(b.payroll, L);
+    b.tier = i === 0 ? E.tierOfTeam(team, b.committed) : tierAt(b.payroll, L);   // this season: aprons on Apron Team Salary
     return b;
   }
   const books = (team, opts = {}) => SEASONS.map((s, i) => book(team, i, opts));

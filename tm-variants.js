@@ -183,8 +183,12 @@ const tierTag = (tier, x) => (x && x.tr && !x.tr.sure
 /* payroll with its uncertainty: "±$0.8M" when sources disagree, a hover with the details */
 const fzTag = (x) => (x.fz && (x.fz.label || /not checked/.test(x.fz.title)) ? `<span class="unc" title="${esc(x.fz.title)}">${x.fz.label || "~"}</span>` : "");
 /* the verdict, with "close call" when it flips inside the payroll ranges */
-const vCls = (A) => (!A.active ? "" : A.close ? "close" : A.legal ? "ok" : "bad");
-const vTxt = (A) => (!A.active ? "" : A.close ? `≈ Close call: ${A.rv.r.legal ? "legal" : "not legal"} on our numbers, depends on ${A.rv.teams.join(", ")}'s exact payroll` : A.legal ? "✓ Legal trade" : `✕ Not legal · ${A.r.findings.filter((f) => f.sev === "error").length} problem(s)`);
+/* four verdicts (engine withStatus): legal, conditional (needs another move), uncertain, illegal */
+const vCls = (A) => (!A.active ? "" : { legal: "ok", conditional: "cond", uncertain: "close", illegal: "bad" }[A.rv.status]);
+const vTxt = (A) => (!A.active ? "" : A.rv.status === "uncertain"
+  ? (A.rv.close ? `≈ Uncertain: ${A.rv.r.legal ? "legal" : "not legal"} on our numbers, depends on ${A.rv.teams.join(", ")}'s exact payroll` : `≈ Uncertain: ${A.rv.caveats.join(", ")} would end close to a line`)
+  : A.rv.status === "conditional" ? `✓ Legal once ${A.rv.needs.map((n) => n.what).join(" and ")}`
+  : A.rv.status === "legal" ? "✓ Legal trade" : `✕ Not legal · ${A.r.findings.filter((f) => f.sev === "error").length} problem(s)`);
 const caveatNote = (A) => (A.active && A.rv.caveats && A.rv.caveats.length ? `<p class="unc-note">! ${A.rv.caveats.join(", ")} would end within $2M of an apron or hard cap, and ${A.rv.caveats.length > 1 ? "their" : "its"} unlikely incentives aren't checked, so this could go either way.</p>` : "");
 const dW = (x) => `<span class="vdw ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>`;
 function fixList(fx) {
@@ -348,7 +352,7 @@ function viewB(A) {
       <div class="bsheet">${lines}${ST.teams.length < 4 ? `<button class="bline-add" data-addteam>+ add a team</button>` : ""}</div>
       <p class="bhint">Type a name. Players from a team that isn't in the deal bring their team in with them.</p>${pickFoot()}
     </div>
-    <aside class="bpanel"><div class="bp-v ${vCls(A)}">${!A.active ? "No trade yet" : A.close ? "Close call" : A.legal ? "Legal trade" : "Not legal"}</div>${caveatNote(A)}${panel}</aside></div>`;
+    <aside class="bpanel"><div class="bp-v ${vCls(A)}">${!A.active ? "No trade yet" : { legal: "Legal trade", conditional: "Legal with a move", uncertain: "Uncertain", illegal: "Not legal" }[A.rv.status]}</div>${caveatNote(A)}${panel}</aside></div>`;
 }
 const ALL_PLAYERS = TEAMS.flatMap((t) => R[t].map((p) => ({ team: t, ...p })));
 function searchPlayers(q) { return window.FUZZ.search(q, ALL_PLAYERS, { limit: 8, exclude: new Set(Object.keys(ST.send)) }); }

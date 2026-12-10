@@ -92,7 +92,7 @@ function offerCard(team, outs, g, mode) {
         ${t.taxSaved > 1e5 ? `<div><label>tax saved</label><b class="g">${E.fmtM(t.taxSaved)}</b></div>` : ""}
       </div>${futureNote(outs, t.incoming)}
       ${flagsFor([{ team: t.partner, players: t.incoming, gets: outs }])}<div class="shr-inline">${SHARE.button(sellSt(team, outs, t), "goal-" + mode)}</div></div>`;
-  return `<div class="ocard"><div class="oc-h"><b>${best.partner}</b>${realTag(best.fairness)}<small>${E.fmtM(E.teamSalary(best.partner))} payroll · ${E.TIER_LABEL[E.tierOf(E.teamSalary(best.partner))]}</small></div>
+  return `<div class="ocard"><div class="oc-h"><b>${best.partner}</b>${realTag(best.fairness)}<small>${E.fmtM(E.teamSalary(best.partner))} payroll · ${E.TIER_LABEL[E.tierOfTeam(best.partner)]}</small></div>
     ${line(best)}${more.length ? (open ? more.map(line).join("") : "") + `<button class="more" data-gopen="${best.partner}">${open ? "fewer" : `${g.length - 1} more ${best.partner} offer${g.length > 2 ? "s" : ""}`}</button>` : ""}</div>`;
 }
 
@@ -141,14 +141,14 @@ function viewUnder() {
   }
   const u = gCache, lineName = E.LINE_LABEL[G.line];
   if (u.already) return q + `<div class="sv-empty">${G.team} is already under ${lineName}: ${E.fmtM(u.before)} against ${E.fmtM(u.L)}.</div>`;
-  const taxNow = E.teamTax(G.team, u.before);
-  const head = `<div class="a-sum"><div><b class="big r">${E.fmtM(u.need)}</b> over ${lineName}<small>${E.fmtM(u.before)} against ${E.fmtM(u.L)}</small></div>
+  const taxNow = E.teamTax(G.team, E.teamSalary(G.team));   // tax is on Team Salary (u.before is apron salary for apron lines)
+  const head = `<div class="a-sum"><div><b class="big r">${E.fmtM(u.need)}</b> over ${lineName}<small>${/apron/.test(G.line) ? "apron salary " : ""}${E.fmtM(u.before)} against ${E.fmtM(u.L)}</small></div>
     <div><b class="big">${taxNow ? E.fmtM(taxNow) : "$0"}</b> tax bill now<small>estimate${E.isRepeater(G.team) ? ", repeater rates" : ""}</small></div>
     <div><b class="big">${u.trades.length}</b> ways under<small>cheapest found first, in wins given up</small></div></div>
     <p class="caveat">Almost no team has cap room in December, so a partner has to send salary back to match, and one partner can only absorb about $9–10M. Bigger cuts need two partners: a three-team deal. ${G.team}'s cornerstones stay put unless you allow them.</p>`;
   if (!u.trades.length) {
     const c = u.closest;
-    return q + head + rfNote() + `<div class="sv-empty"><b>No legal deal gets ${G.team} under ${lineName} with these limits${retF() ? " and your return filters" : ""}.</b> ${!c ? "" : c.after <= u.L + 0.5 && c.why && c.why.length ? `The closest deal would get ${G.team} there on paper, but it isn't legal: ${esc(c.why[0].msg)}` : `The closest sheds ${E.fmtM(c.outTot - c.inTot)} and still leaves ${G.team} ${E.fmtM(c.after - u.L)} over:`}</div>${c ? underCard(c, 0, u) : ""}`;
+    return q + head + rfNote() + `<div class="sv-empty"><b>No legal deal gets ${G.team} under ${lineName} with these limits${retF() ? " and your return filters" : ""}.</b> ${!c ? "" : c.after <= u.L + 0.5 && c.why && c.why.length ? `The closest deal would get ${G.team} there on paper, but it isn't legal: ${esc(c.why[0].msg)}` : `The closest sheds ${E.fmtM(u.before - c.after)} and still leaves ${G.team} ${E.fmtM(c.after - u.L)} over:`}</div>${c ? underCard(c, 0, u) : ""}`;
   }
   return q + head + rfNote() + u.trades.slice(0, 25).map((t, i) => underCard(t, i, u)).join("") + (u.trades.length > 25 ? `<p class="note">Showing the 25 cheapest of the ${u.trades.length} found.</p>` : "");
 }
@@ -157,7 +157,7 @@ function underCard(t, i, u) {
       <div class="leg-c"><div><div class="bc-l">${G.team} sends</div>${l.outgoing.map((p) => prow(p, G.team, 26)).join("")}</div>
       <div><div class="bc-l">${l.partner} sends back</div>${l.incoming.length ? l.incoming.map((p) => prow(p, l.partner, 26)).join("") : `<div class="of-none">nothing</div>`}</div></div></div>`).join("");
   const notLegal = t.why && t.why.length ? `<span class="real bad">not legal for ${G.team}</span>` : "";
-  return `<div class="ocard"><div class="oc-h"><b>${t.legs.length > 1 ? "Three-team deal" : "Two-team deal"}</b>${notLegal}<small>${G.team} ${dW(-t.cost)} · payroll ${E.fmtM(t.after)} · ${t.after > u.L + 0.5 ? E.fmtM(t.after - u.L) + " still over" : E.fmtM(u.L - t.after) + " under"}</small>
+  return `<div class="ocard"><div class="oc-h"><b>${t.legs.length > 1 ? "Three-team deal" : "Two-team deal"}</b>${notLegal}<small>${G.team} ${dW(-t.cost)} · ${/apron/.test(G.line) ? "apron salary" : "payroll"} ${E.fmtM(t.after)} · ${t.after > u.L + 0.5 ? E.fmtM(t.after - u.L) + " still over" : E.fmtM(u.L - t.after) + " under"}</small>
       ${t.taxSaved > 1e5 && !notLegal ? `<span class="real ok">saves ~${E.fmtM(t.taxSaved)} in tax</span>` : ""}</div>
     <div class="legs">${legs}</div>${futureNote(t.legs.flatMap((l) => l.outgoing), t.legs.flatMap((l) => l.incoming))}
     ${flagsFor(t.legs.map((l) => ({ team: l.partner, players: l.incoming, gets: l.outgoing })))}${notLegal ? "" : `<div class="shr-inline">${SHARE.button(underSt(t), "goal-under")}</div>`}</div>`;

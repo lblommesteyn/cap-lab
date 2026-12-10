@@ -337,5 +337,41 @@ for (const tm of ["PHX", "MIN"]) {
   window.ADJ.BOS = saved; window.RULES.hardCaps.BOS = savedHC;
 }
 
+// ---- Dec 10 review ----
+{
+  // P0: getting under an apron reads Apron Team Salary, and a player's unlikely incentives count in what's shed
+  const u = E.enumerateUnder("DEN", "apron2", { maxOut: 2, maxIn: 1 });
+  check("Denver is not 'already under' the second apron", !u.already && Math.abs(u.need - (E.apronSalary("DEN") - E.S.apron2)) < 1, JSON.stringify({ already: u.already, need: u.need }));
+  check("every Denver deal found ends under the second apron in apron salary, incentives included", u.trades.length > 0 && u.trades.every((t) => {
+    const legs = t.legs, sides = [{ abbr: "DEN", outgoing: legs.flatMap((l) => l.outgoing), incoming: legs.flatMap((l) => l.incoming) },
+      ...legs.map((l) => ({ abbr: l.partner, outgoing: l.incoming, incoming: l.outgoing }))];
+    const r = E.validateTrade(sides); return r.legal && r.perTeam.find((p) => p.abbr === "DEN").afterApron <= E.S.apron2;
+  }));
+  const gordon = R.DEN.find((p) => p.player === "Aaron Gordon");
+  check("a leg's saving counts the unlikely incentives that leave", u.trades.some((t) => t.legs.some((l) => l.outgoing.includes(gordon))) ? u.trades.filter((t) => t.legs.some((l) => l.outgoing.includes(gordon))).every((t) => t.legs.every((l) => Math.abs(l.saved - (l.outTot + l.outgoing.reduce((a, p) => a + (p.ui || 0), 0) - l.inTot - l.incoming.reduce((a, p) => a + (p.ui || 0), 0))) < 1)) : true);
+  check("the tax line still uses Team Salary", E.enumerateUnder("DEN", "tax", { maxOut: 1 }).before === E.teamSalary("DEN"));
+  // P0: the poison pill is enforced: Atlanta can't match Brandon Miller's $37.35M average with Daniels's $25M
+  const dan = R.ATL.find((p) => p.player === "Dyson Daniels"), mil = R.CHA.find((p) => p.player === "Brandon Miller");
+  const pp = E.validateTrade([{ abbr: "ATL", outgoing: [dan], incoming: [mil] }, { abbr: "CHA", outgoing: [mil], incoming: [dan] }]);
+  check("Daniels for Miller is illegal: Atlanta matches Miller's poison-pill average", !pp.legal && pp.findings.some((f) => f.code === "TRADE_MATCH" && f.abbr === "ATL") && E.tradeSalaryIn(mil) > 37e6, JSON.stringify(pp.findings.map((f) => f.code + ":" + f.abbr)));
+  check("Charlotte, sending him, counts his real salary", pp.perTeam.find((p) => p.abbr === "CHA").outTot === dan.salary - dan.salary + mil.salary);
+  // P1: any payroll range is checked, however small; verdicts are legal / conditional / uncertain / illegal
+  const saved = window.ADJ;
+  try {
+    const t = "BKN", o = "WAS", pz = R[o].filter((p) => !E.restrictionFor(o, p.player) && p.salary > 20e6 && !p.min).sort((a, b) => b.salary - a.salary)[0];
+    const po = R[t].filter((p) => !E.restrictionFor(t, p.player) && p.salary < 3e6)[0];
+    const sides = [{ abbr: o, outgoing: [pz], incoming: [po] }, { abbr: t, outgoing: [po], incoming: [pz] }];
+    const need = E.S.cap + E.ROOM_CUSHION + po.salary - pz.salary;
+    window.ADJ = { ...saved, [t]: { ...saved[t], official_salary: need, apron_salary: need, band: [need - 500, need + 500], apron_band: [need - 500, need + 500] } };
+    const v = E.robustVerdict(sides);
+    check("a $1,000 payroll range that decides a trade is still checked: uncertain", v.status === "uncertain" && v.close, JSON.stringify({ s: v.status, lo: v.lo, hi: v.hi }));
+  } finally { window.ADJ = saved; }
+  const z = R.ATL.find((p) => p.player === "Zuby Ejiofor"), b1 = R.BKN.filter((p) => !E.restrictionFor("BKN", p.player) && p.salary < 3e6).slice(0, 2);
+  const cond = E.robustVerdict([{ abbr: "ATL", outgoing: [z], incoming: b1 }, { abbr: "BKN", outgoing: b1, incoming: [z] }]);
+  check("a trade that needs a waiver is conditional, with the move named", R.ATL.length - 1 + b1.length > 15 ? cond.status === "conditional" && cond.needs.some((n) => n.abbr === "ATL" && /waives/.test(n.what)) : true, JSON.stringify({ s: cond.status, needs: cond.needs }));
+  const bad = E.robustVerdict([{ abbr: "ATL", outgoing: [dan], incoming: [mil] }, { abbr: "CHA", outgoing: [mil], incoming: [dan] }]);
+  check("an illegal trade is 'illegal'", bad.status === "illegal");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

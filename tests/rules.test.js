@@ -199,14 +199,16 @@ console.log("poison pill");
   const pair = (inc) => E.validateTrade([{ abbr: "BKN", outgoing: [], incoming: [inc] }, { abbr: "CHA", outgoing: [miller], incoming: [] }], { synthetic: true });
   const withPill = pair(miller), noPill = pair({ ...miller, rx: false });
   const rest = (x) => JSON.stringify(x.findings.filter((y) => y.code !== "POISON_PILL"));
-  check("the average doesn't fit BKN's side: a warning, and the verdict is unchanged", f && f.sev === "warn" && has(withPill, "POISON_PILL") && !has(noPill, "POISON_PILL") &&
-    withPill.legal === noPill.legal && r.legal === noPill.legal && rest(withPill) === rest(noPill), show(withPill) + " vs " + show(noPill));
+  // enforced (Dec 10 review): matching and cap room use the average, so the pill can make a trade illegal
+  check("the poison pill is a note naming the average, and it is enforced", f && f.sev === "info" && has(withPill, "POISON_PILL") && !has(noPill, "POISON_PILL"), show(withPill));
+  const tsIn = withPill.perTeam.find((p) => p.abbr === "BKN");
+  check("BKN's trade salary is the average while its Team Salary uses his real salary", tsIn.inTrade === avg && tsIn.inTot === miller.salary, JSON.stringify(tsIn));
   check("the team sending him is not affected", !r.findings.some((x) => x.code === "POISON_PILL" && x.abbr === "CHA"));
 }
 withState({ adj: { BKN: S.tax + 1e6 }, tpe: {} }, () => {
   const rx = { player: "R", salary: 10e6, rx: true, yrs: [10e6, 30e6, 30e6] };   // counts as $23.33M
   const a = side("BKN", [12e6], [rx]);
-  check("$12M out covers $10M but not the $23.33M average: warning", a.legal && a.findings.some((f) => f.code === "POISON_PILL" && f.sev === "warn"), show(a));
+  check("$12M out covers $10M but not the $23.33M average: illegal (matching uses the average)", !a.legal && a.findings.some((f) => f.code === "TRADE_MATCH") && a.findings.some((f) => f.code === "POISON_PILL"), show(a));
   const b = side("BKN", [15e6], [rx]);
   check("$15M out covers the average ($24.1M allowed): note only", b.legal && b.findings.some((f) => f.code === "POISON_PILL" && f.sev === "info"), show(b));
 });
