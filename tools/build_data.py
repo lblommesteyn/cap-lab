@@ -141,7 +141,9 @@ for t, ps in ros.items():
     teams[t] = out
 
 # positions (G, F, C, G-F, F-C...) from the 2025-26 NBA stats table, by NBA id, else by unique name.
-# Players with no 2025-26 row (most rookies) get no position; the return filter treats them as unknown.
+# Players with no 2025-26 row get no position: rookies, and veterans who missed the season (e.g. Kyrie
+# Irving, Tyrese Haliburton, Fred VanVleet, Damian Lillard). The return filter treats them as unknown and
+# the page says how many a position filter leaves out.
 def add_positions(teams):
     pos_id, pos_n = {}, {}
     hdr = rows[0]

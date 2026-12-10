@@ -80,11 +80,22 @@ const RF_OPTS = [
   ["maxYrs", [["", "any length"], [1, "expiring"], [2, "≤ 2 seasons"], [3, "≤ 3 seasons"]]],
   ["pos", [["", "any position"], ["G", "guards"], ["F", "forwards"], ["C", "centers"]]],
 ];
+let zBusy = false;                                    // a z3 search is running: filters wait (changing one redraws the page)
+const rfLock = (on) => { zBusy = on; document.querySelectorAll("select[data-rf], .rf-x").forEach((x) => (x.disabled = on)); };
 function retBar(label = "Take back only") {
-  const on = !!retF();
+  const on = !!retF(), dis = zBusy ? "disabled" : "";
   return `<div class="rf ${on ? "on" : ""}" title="Players coming back to you must match every filter. Age and position unknown (position is from 2025-26 NBA stats) count as not matching."><span class="rf-l">${label}</span>${RF_OPTS.map(([k, opts]) =>
-    `<select data-rf="${k}" class="${RF[k] !== undefined && RF[k] !== "" ? "set" : ""}">${opts.map(([v, l]) => `<option value="${v}" ${String(RF[k] ?? "") === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select>`).join("")}${on ? `<button class="rf-x">clear</button>` : ""}</div>`;
+    `<select data-rf="${k}" ${dis} class="${RF[k] !== undefined && RF[k] !== "" ? "set" : ""}">${opts.map(([v, l]) => `<option value="${v}" ${String(RF[k] ?? "") === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select>`).join("")}${on ? `<button class="rf-x" ${dis}>clear</button>` : ""}${RF.pos ? posGap() : ""}</div>`;
 }
+/* positions come from 2025-26 NBA stats: anyone who didn't play then (rookies, and veterans out all
+   season) has none, and a position filter leaves them out. Say so on the page, with the biggest names. */
+let _noPos = null;
+function posGap() {
+  _noPos = _noPos || TEAMS.flatMap((t) => R[t].filter((p) => !p.pos)).sort((a, b) => b.salary - a.salary);
+  return _noPos.length ? `<span class="rf-n">${_noPos.length} players with no 2025-26 games have no listed position and are left out (${_noPos.slice(0, 3).map((p) => esc(p.player)).join(", ")}…).</span>` : "";
+}
+/* under results: say when the return filters narrowed them */
+const rfNote = () => retF() ? `<p class="note">Only deals that match your return filters.</p>` : "";
 function wireRF(root) {
   const upd = () => { saveRF(); if (typeof gCache !== "undefined") gCache = null; render(); window.capTrack && capTrack("return_filter", { ...RF }); };
   root.querySelectorAll("select[data-rf]").forEach((s) => (s.onchange = () => { const k = s.dataset.rf, v = s.value; RF[k] = v === "" ? "" : k === "pos" ? v : +v; upd(); }));
@@ -166,7 +177,7 @@ function wireBuilder(root) {
     const stop = $(".zstop", zb);
     go.onclick = async () => {
       const out = $(".zout", zb), extra = [...zb.querySelectorAll(".zx")].map((s) => s.value).filter(Boolean);
-      go.disabled = true; go.textContent = "Solving…";
+      go.disabled = true; go.textContent = "Solving…"; rfLock(true);
       let mod = null;
       stop.hidden = false; stop.disabled = false;
       stop.onclick = () => { stop.disabled = true; mod && mod.cancel(); };
@@ -187,6 +198,7 @@ function wireBuilder(root) {
         out.innerHTML = e.message === "cancelled" ? `<div class="sv-empty">Search stopped.</div>` : `<div class="sv-empty">${e.message === "not-isolated" ? (/Twitter|FBAN|FBAV|Instagram|LinkedInApp|Snapchat|; wv\)/.test(navigator.userAgent) ? "The multi-team solver can't run inside this app's browser. Tap ··· and choose <b>Open in browser</b>; everything else here works as is." : "The multi-team solver needs one page reload to start. Use Safari, Chrome or Edge.") : "Solver error: " + esc(e.message)}</div>`;
       }
       go.disabled = false; go.textContent = "Build deal"; stop.hidden = true;
+      if (!mod || !mod.running()) rfLock(false);
     };
   });
 }

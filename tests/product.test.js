@@ -6,7 +6,8 @@
 //      the same trade without the filter is sat (needs the z3 command-line tool)
 //   4. a real z3 search with a filter never hands the acquirer a filtered player
 //   5. trader.js (website z3 WASM build, main-thread path): a repeated search comes from the cache,
-//      a changed filter doesn't, and cancel() stops a running search
+//      a changed filter doesn't, cancel() stops a running search (also while z3 loads),
+//      and a second search while one runs cancels the first instead of sharing z3
 // Run: node tests/product.test.js
 const fs = require("fs"), { execFileSync } = require("child_process"), path = require("path");
 const site = path.join(__dirname, "..");
@@ -145,6 +146,19 @@ function cliContext() {
   check(`cancel stops the search (${((Date.now() - t0) / 1000).toFixed(1)}s)`, err && err.message === "cancelled", String(err && err.message));
   check("not running after cancel", !T.running());
   check("a cancelled search isn't cached", T.cacheKey(big) && T.cacheSize() === 2);
+  // a second search while one runs: the first stops ("cancelled"), the second runs on its own z3
+  t0 = Date.now();
+  const p1 = T.buildDeal(big).then(() => "finished", (e) => e.message);
+  await new Promise((r) => setTimeout(r, 30));
+  const p2 = T.buildDeal({ ...args, ret: { maxAge: 39 } });
+  const [s1, r2] = await Promise.all([p1, p2]);
+  check(`overlapping search: the first is cancelled (${s1})`, s1 === "cancelled");
+  check(`overlapping search: the second finishes on its own (${r2.status}, ${((Date.now() - t0) / 1000).toFixed(1)}s)`, r2.cached === false && r2.status === c.status && !T.running());
+  // cancel while z3 is still loading (a fresh copy of trader.js, z3 not loaded yet)
+  const T2 = await import(require("url").pathToFileURL(path.join(site, "trader.js")).href + "?fresh");
+  let e2 = null;
+  await T2.buildDeal(args, (m) => { if (/loading/.test(m)) T2.cancel(); }).catch((e) => (e2 = e));
+  check("cancel while z3 loads stops the search", e2 && e2.message === "cancelled" && !T2.running(), String(e2 && e2.message));
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

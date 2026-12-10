@@ -79,7 +79,7 @@ function viewSell() {
     <div><b class="big">${res.trades.length}</b> offers<small>${res.checked.toLocaleString()} packages checked in total</small></div>
     <div><b class="big">${E.fmtM(res.outTot)}</b> outgoing<small>${outs.map((p) => E.contractNote(p)).join(" · ")}</small></div></div>`;
   const rows = groups.map((g) => offerCard(team, outs, g, "sell")).join("");
-  return q + head + (rows || `<div class="sv-empty">No team can make a legal offer within these limits. Allow more players back or a bigger win swing${retF() ? ", or loosen your return filters" : ""}.</div>`);
+  return q + head + rfNote() + (rows || `<div class="sv-empty">No team can make a legal offer within these limits. Allow more players back or a bigger win swing${retF() ? ", or loosen your return filters" : ""}.</div>`);
 }
 function offerCard(team, outs, g, mode) {
   const best = g[0], more = g.slice(1, 6), open = gOpen[best.partner];
@@ -113,7 +113,7 @@ function viewDump() {
     <div><b class="big">${groups.length}</b> teams could take it<small>${res.trades.filter((t) => !t.incoming.length).length ? "some with nothing back" : "all must send salary back to match"}</small></div>
     <div><b class="big">${taxNow ? E.fmtM(taxNow) : "$0"}</b> ${team} tax bill now<small>estimate${E.isRepeater(team) ? ", repeater rates" : ""}; the real bill uses season-end payroll</small></div></div>
     <p class="caveat">Real salary dumps usually cost draft picks. Cap Lab doesn't model picks yet, so read this as <b>who could legally absorb the contract</b>, not who would.</p>`;
-  return q + head + (groups.map((g) => offerCard(team, outs, g, "dump")).join("") || `<div class="sv-empty">No team can legally take this contract within these limits.</div>`);
+  return q + head + rfNote() + (groups.map((g) => offerCard(team, outs, g, "dump")).join("") || `<div class="sv-empty">No team can legally take this contract within these limits${retF() ? ". Try loosening your return filters" : ""}.</div>`);
 }
 
 /* ======================= GET UNDER A LINE ======================= */
@@ -133,9 +133,9 @@ function viewUnder() {
     <p class="caveat">Almost no team has cap room in December, so a partner has to send salary back to match, and one partner can only absorb about $9–10M. Bigger cuts need two partners: a three-team deal. ${G.team}'s cornerstones stay put unless you allow them.</p>`;
   if (!u.trades.length) {
     const c = u.closest;
-    return q + head + `<div class="sv-empty"><b>No legal deal gets ${G.team} under ${lineName} with these limits.</b> ${!c ? "" : c.after <= u.L + 0.5 && c.why && c.why.length ? `The closest deal would get ${G.team} there on paper, but it isn't legal: ${esc(c.why[0].msg)}` : `The closest sheds ${E.fmtM(c.outTot - c.inTot)} and still leaves ${G.team} ${E.fmtM(c.after - u.L)} over:`}</div>${c ? underCard(c, 0, u) : ""}`;
+    return q + head + rfNote() + `<div class="sv-empty"><b>No legal deal gets ${G.team} under ${lineName} with these limits${retF() ? " and your return filters" : ""}.</b> ${!c ? "" : c.after <= u.L + 0.5 && c.why && c.why.length ? `The closest deal would get ${G.team} there on paper, but it isn't legal: ${esc(c.why[0].msg)}` : `The closest sheds ${E.fmtM(c.outTot - c.inTot)} and still leaves ${G.team} ${E.fmtM(c.after - u.L)} over:`}</div>${c ? underCard(c, 0, u) : ""}`;
   }
-  return q + head + u.trades.slice(0, 25).map((t, i) => underCard(t, i, u)).join("") + (u.trades.length > 25 ? `<p class="note">Showing the 25 cheapest of the ${u.trades.length} found.</p>` : "");
+  return q + head + rfNote() + u.trades.slice(0, 25).map((t, i) => underCard(t, i, u)).join("") + (u.trades.length > 25 ? `<p class="note">Showing the 25 cheapest of the ${u.trades.length} found.</p>` : "");
 }
 function underCard(t, i, u) {
   const legs = t.legs.map((l) => `<div class="leg"><div class="leg-h">to <b>${l.partner}</b>${dW(l.cost)}</div>

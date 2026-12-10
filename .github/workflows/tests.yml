@@ -14,6 +14,8 @@ jobs:
         run: node tests/engine.test.js
       - name: Return filters, their z3 encoding, deal builder cache and cancel
         run: node tests/product.test.js
+      - name: z3 worker (one context per run, runs queue, cancel)
+        run: node tests/worker.test.js
       - name: Matching search vs Lean spec (differential)
         run: node tests/differential.test.js 20000
       - name: z3 encoding vs engine
