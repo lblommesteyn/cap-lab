@@ -296,12 +296,12 @@ function teamPicksHTML(a) {
   const cell = (y, r) => {
     const held = tp.held.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc ${s.orig === a ? "own" : "in"}">${s.orig === a ? "own" : s.orig}${s.prot ? ` <em>${PE.protText(s.prot)}</em>` : ""} <small>${w(s)}</small></span>`);
     const owed = tp.owed.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc owed">to ${s.holder}${s.prot ? ` <em>${PE.protText(s.prot)}</em>` : ""}</span>`);
-    const pend = tp.pending.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc pend" title="${(s.notes || ["Depends on another pick"]).join(" ").replace(/"/g, "&quot;")}">${s.orig === a ? "own" : s.orig} · ${s.kind === "swap" ? "swap" : "conditional"}${s.cands ? " (" + s.cands.join("/") + ")" : ""}</span>`);
+    const pend = tp.pending.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc pend" title="${(s.notes || ["Depends on another pick"]).join(" ").replace(/"/g, "&quot;")}">${s.orig === a ? "own" : s.orig} · ${s.kind === "swap" ? "swap" : "conditional"}${s.cands ? " (" + s.cands.join("/") + ")" : ""}${s.unclear ? ` <em title="The published terms never name ${s.orig}; they may belong to another pick">terms may be misread</em>` : ""}</span>`);
     return [...held, ...owed, ...pend].join("") || `<span class="pkc none">--</span>`;
   };
   const rows = [];
-  for (let y = PE.FIRST; y <= PE.LAST; y++) rows.push(`<tr><td>${y}${sure.has(y) ? "" : ` <span class="pkc warn" title="No certain first this draft (protected or conditional picks count as possibly gone)">no sure 1st</span>`}</td><td>${cell(y, 1)}</td><td>${cell(y, 2)}</td></tr>`);
-  return `<div class="pks"><div class="pks-h">Draft picks <span class="note">SalarySwish, fetched ${E.niceDate(PK.fetched)}, ${PK.fetched.slice(0, 4)}. ${cov.modelled} picks modelled, ${cov.text} swaps or conditions shown as published text (hover). W ≈ rookie-deal wins, an approximation.</span></div>
+  for (let y = PE.FIRST; y <= PE.LAST; y++) rows.push(`<tr><td>${y}${sure.has(y) ? "" : ` <span class="pkc warn" title="No certain first this draft (protected or conditional picks count as possibly gone). Read from published text, so it may be misread.">no sure 1st</span>`}</td><td>${cell(y, 1)}</td><td>${cell(y, 2)}</td></tr>`);
+  return `<div class="pks"><div class="pks-h">Draft picks <span class="note">SalarySwish, fetched ${E.niceDate(PK.fetched)}, ${PK.fetched.slice(0, 4)}. ${cov.modelled} picks modelled, ${cov.text} swaps or conditions shown as published text (hover). W ≈ rookie-deal wins, an approximation that ignores the standings so far.</span></div>
     <table class="pkt"><thead><tr><th>Draft</th><th>1st round</th><th>2nd round</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 }
 $("#sortPills").addEventListener("click", e => { if (e.target.tagName !== "BUTTON") return; $("#sortPills .on").classList.remove("on"); e.target.classList.add("on"); sortKey = e.target.dataset.sort; renderLeague(); });

@@ -156,8 +156,8 @@
 
   /* ---------- limits + data ---------- */
   $("#hLimits").innerHTML = [
-    `<b>Draft picks: Trade Machine only.</b> You can add picks there, checked against ownership, the seven-year rule and the Stepien rule (worst case: a protected or conditional first counts as possibly gone). Swaps and "more or less favorable of" picks are shown as published text and can't be traded. The searches and the deal builder move players only, and cash isn't modeled, so dumps show who <i>could</i> take a contract, not who would.`,
-    `<b>Pick value is a rough scale.</b> Expected wins above replacement over a rookie deal, from a simple standings projection (roster value, pulled toward average for later drafts) and the lottery odds. It ignores trades, injuries and draft class strength.`,
+    `<b>Draft picks: Trade Machine only.</b> You can add picks there, checked against ownership, the seven-year rule and the Stepien rule (checked for every way a team's protected firsts could convey; a conditional first, or a protected one it holds, counts as possibly gone). The 2027 draft date isn't set yet, so 2027 picks stop being tradable on an estimated June 24, 2027. Swaps and "more or less favorable of" picks are shown as published text and can't be traded. The searches and the deal builder move players only, and cash isn't modeled, so dumps show who <i>could</i> take a contract, not who would.`,
+    `<b>Pick value is a rough scale.</b> Expected wins above replacement over a rookie deal, from a simple standings projection (roster value, pulled toward average for later drafts) and the lottery odds. It ignores the standings so far, trades, injuries and draft class strength.`,
     `<b>Value is this season only.</b> No premium for youth, contract value or playoff impact beyond the flags above.`,
     `<b>No roster limits or trade exceptions.</b> A search can leave a team above 15 players, and traded player exceptions aren't used.`,
     `<b>No-trade clauses and player consent</b> aren't modeled.`,

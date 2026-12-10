@@ -172,7 +172,7 @@ function wirePicks(root) {
   root.querySelectorAll(".pk-conv").forEach((s) => (s.onchange = () => { const v = ST.picks[s.dataset.pk]; v.prot = s.value === "roll" ? { top: v.prot.top, roll: 1, conv: "none" } : { top: v.prot.top, conv: s.value }; changed(); }));
   root.querySelectorAll(".pk select, .pk button").forEach((el) => el.addEventListener("click", (e) => e.stopPropagation()));
 }
-const pickFoot = () => (PE && window.PICKS ? `<p class="pk-foot">Draft picks: SalarySwish, fetched ${E.niceDate(window.PICKS.fetched)}, ${window.PICKS.fetched.slice(0, 4)}. Pick value (W) is an approximation: expected wins above replacement over a rookie deal, from a simple standings projection and the lottery odds. Swaps and "more or less favorable of" picks can't be traded here.</p>` : "");
+const pickFoot = () => (PE && window.PICKS ? `<p class="pk-foot">Draft picks: SalarySwish, fetched ${E.niceDate(window.PICKS.fetched)}, ${window.PICKS.fetched.slice(0, 4)}. Pick value (W) is an approximation: expected wins above replacement over a rookie deal, from a roster-value standings projection and the lottery odds; it ignores the standings so far. Swaps and "more or less favorable of" picks can't be traded here.</p>` : "");
 
 /* ======================= A. LEDGER =======================
    Dense, spreadsheet-like columns. Every number visible, nothing hidden. */

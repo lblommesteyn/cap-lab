@@ -9,8 +9,12 @@
    nothing ("none"), or the next first unprotected ("free"). */
 (function () {
   const FIRST = 2027, LAST = 2033;      // 2026-27 league year: the next seven drafts
+  // The 2027 draft date isn't announced yet; an estimate (the day the engine assumes seasons are over).
+  // From that day on, 2027 picks have been used and can't be traded.
+  const DRAFT_DAY = "2027-06-24";
+  const firstYear = () => (window.ENG && window.ENG.today && window.ENG.today() >= DRAFT_DAY ? FIRST + 1 : FIRST);
   const CLAUSE = {
-    STEPIEN: "NBA By-Laws (Ted Stepien rule): a trade may not leave a team without a first-round pick in two consecutive future drafts; a pick that might not convey counts as gone",
+    STEPIEN: "NBA By-Laws (Ted Stepien rule): a trade may not leave a team without a first-round pick in two consecutive future drafts, whichever way its protected picks turn out",
     SEVEN: "NBA trade rules (seven-year rule): draft picks may be traded at most seven drafts ahead",
     OWN: "A team may trade only draft picks it holds (and each pick once)",
     PROT: "Pick protections: a protection must name picks the team holds in every year it could roll to",
@@ -54,27 +58,55 @@
     return r + roll + conv;
   }
 
-  /* ---- Stepien: years in which a team is certain to have a first-round pick ---------------------
-     Worst case, as the rule reads: a protected pick counts as gone for the team that sent it (it
-     might convey) and as missing for the team that holds it (it might not). A swap leaves the
-     original team a first. A group of "more/less favorable of" picks whose candidates match the
-     picks one to one gives each candidate one first; anything else counts as uncertain. */
-  function sureFirsts(team, changes) {
+  /* ---- Stepien: does a team have a first-round pick in every pair of consecutive drafts? -------
+     Each protected first a team owes (published, or added in this trade) is a chain of drafts: the
+     protected year, each year it can roll to, and for "free" the year it becomes unprotected. It
+     conveys in exactly one of those years (or never, unless it ends "free"); the team keeps its own
+     first in the others. We check every combination of outcomes, so a lone rolling pick is fine
+     (the team keeps one of the two years) but a rolling pick next to a traded first is not.
+     Picks a team holds count only when certain: a protected pick it holds counts as missing (it
+     might not convey), a swap leaves the original team a first, and so does the other side of a
+     swap. A group of "more/less favorable of" picks whose candidates match the picks one to one
+     gives each candidate one first; anything else counts as uncertain. */
+  const MAX_SCEN = 4096;
+  // years after the protected one in which a protection can still take the team's own first: each
+  // roll year, and the year after the last one when it ends as an unprotected first ("free")
+  function atRisk(y, pr) {
+    const ys = (pr.roll || []).map((r) => r.y);
+    if (pr.conv === "free") ys.push((ys.length ? ys[ys.length - 1] : y) + 1);
+    return ys;
+  }
+  function firstsModel(team, changes) {
     const all = window.PICKS ? window.PICKS.picks : [];
-    const sure = new Set(), lost = new Set();
-    const credit = new Map();               // year -> teams certain of a first
-    const add = (y, t) => { if (!credit.has(y)) credit.set(y, new Map()); const c = credit.get(y); c.set(t, (c.get(t) || 0) + 1); };
-    const byYear = new Map();
-    for (const s of all) if (s.r === 1) { if (!byYear.has(s.y)) byYear.set(s.y, []); byYear.get(s.y).push(s); }
+    const credit = new Map();               // year -> certain firsts held by this team
+    const add = (y, t) => { if (t === team) credit.set(y, (credit.get(y) || 0) + 1); };
     const out = new Set((changes && changes.out || []).map(key));
+    const byYear = new Map(), chains = [], part = new Set();
+    for (const s of all) if (s.r === 1) { if (!byYear.has(s.y)) byYear.set(s.y, []); byYear.get(s.y).push(s); }
+    // published protected firsts this team owes. The source lists the team's own first in a year the
+    // pick can roll to as a condition with no terms between the same teams: that is this chain's year.
+    for (const s of all) if (s.r === 1 && s.kind === "prot" && s.prot && s.orig === team && s.holder !== team && !out.has(key(s))) {
+      const who = new Set([team, s.holder, ...(s.cands || [])]);
+      chains.push({ y: s.y, pr: s.prot });
+      for (const y of atRisk(s.y, s.prot)) {
+        const o = slot({ y, r: 1, orig: team });
+        if (o && o.kind === "cond" && !(o.notes || []).length && o.holder === team && (o.cands || []).every((c) => who.has(c))) part.add(key(o));
+      }
+    }
     for (const [y, ss] of byYear) {
       const conds = [];
       for (const s of ss) {
-        if (out.has(key(s))) continue;      // leaving in this trade
+        if (out.has(key(s)) || part.has(key(s))) continue;   // leaving in this trade, or part of a chain
         if (s.kind === "own" || s.kind === "owned") add(y, s.holder);
-        else if (s.kind === "prot" && s.prot) for (const r of s.prot.roll || []) lost.add(s.orig + "|" + r.y);
+        else if (s.kind === "prot") { /* the holder can't count on it; a chain for the team that owes it */ }
         else if (s.kind === "swap") { if (!s.cands || s.cands.includes(s.orig)) add(y, s.orig); }
-        else if (s.kind === "cond" && s.cands) conds.push(s);
+        else if (s.kind === "cond" && s.cands) {
+          // the other side of a swap right: no terms of its own, and every other candidate's pick this
+          // year is a swap. A swap exchanges firsts, so the original team ends up with one either way.
+          const side = !(s.notes || []).length && s.holder === s.orig && s.cands.includes(s.orig) &&
+            s.cands.every((c) => c === s.orig || (slot({ y, r: 1, orig: c }) || {}).kind === "swap");
+          if (side) add(y, s.orig); else conds.push(s);
+        }
       }
       // connected groups of conditional picks (shared candidates)
       const seen = new Set();
@@ -94,18 +126,59 @@
     }
     for (const ref of (changes && changes.out) || []) {
       const pr = ref.r === 1 && protOf(ref, slot(ref));
-      if (pr && ref.orig === team) for (const r of pr.roll || []) lost.add(team + "|" + r.y);
+      if (pr && ref.orig === team) chains.push({ y: ref.y, pr });
     }
-    for (let y = FIRST; y <= LAST; y++) {
-      const c = credit.get(y);
-      if (c && c.get(team) && !lost.has(team + "|" + y)) sure.add(y);
+    // a chain takes the team's own first in its later years out of the certain count, and gives it
+    // back in every year the pick doesn't convey (only if the team holds that first, once per year)
+    const claimed = new Set();
+    for (const c of chains) {
+      c.years = [c.y, ...atRisk(c.y, c.pr)];
+      c.back = c.years.filter((y, i) => {
+        if (i === 0) return true;           // the protected year: the team keeps the pick if it's protected
+        const own = slot({ y, r: 1, orig: team });
+        if (!own || claimed.has(y) || out.has(key(own))) return false;
+        if (part.has(key(own))) { claimed.add(y); return true; }          // never counted as certain
+        const held = (own.kind === "own" || own.kind === "owned") && own.holder === team;
+        if (held) { claimed.add(y); credit.set(y, credit.get(y) - 1); }
+        return held;
+      });
+      c.outcomes = c.pr.conv === "free" ? c.years : [...c.years, null];   // null: never conveys
     }
+    return { credit, chains };
+  }
+  // years that might lack a first, per combination of chain outcomes: calls f(has) for each, has(y) -> bool
+  function scenarios(team, changes, f) {
+    const { credit, chains } = firstsModel(team, changes);
+    let n = 1; for (const c of chains) n *= c.outcomes.length;
+    if (n > MAX_SCEN) { f((y) => (credit.get(y) || 0) >= 1); return; }   // too many: every chain counts as gone
+    const pick = chains.map(() => 0);
+    for (let i = 0; i < n; i++) {
+      let r = i;
+      for (let j = 0; j < chains.length; j++) { pick[j] = r % chains[j].outcomes.length; r = Math.floor(r / chains[j].outcomes.length); }
+      const got = new Map(credit);
+      chains.forEach((c, j) => { const t = c.outcomes[pick[j]]; for (const y of c.back) if (y !== t) got.set(y, (got.get(y) || 0) + 1); });
+      f((y) => (got.get(y) || 0) >= 1);
+    }
+  }
+  // years in which a team is certain to have a first (in every outcome)
+  function sureFirsts(team, changes) {
+    const sure = new Set();
+    for (let y = FIRST; y <= LAST; y++) sure.add(y);
+    scenarios(team, changes, (has) => { for (let y = FIRST; y <= LAST; y++) if (!has(y)) sure.delete(y); });
     return sure;
   }
-  // consecutive drafts (y, y+1) with no certain first; the draft after the window is assumed owned
+  // first years y of consecutive drafts (y, y+1) with no first in some outcome; the draft after the
+  // window is assumed owned
+  function stepienGaps(team, changes) {
+    const g = new Set();
+    scenarios(team, changes, (has) => { for (let y = firstYear(); y < LAST; y++) if (!has(y) && !has(y + 1)) g.add(y); });
+    return [...g].sort();
+  }
+  // consecutive drafts (y, y+1) neither of which is certain, from a sureFirsts set (stricter than
+  // stepienGaps: it doesn't know a lone rolling pick conveys in only one of its years)
   function gaps(sure) {
     const g = [];
-    for (let y = FIRST; y < LAST; y++) if (!sure.has(y) && !sure.has(y + 1)) g.push(y);
+    for (let y = firstYear(); y < LAST; y++) if (!sure.has(y) && !sure.has(y + 1)) g.push(y);
     return g;
   }
 
@@ -136,7 +209,7 @@
       const k = key(p), s = slot(p), L = label(p);
       if (sentBy.has(k)) err("PICK_DUPLICATE", side.abbr, `The ${L} appears more than once in this trade.`, CLAUSE.OWN, { pick: k });
       sentBy.set(k, side.abbr);
-      if (p.y < FIRST) { err("PICK_YEAR", side.abbr, `The ${p.y} draft has already happened.`, CLAUSE.SEVEN, { pick: k }); continue; }
+      if (p.y < firstYear()) { err("PICK_YEAR", side.abbr, `The ${p.y} draft has already happened.`, CLAUSE.SEVEN, { pick: k }); continue; }
       if (p.y > LAST) { err("PICK_YEAR", side.abbr, `The ${L} is more than seven drafts ahead (the furthest tradable now is ${LAST}).`, CLAUSE.SEVEN, { pick: k }); continue; }
       if (!s) { err("PICK_UNKNOWN", side.abbr, `There is no ${L}.`, CLAUSE.OWN, { pick: k }); continue; }
       if (s.kind === "swap" || s.kind === "cond") { err("PICK_CONDITIONAL", side.abbr, `The ${L} is tied to a pending condition (${(s.notes || ["see source"])[0]}); Cap Lab doesn't trade conditional picks.`, CLAUSE.OWN, { pick: k }); continue; }
@@ -154,7 +227,11 @@
           const o = slot({ y: end, r: 2, orig: side.abbr });
           if (end <= LAST && (!o || o.kind !== "own" || o.holder !== side.abbr || sent.has(key(o)))) err("PICK_PROT", side.abbr, `The ${L} turns into ${side.abbr}'s ${end} 2nd if it never conveys, and ${side.abbr} doesn't hold that pick.`, CLAUSE.PROT, { pick: k });
         }
-        if (p.prot.conv === "free" && end + 1 > LAST) err("PICK_YEAR", side.abbr, `The ${L} would become an unprotected ${end + 1} first, more than seven drafts ahead.`, CLAUSE.SEVEN, { pick: k });
+        if (p.prot.conv === "free") {
+          const o = slot({ y: end + 1, r: 1, orig: side.abbr });
+          if (end + 1 > LAST) err("PICK_YEAR", side.abbr, `The ${L} would become an unprotected ${end + 1} first, more than seven drafts ahead.`, CLAUSE.SEVEN, { pick: k });
+          else if (!o || o.kind !== "own" || o.holder !== side.abbr || sent.has(key(o))) err("PICK_PROT", side.abbr, `The ${L} turns into ${side.abbr}'s unprotected ${end + 1} first if it never conveys, but ${side.abbr} doesn't hold that pick free and clear.`, CLAUSE.PROT, { pick: k });
+        }
       }
     }
     if (!opts.side) {
@@ -174,10 +251,13 @@
       if (!outs.length) continue;
       // a protected incoming pick is protected the way its sender set it
       const insFull = ins.map((p) => { for (const o of sides) for (const q of o.picksOut || []) if (key(q) === key(p)) return q; return p; });
-      const before = new Set(gaps(sureFirsts(side.abbr))), after = gaps(sureFirsts(side.abbr, { out: outs, in: insFull }));
+      const before = new Set(stepienGaps(side.abbr)), after = stepienGaps(side.abbr, { out: outs, in: insFull });
       const fresh = after.filter((y) => !before.has(y));
+      // a slot whose published terms never name its own team may be misread (fetch_picks.unclear)
+      const doubt = window.PICKS.picks.some((s) => s.unclear && s.r === 1 && fresh.some((y) => s.y === y || s.y === y + 1) &&
+        (s.orig === side.abbr || s.holder === side.abbr || (s.cands || []).includes(side.abbr)));
       if (fresh.length) err("STEPIEN", side.abbr,
-        `${side.abbr} would have no certain first-round pick in ${fresh.map((y) => y + " and " + (y + 1)).join(", ")} (protected and conditional picks count as possibly gone).`, CLAUSE.STEPIEN, { years: fresh });
+        `${side.abbr} could end up with no first-round pick in ${fresh.map((y) => y + " and " + (y + 1)).join(", ")} (checked for every way its protected picks could convey; conditional picks count as possibly gone).${doubt ? " Some of these picks' published terms may be misread." : ""}`, CLAUSE.STEPIEN, { years: fresh });
     }
   }
 
@@ -267,6 +347,6 @@
   // probability a team's first lands in each slot (1..30) for a draft
   const slotOdds = (y, team) => { const D = simulate().d[y]; return D && D[team] ? Array.from(D[team].p1).slice(1) : null; };
 
-  window.PICKS_ENG = { FIRST, LAST, CLAUSE, key, label, slot, tradable, teamPicks, protOf, protText, sureFirsts, gaps,
+  window.PICKS_ENG = { FIRST, LAST, DRAFT_DAY, firstYear, CLAUSE, key, label, slot, tradable, teamPicks, protOf, protText, sureFirsts, stepienGaps, atRisk, gaps,
     shape, check, slotWins, pickValue, valueOf, slotOdds, simulate };
 })();

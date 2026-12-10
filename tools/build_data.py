@@ -175,9 +175,14 @@ if os.path.exists(_pk_path):
     for s in _pk["picks"]:
         for t in {s["orig"], s["holder"], *s.get("cands", [])}:
             if t in _cov: _cov[t]["text" if s["kind"] in ("swap", "cond") else "modelled"] += 1
+    import importlib.util as _ilu           # fetch_picks.unclear: notes that never name the slot's own team
+    _spec = _ilu.spec_from_file_location("fetch_picks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch_picks.py"))
+    _fp = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_fp)
+    for s in _pk["picks"]:
+        if _fp.unclear(s): s["unclear"] = True
     js += "window.PICKS=%s;\n" % json.dumps({"source": _pk["source"], "fetched": _pk["fetched"], "years": [2027, 2033],
                                              "picks": _pk["picks"], "coverage": _cov}, separators=(",", ":"))
-    print(f"picks {len(_pk['picks'])} slots ({_pk['fetched']}) | conditional, kept as text: {sum(1 for s in _pk['picks'] if s['kind'] in ('swap', 'cond'))}")
+    print(f"picks {len(_pk['picks'])} slots ({_pk['fetched']}) | conditional, kept as text: {sum(1 for s in _pk['picks'] if s['kind'] in ('swap', 'cond'))} | notes may be misread: {sum(1 for s in _pk['picks'] if s.get('unclear'))}")
 else:
     print("picks: sources/picks.json missing (run tools/fetch_picks.py); window.PICKS not written")
 

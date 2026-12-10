@@ -90,7 +90,84 @@ check("Stepien: an unprotected first coming back fills the gap",
 check("Stepien: a protected first coming back doesn't",
   codes(deal(A, B, [pick(2028, 1, A), pick(2029, 1, A)], [pick(2029, 1, B, { top: 3, conv: "none" })])).includes("STEPIEN"));
 check("Stepien: seconds don't matter", !codes(deal(A, B, [pick(2028, 2, A), pick(2029, 2, A), pick(2030, 2, A)])).includes("STEPIEN"));
-check("Stepien gaps: none for a clean team", PE.gaps(PE.sureFirsts(A)).length === 0);
+check("Stepien: a lone rolling protection is fine (the pick conveys in one of the two years)",
+  !codes(deal(A, B, [pick(2028, 1, A, { top: 5, roll: 1, conv: "none" })])).includes("STEPIEN"));
+check("Stepien: a lone 'then unprotected' first is fine", !codes(deal(A, B, [pick(2028, 1, A, { top: 4, conv: "free" })])).includes("STEPIEN"));
+check("Stepien: a 'then unprotected' first takes the next year too (2028 free + 2030 out leaves 2029-30 empty if it converts)",
+  codes(deal(A, B, [pick(2028, 1, A, { top: 4, conv: "free" }), pick(2030, 1, A)])).includes("STEPIEN"));
+check("PICK_PROT: 'then unprotected' needs the next year's first", codes(deal(A, B, [pick(2028, 1, A, { top: 4, conv: "free" }), pick(2029, 1, A)])).includes("PICK_PROT"));
+check("PICK_PROT: 'then unprotected' with the next first held is fine", !codes(deal(A, B, [pick(2028, 1, A, { top: 4, conv: "free" })])).includes("PICK_PROT"));
+check("PICK_YEAR: a 2033 first can't turn into a 2034 first", codes(deal(A, B, [pick(2033, 1, A, { top: 4, conv: "free" })])).includes("PICK_YEAR"));
+
+// ---- Stepien on fixed fixture data (window.PICKS swapped for a small hand-built table)
+{
+  const real = window.PICKS, T = Object.keys(window.ROSTERS).sort(), X = T[0], Y = T[1], Z = T[2];
+  const fixture = (edit) => {
+    const picks = [];
+    for (let y = 2027; y <= 2033; y++) for (const r of [1, 2]) for (const t of T) picks.push({ y, r, orig: t, holder: t, kind: "own" });
+    edit((y, r, orig) => picks.find((s) => s.y === y && s.r === r && s.orig === orig));
+    return { ...real, picks };
+  };
+  window.PICKS = fixture(() => {});
+  check("fixture: every team is certain of all seven firsts, no gaps", T.every((t) => PE.sureFirsts(t).size === 7 && PE.stepienGaps(t).length === 0));
+  // X holds Z's 2031 first outright: a rolling 2030 protection can only take X's own 2031 first
+  window.PICKS = fixture((at) => Object.assign(at(2031, 1, Z), { holder: X, kind: "owned" }));
+  check("fixture: an extra first in the roll year keeps that year certain", PE.sureFirsts(X, { out: [pick(2030, 1, X, { top: 4, roll: 1, conv: "none" })] }).has(2031));
+  check("fixture: roll 2030 + 2032 out passes when X holds another 2031 first",
+    !codes(deal(X, Y, [pick(2030, 1, X, { top: 4, roll: 1, conv: "none" }), pick(2032, 1, X)])).includes("STEPIEN"));
+  window.PICKS = fixture(() => {});
+  check("fixture: without it, roll 2030 + 2032 out is a Stepien gap",
+    codes(deal(X, Y, [pick(2030, 1, X, { top: 4, roll: 1, conv: "none" }), pick(2032, 1, X)])).includes("STEPIEN"));
+  // published: X's 2027 first is lottery protected, then unprotected in 2028 (held by Y)
+  window.PICKS = fixture((at) => {
+    Object.assign(at(2027, 1, X), { holder: Y, kind: "prot", prot: { lo: 1, hi: 14, roll: [], conv: "free" } });
+    Object.assign(at(2028, 1, X), { kind: "cond", cands: [X, Y] });
+  });
+  check("fixture: a published 'then unprotected' first leaves neither year certain", !PE.sureFirsts(X).has(2027) && !PE.sureFirsts(X).has(2028));
+  check("fixture: ...but no gap on its own", PE.stepienGaps(X).length === 0);
+  check("fixture: ...and trading the 2029 first then is a gap (2028-29 if it converts)", codes(deal(X, Z, [pick(2029, 1, X)])).includes("STEPIEN"));
+  check("fixture: the holder can't count on the protected pick", codes(deal(Y, Z, [pick(2027, 1, Y), pick(2028, 1, Y)])).includes("STEPIEN"));
+  // the other side of a swap right: X's own 2028 is listed as a condition with no terms, Y's 2028 is X's swap
+  window.PICKS = fixture((at) => {
+    Object.assign(at(2028, 1, X), { kind: "cond", cands: [X, Y] });
+    Object.assign(at(2028, 1, Y), { holder: X, kind: "swap", notes: ["Swap Option Details: X may swap 2028 firsts with Y"] });
+  });
+  check("fixture: the other side of a swap still leaves the team a first", PE.sureFirsts(X).has(2028) && PE.sureFirsts(Y).has(2028));
+  window.PICKS = real;
+}
+check("slots flagged as possibly misread have notes that never name their own team",
+  PK.picks.filter((s) => s.unclear).every((s) => (s.notes || []).length && !(s.notes || []).join(" ").includes(s.orig)));
+
+// ---- real data: an extra first held outright in the roll year (e.g. BKN holding NYK's 2031)
+{
+  const extra = PK.picks.find((s) => s.r === 1 && s.kind === "owned" && s.y > 2028 && s.y <= 2033 && [s.y - 1, s.y].every((y) => (PE.slot(pick(y, 1, s.holder)) || {}).kind === "own" && PE.slot(pick(y, 1, s.holder)).holder === s.holder));
+  if (extra) {
+    const t = extra.holder, to = t === A ? B : A;
+    check(`${t} can send its ${extra.y - 1} first rolling into ${extra.y}, where it also holds ${extra.orig}'s first`,
+      !codes(deal(t, to, [pick(extra.y - 1, 1, t, { top: 4, roll: 1, conv: "none" })])).includes("STEPIEN"));
+  }
+  // re-trading a published protected pick keeps its protection
+  const pub = PK.picks.find((s) => s.kind === "prot" && s.r === 1 && s.prot && !s.prot.roll.length && PE.tradable(s));
+  if (pub) {
+    const to = [A, B].find((t) => t !== pub.holder && t !== pub.orig);
+    const r = deal(pub.holder, to, [pick(pub.y, 1, pub.orig)]);
+    check(`${pub.holder} can re-trade the ${PE.label(pub)} (${PE.protText(pub.prot)})`, !codes(r).some((c) => c.startsWith("PICK_")), codes(r).join(","));
+    const v = PE.pickValue(pick(pub.y, 1, pub.orig));
+    check("...and its value keeps the protection", v.value < v.unprot && v.convey < 1);
+    check("...and its text too", PE.protText(PE.protOf(pick(pub.y, 1, pub.orig), PE.slot(pub))) === PE.protText(pub.prot) && PE.protText(pub.prot) !== "unprotected");
+  }
+}
+
+// ---- the 2027 draft date
+{
+  const saved = window.CAP_TODAY;
+  window.CAP_TODAY = "2027-06-23";
+  check("a 2027 pick can be traded before the draft", !codes(deal(A, B, [pick(2027, 2, A)])).includes("PICK_YEAR"));
+  window.CAP_TODAY = PE.DRAFT_DAY;
+  check("a 2027 pick can't be traded once the 2027 draft has happened", codes(deal(A, B, [pick(2027, 2, A)])).includes("PICK_YEAR"));
+  check("...and 2028 still can", !codes(deal(A, B, [pick(2028, 2, A)])).includes("PICK_YEAR"));
+  window.CAP_TODAY = saved;
+}
 
 // ---- protections as a structure
 check("a roll must land on a first the team holds", codes(deal(A, B, [pick(2028, 1, A, { top: 8, roll: 1, conv: "none" }), pick(2029, 1, A)])).includes("PICK_PROT"));
@@ -123,7 +200,12 @@ check("protText reads lottery and rolls", PE.protText(PE.protOf(pick(2028, 1, A,
   const unprot = PE.valueOf(2028, 1, t, null).value;
   check("a 2nd-round fallback is worth more than nothing", second > none);
   check("a roll is worth more than nothing", rolled > none);
-  check("every protected version is worth less than unprotected", [none, second, rolled].every((v) => v < unprot) && free <= unprot + 3);
+  check("every protected version is worth less than unprotected", [none, second, rolled].every((v) => v < unprot));
+  // for a lottery-bound team, a protected first that becomes next year's unprotected first is worth less
+  // than this year's unprotected first (the next year's pick regresses toward the middle)
+  const weakest = teams.map((x) => [x, window.ROSTERS[x].reduce((a, p) => a + E.valOf(p), 0)]).sort((a, b) => a[1] - b[1])[0][0];
+  const freeW = PE.valueOf(2027, 1, weakest, { lo: 1, hi: 10, roll: [], conv: "free" }).value, unprotW = PE.valueOf(2027, 1, weakest, null).value;
+  check("a 'then unprotected' first is worth less than unprotected for a lottery team, more than nothing", freeW < unprotW && freeW > PE.valueOf(2027, 1, weakest, { lo: 1, hi: 10, roll: [], conv: "none" }).value, `${freeW} vs ${unprotW}`);
   let m2 = true;
   for (const tt of teams) { let prev = Infinity; for (let hi = 31; hi <= 60; hi++) { const v = PE.valueOf(2030, 2, tt, { lo: 31, hi, roll: [], conv: "none" }).value; if (v > prev + 1e-9) m2 = false; prev = v; } }
   check("second-round protections are monotonic too", m2);

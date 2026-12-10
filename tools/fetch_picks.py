@@ -13,6 +13,8 @@ One row per pick slot (draft year, round, original team). For each slot we keep:
           cond    pending condition (more/less favorable of several picks), or tied to another pick
   prot    {lo, hi, roll:[{y,lo,hi}], conv} when the protection text parses (pick numbers, 1-60)
   notes   the pending condition text, as published
+Slots whose notes name other teams but not the original team are printed for a hand check (unclear()),
+and build_data.py marks them "unclear" so the site can say the terms may be misread.
 Only pending terms are kept; resolved ones (past drafts) are dropped.
 """
 import datetime, html, json, os, re, sys, urllib.request
@@ -44,6 +46,28 @@ def page(year, cache):
         return open(os.path.join(cache, f"sw{year}.html"), encoding="utf-8").read()
     req = urllib.request.Request(URL.format(year), headers={"User-Agent": "Mozilla/5.0 (cap-lab data build)"})
     return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+
+
+# other spellings SalarySwish uses in its notes
+ALIASES = {"WAS": ["WSH"], "UTA": ["UTH"], "PHX": ["PHO"], "GSW": ["GS"], "NOP": ["NO"], "SAS": ["SA"], "NYK": ["NY"], "BKN": ["BRK"]}
+
+
+def team_words(abbr):
+    name = next(n for n, a in NAMES.items() if a == abbr)
+    return [abbr, *ALIASES.get(abbr, []), name.split()[-1], " ".join(name.split()[:-1])]
+
+
+def mentions(text_, abbr):
+    return any(re.search(rf"\b{re.escape(w)}\b", text_) for w in team_words(abbr))
+
+
+def unclear(rec):
+    """notes that name other teams but never this slot's original team: probably filed under the
+    wrong slot when the page was parsed, so the slot's terms may be misread"""
+    t = " ".join(rec.get("notes", []))
+    if not t or mentions(t, rec["orig"]):
+        return False
+    return any(mentions(t, a) for a in NAMES.values() if a != rec["orig"])
 
 
 def parse_prot(notes, year, rnd):
@@ -174,6 +198,7 @@ def main():
     from collections import Counter
     print("slots", len(picks), Counter(p["kind"] for p in picks))
     print("protected without a parsed range:", [(p["y"], p["r"], p["orig"]) for p in picks if p["kind"] == "prot" and "prot" not in p])
+    print("notes that don't name the original team (check by hand):", [(p["y"], p["r"], p["orig"], p["holder"]) for p in picks if unclear(p)])
 
 
 if __name__ == "__main__":
