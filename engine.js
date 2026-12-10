@@ -36,7 +36,7 @@ const CLAUSE = {
   CASH_APRON2: "CBA Art. VII 2(e): a team above the second apron after a trade can't send cash in it",
   CASH_BAL: "Cash in a trade goes from one team to another: the cash sent must equal the cash received",
   ROSTER: "CBA Art. XXIX Sec. 2: at most 15 standard contracts in the season (21 players before opening night); at least 14, or 12-13 for up to two weeks at a time and 28 days a season",
-  HARDCAP1: "CBA Art. VII 2(e): using the expanded traded player exception (taking back more than 100% + $250K of a group's outgoing salary), or using a traded player exception from the prior year, hard-caps a team at the first apron for the rest of the league year",
+  HARDCAP1: "CBA Art. VII 2(e): using the expanded traded player exception (taking back more than 100% + $250K of a group's outgoing salary), or using a traded player exception after the end of the regular season it arose in, hard-caps a team at the first apron for the rest of the league year (Transaction Restrictions Table rows E and F)",
   HARDCAP2: "CBA Art. VII 2(e): aggregating salaries in a trade, sending cash, or using an exception from a sign-and-trade hard-caps a team at the second apron for the rest of the league year",
   TPE: "CBA Art. VII 6(j)(1): a traded player exception lasts one year and absorbs players whose salaries fit in it (plus $250K below the first apron); exceptions can't be combined",
   POISON: "CBA Art. VII (rookie scale extension, the 'poison pill'): until the extension starts, the team receiving the player counts the average of this season's salary and every extension year",
@@ -221,15 +221,27 @@ const LINE_RANK = { apron2: 1, apron1: 2 };              // stricter line = high
 const stricter = (a, b) => ((LINE_RANK[a] || 0) >= (LINE_RANK[b] || 0) ? a : b) || null;
 const lineVal = (k) => (k === "apron1" ? S.apron1 : k === "apron2" ? S.apron2 : null);
 /* Existing traded player exceptions usable today (RULES.tpe from sources/tpe_2026-27.json).
-   line: the hard cap using it triggers, so a team ending above that line can't use it
-   (prior-year exception: first apron; one created by a sign-and-trade: second apron). */
+   line: the hard cap using it triggers, and a team ending above that line can't use it
+   (CBA Art. VII 2(e)(2)(i), Transaction Restrictions Table):
+     row F, first apron: used after the end of the regular season in which the exception arose
+       (one created in the off-season: after the end of the following regular season);
+     row J, second apron: an exception that arose from a sign-and-trade.
+   An exception expires a year after the trade that created it (6(j)(1)(i)), so it was created
+   on its expiry date one year earlier. The 2026-27 regular season's last day is our estimate. */
+const REG_SEASON_ENDS = ["2025-04-13", "2026-04-12", "2027-04-11"];
+function tpeLine(t, d = today()) {
+  const created = String(Number(t.expires.slice(0, 4)) - 1) + t.expires.slice(4);
+  const end = REG_SEASON_ENDS.find((e) => e >= created);           // the regular season it arose in, or the next one
+  const late = end ? d > end : false;
+  return stricter(late ? "apron1" : null, t.sign_and_trade ? "apron2" : null);
+}
 let _tpe = null;
 function tpesFor(team) {
   const all = window.RULES && window.RULES.tpe;
   if (!all || !Object.hasOwn(all, team)) return [];
   const d = today();
   if (!_tpe || _tpe.src !== all || _tpe.d !== d) _tpe = { src: all, d, by: {} };   // searches call this per candidate
-  return _tpe.by[team] || (_tpe.by[team] = all[team].filter((t) => d < t.expires).map((t) => ({ ...t, line: t.prior ? "apron1" : t.sign_and_trade ? "apron2" : null })));
+  return _tpe.by[team] || (_tpe.by[team] = all[team].filter((t) => d < t.expires).map((t) => ({ ...t, line: tpeLine(t, d) })));
 }
 const hasTpeData = () => !!(window.RULES && window.RULES.tpe);
 /* cash a team has already sent / received in trades this league year, or null if unknown */
@@ -595,7 +607,7 @@ function validateTrade(sidesIn, opts = {}) {
       for (const x of g) if (x.tpe !== undefined && list[x.tpe].line) {
         const t = list[x.tpe];
         line = stricter(line, t.line);
-        why.push({ line: t.line, text: `uses the ${t.from} exception (${t.prior ? "from the prior year" : "from a sign-and-trade"})` });
+        why.push({ line: t.line, text: `uses the ${t.from} exception (${t.line === "apron1" ? "after the end of the regular season it arose in" : "from a sign-and-trade"})` });
       }
       return { groups: g, list, line, why };
     };
@@ -1097,7 +1109,7 @@ function enumerateUnder(team, line, opts = {}) {
   return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
 
-window.ENG = { tierOfTeam, tradeSalaryIn, fuzzNote, payrollBand, apronBand, incentivesUnknown, fuzzy, tierFor, tierRange, atPayrollEnd, robustVerdict, shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
+window.ENG = { tpeLine, tierOfTeam, tradeSalaryIn, fuzzNote, payrollBand, apronBand, incentivesUnknown, fuzzy, tierFor, tierRange, atPayrollEnd, robustVerdict, shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, tpesFor, hasTpeData, cashSoFar, stricter, lineVal, REG_SEASON_OPEN, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, winsRange, rangeTag, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,

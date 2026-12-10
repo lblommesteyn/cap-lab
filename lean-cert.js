@@ -87,7 +87,8 @@
   const playerLean = (p) => `def ${p.ident} : Player := ${playerFields(p)}\n`;
 
   /* ---------- a team's books ---------- */
-  const lineOf = (t) => (t.prior ? E().S.apron1 : t.sign_and_trade ? E().S.apron2 : null);
+  // the hard cap using it triggers today (engine.tpeLine: Transaction Restrictions Table rows F and J)
+  const lineOf = (t) => { const k = E().tpeLine ? E().tpeLine(t) : (t.prior ? "apron1" : t.sign_and_trade ? "apron2" : null); return k === "apron1" ? E().S.apron1 : k === "apron2" ? E().S.apron2 : null; };
   function teamBooks(t) {
     const tp = W.RULES && W.RULES.tpe && has(W.RULES.tpe, t) ? W.RULES.tpe[t] : [];
     const c = E().cashSoFar(t) || { sent: 0, received: 0 };

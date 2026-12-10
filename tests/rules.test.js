@@ -153,19 +153,19 @@ withState({ adj: { BKN: S.apron1 + 5e6 }, tpe: { BKN: [X()] } }, () => {
   check("over the 1st apron after the trade: the exception takes exactly its amount", side("BKN", [], [10e6]).legal);
   check("...with no $250K", !side("BKN", [], [10e6 + 1]).legal);
 });
-withState({ adj: { BKN: S.tax + 1e6 }, tpe: { BKN: [X({ prior: true })] } }, () => {
+withState({ adj: { BKN: S.tax + 1e6 }, tpe: { BKN: [X({ prior: true, expires: "2027-02-05" })] } }, () => {
   check("a prior-year exception can't be used by a team that ends above the 1st apron", !side("BKN", [], [10e6]).legal);
 });
-withState({ adj: { BKN: S.tax - 5e6 }, tpe: { BKN: [X({ prior: true })] } }, () => {
+withState({ adj: { BKN: S.tax - 5e6 }, tpe: { BKN: [X({ prior: true, expires: "2027-02-05" })] } }, () => {
   const r = side("BKN", [], [10e6]);
-  check("...and using one below it hard-caps the team at the 1st apron", r.legal && r.findings.some((f) => f.code === "HARD_CAP_NEW" && f.line === S.apron1 && /prior year/.test(f.msg)), show(r));
+  check("...and using one below it hard-caps the team at the 1st apron", r.legal && r.findings.some((f) => f.code === "HARD_CAP_NEW" && f.line === S.apron1 && /after the end of the regular season/.test(f.msg)), show(r));
 });
 withState({ adj: { BKN: S.apron2 - 5e6 }, tpe: { BKN: [X({ sign_and_trade: true })] } }, () => {
   const r = side("BKN", [], [4e6]);
   check("a sign-and-trade exception: usable under the 2nd apron, and hard-caps the team there", r.legal && r.perTeam[0].hardCapAfter === "apron2", show(r));
   check("...not if the team would end above the 2nd apron", !side("BKN", [], [6e6]).legal);
 });
-withState({ adj: { BKN: S.tax + 1e6 }, tpe: { BKN: [X({ prior: true }), X({ amount: 9e6 })] } }, () => {
+withState({ adj: { BKN: S.tax + 1e6 }, tpe: { BKN: [X({ prior: true, expires: "2027-02-05" }), X({ amount: 9e6 })] } }, () => {
   const r = side("BKN", [], [9e6]);
   check("given a choice, the team uses the exception that sets no hard cap", r.legal && !has(r, "HARD_CAP_NEW") && r.perTeam[0].tpeUsed[0].amount === 9e6, show(r));
 });
@@ -249,6 +249,19 @@ else {
   check("z3: without exception data it can't (unsat)", withState({ tpe: null }, solve) === "unsat");
   check("z3: with the exception $1 too small it can't (unsat)", withState({ tpe: { UTA: [X({ amount: 14517480 - 250001, from: "K (Lakers)" })] } }, solve) === "unsat");
   check("z3: at exactly amount + $250K it can (sat)", withState({ tpe: { UTA: [X({ amount: 14517480 - 250000, from: "K (Lakers)" })] } }, solve) === "sat");
+}
+
+// TPE hard-cap trigger (Transaction Restrictions Table row F): first apron once used after the end
+// of the regular season it arose in; an off-season exception stays free through the next regular season
+{
+  const deadlineTpe = { expires: "2027-02-05", from: "x" }, summerTpe = { expires: "2027-07-08", from: "y" }, sntTpe = { expires: "2027-08-20", from: "z", sign_and_trade: true };
+  check("a Feb 2026 exception used in Dec 2026 triggers the first apron", E.tpeLine(deadlineTpe, "2026-12-10") === "apron1");
+  check("a Feb 2026 exception used before that season ended would not", E.tpeLine(deadlineTpe, "2026-03-01") === null);
+  check("a July 2026 exception is free through the 2026-27 regular season", E.tpeLine(summerTpe, "2027-02-01") === null);
+  check("...and triggers the first apron after it ends", E.tpeLine(summerTpe, "2027-05-01") === "apron1");
+  check("a sign-and-trade exception triggers the second apron", E.tpeLine(sntTpe, "2026-12-10") === "apron2");
+  check("...and the stricter first apron once it's late", E.tpeLine(sntTpe, "2027-05-01") === "apron1");
+  check("today's data: every exception's trigger matches its source label", Object.values(window.RULES.tpe).flat().every((t) => E.tpeLine(t, "2026-12-10") === (t.prior ? "apron1" : t.sign_and_trade ? "apron2" : null)));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
