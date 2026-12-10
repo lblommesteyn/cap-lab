@@ -242,7 +242,7 @@ function renderBuilt(res, secs) {
     const gets = moves.filter(m => m.to === t).map(m => m.p.ref), sends = moves.filter(m => m.from === t).map(m => m.p.ref);
     const list = (ps) => ps.map(p => `<div class="bp">${avatar(p, 26)}<span>${p.player}</span><b>${pW(p)}</b></div>`).join("") || `<div class="note" style="margin:0">--</div>`;
     const x = v.delta[t];
-    return `<div class="bcol"><div class="bcol-h">${t} <span class="dchip ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span></div><div class="bl">receives</div>${list(gets)}<div class="bl">sends</div>${list(sends)}</div>`;
+    return `<div class="bcol"><div class="bcol-h">${t} <span class="dchip ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>${E.rangeTag(E.winsRange(gets, sends))}</div><div class="bl">receives</div>${list(gets)}<div class="bl">sends</div>${list(sends)}</div>`;
   }).join("");
   const proof = res.proven
     ? (res.bound === undefined ? `<span class="real ok">proven best</span> for you within your fairness limit`

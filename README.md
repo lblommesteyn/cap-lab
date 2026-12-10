@@ -34,6 +34,7 @@ and let a real SMT solver build the multi-team deals nobody else can.
 | Cap totals (Team Salary) | Rebuilt in `build_data.py`: this season's contract rows + dead money (waived/stretched rows, `waived_2026-27.json`) | `sources/contracts_full_2026_27.json` |
 | Snapshot totals (fallback, cross-check) | Spotrac (via reedrosenbacher.com, Sept 10; 4 teams Dec 8) | `sources/cap_adjustments_2026_27.json` |
 | Player value | Cap Lab APM (ridge, from court-live play-by-play) averaged with Basketball-Reference BPM; built on the PC by `nba-cap-lint/data/value_build.py` | `sources/value_*.json` |
+| Long injuries (override availability) | CBS Sports injury report (read Dec 9, 2026) | `sources/injuries_2026-27.json` |
 | NBA person ids (headshots only) | NBA player list | `sources/nba_ids.json` |
 | Trade restrictions | Hoops Rumors (Dec 15, Jan 15, special dates) | `sources/rules_2026-27.json` |
 | Hard caps, taxpayer MLE | Hoops Rumors tracker, one entry per team with trigger, source and date checked | `sources/rules_2026-27.json` |
@@ -50,10 +51,17 @@ incentives. Apron Team Salary (which also counts unlikely incentives) isn't publ
 the site says so. To add season-end dates, fill `season_over` (team: yyyy-mm-dd, last game) and
 `season_over_source` in `rules_2026-27.json`; the build checks the format.
 
+Value is expected rest-of-season wins: wins per game played (rating + 2, times minutes per
+game / 48, times 2.7 / 82) times availability (smoothed share of games played) times games he
+can play (fewer when `injuries_*.json` lists a long absence). The model's pieces live in
+`tools/value_model.py`; `python3 tools/tune_value.py` prints where its two prior strengths come
+from. Minutes per game are his minutes on his current team; a new team's rotation isn't modeled.
+
 ## Develop and deploy
 
 - `node tests/engine.test.js` runs the engine regression tests.
 - `node tests/payroll.test.js` checks the rebuilt team payrolls (sane totals, recent published totals, sourced dead money and hard caps).
+- `node tests/wins.test.js` checks the wins model: availability, priors, injury override, and the injury range.
 - `node tests/differential.test.js 5000` checks the matching search against a brute-force copy of the Lean spec.
 - `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
 - `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up

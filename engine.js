@@ -120,6 +120,36 @@ function hardCapLine(team) {
 }
 // a team can always play a replacement-level player, so value is floored at 0
 const valOf = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
+/* Injury range for a team's wins change. valOf is the expected value (what z3 and the searches
+   use, so they stay linear). Here each player's remaining games are drawn binomially: gl games
+   he can play, each at his availability a; wins = wins per game played x games. Returns the
+   expected change and the q-th and (1-q)-th percentiles of n seeded simulations. */
+function winsRange(incoming, outgoing, { n = 2000, q = 0.1, seed = 7 } = {}) {
+  const side = (ps, sg) => ps.filter((p) => valOf(p) > 0).map((p) => {
+    const a = typeof p.a === "number" ? p.a : 1, gl = typeof p.gl === "number" ? p.gl : 0;
+    return { a, gl, w: a * gl > 0 ? sg * valOf(p) / (a * gl) : 0, fixed: a * gl > 0 ? 0 : sg * valOf(p) };
+  });
+  const ps = side(incoming || [], 1).concat(side(outgoing || [], -1));
+  const mean = ps.reduce((s, p) => s + p.w * p.a * p.gl + p.fixed, 0);
+  let x = seed >>> 0;
+  const rnd = () => { x = (x + 0x6D2B79F5) >>> 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const sims = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (const p of ps) { let g = 0; for (let j = 0; j < p.gl; j++) if (rnd() < p.a) g++; s += p.w * g + p.fixed; }
+    sims[i] = s;
+  }
+  const simMean = sims.reduce((s, x) => s + x, 0) / n;
+  sims.sort();
+  const at = (f) => sims[Math.min(n - 1, Math.max(0, Math.round(f * (n - 1))))];
+  return { mean, simMean, lo: ps.length ? at(q) : mean, hi: ps.length ? at(1 - q) : mean };
+}
+/* the range as a small tag under a wins change; empty when there is no spread */
+function rangeTag(r) {
+  if (!r || r.hi - r.lo < 0.05) return "";
+  const s = (x) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "") + Math.abs(x).toFixed(1);
+  return `<small class="vrg" title="Middle 80% of 2,000 simulated seasons: each player's remaining games are drawn from his share of games played and known injuries. It covers games missed only, not how well each player plays.">injuries: ${s(r.lo)} to ${s(r.hi)}W</small>`;
+}
 
 /* How a side's salary matching is done (CBA Art. VII 6(j)). Each incoming player who needs
    matching is acquired with ONE traded player exception. An exception is built from one
@@ -780,6 +810,6 @@ function enumerateUnder(team, line, opts = {}) {
 
 window.ENG = { shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
-  sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, matchingCap, headshot, initials, combosUpTo,
+  sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, winsRange, rangeTag, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
   keepReason, isCore, yearsLeft, owedTotal, contractNote };

@@ -1,0 +1,429 @@
+{
+ "note": "Known injuries that override a player's availability for the rest of the 2026-27 regular season. One entry per player: team (abbr), player (as on the roster), out_until (ISO date the player is expected back, or \"season\" for out for the season), injury, updated (date of the source's last update). tools/build_data.py uses an entry only when the player is out at least min_days past the value file's build date (games are counted through that date), so entries whose return has passed drop out; shorter absences are already priced into the games-played rate. Games missed are estimated from calendar days (no schedule): games left x days from out_until to season_end / days from the build date to season_end. An overridden player's availability after his return is the 0.85 prior or his own rate, whichever is higher. Player names must match the roster spelling; the build warns when only the surname matches.",
+ "as_of": "2026-12-09",
+ "season_end": "2027-04-11",
+ "min_days": 14,
+ "source": "https://www.cbssports.com/nba/injuries/ (read 2026-12-09; \"Expected to be out until at least\" dates and \"Out for the season\" as written there)",
+ "injuries": [
+  {
+   "team": "ATL",
+   "player": "Luguentz Dort",
+   "out_until": "2026-12-17",
+   "injury": "Shoulder",
+   "updated": "2026-12-07"
+  },
+  {
+   "team": "ATL",
+   "player": "Mouhamed Gueye",
+   "out_until": "2026-12-19",
+   "injury": "Foot",
+   "updated": "2026-12-05"
+  },
+  {
+   "team": "ATL",
+   "player": "Asa Newell",
+   "out_until": "2027-03-17",
+   "injury": "Toe",
+   "updated": "2026-11-17"
+  },
+  {
+   "team": "ATL",
+   "player": "CJ McCollum",
+   "out_until": "2026-12-19",
+   "injury": "Calf",
+   "updated": "2026-11-17"
+  },
+  {
+   "team": "ATL",
+   "player": "Henri Veesaar",
+   "out_until": "season",
+   "injury": "Knee",
+   "updated": "2026-09-21"
+  },
+  {
+   "team": "BKN",
+   "player": "Moritz Wagner",
+   "out_until": "2026-12-18",
+   "injury": "Knee",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "BKN",
+   "player": "Nolan Traore",
+   "out_until": "2027-01-27",
+   "injury": "Hamstring",
+   "updated": "2026-11-23"
+  },
+  {
+   "team": "CHA",
+   "player": "Kon Knueppel",
+   "out_until": "2026-12-16",
+   "injury": "Hamstring",
+   "updated": "2026-12-08"
+  },
+  {
+   "team": "CHI",
+   "player": "Caleb Wilson",
+   "out_until": "2026-12-13",
+   "injury": "Hand",
+   "updated": "2026-11-12"
+  },
+  {
+   "team": "CLE",
+   "player": "Craig Porter Jr.",
+   "out_until": "2026-12-12",
+   "injury": "Illness",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "CLE",
+   "player": "Norchad Omier",
+   "out_until": "2027-01-13",
+   "injury": "Foot",
+   "updated": "2026-12-01"
+  },
+  {
+   "team": "CLE",
+   "player": "Nae'Qwan Tomlin",
+   "out_until": "2026-12-15",
+   "injury": "Back",
+   "updated": "2026-11-28"
+  },
+  {
+   "team": "DAL",
+   "player": "Dereck Lively II",
+   "out_until": "2026-12-22",
+   "injury": "Foot",
+   "updated": "2026-12-07"
+  },
+  {
+   "team": "DAL",
+   "player": "Tarik Biberovic",
+   "out_until": "2026-12-19",
+   "injury": "Heel",
+   "updated": "2026-12-01"
+  },
+  {
+   "team": "DAL",
+   "player": "Sergio de Larrea",
+   "out_until": "2026-12-14",
+   "injury": "Knee",
+   "updated": "2026-11-26"
+  },
+  {
+   "team": "DEN",
+   "player": "Spencer Jones",
+   "out_until": "2026-12-17",
+   "injury": "Thumb",
+   "updated": "2026-12-02"
+  },
+  {
+   "team": "DET",
+   "player": "Javonte Green",
+   "out_until": "2026-12-13",
+   "injury": "Groin",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "DET",
+   "player": "Paul Reed",
+   "out_until": "2026-12-13",
+   "injury": "Ankle",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "DET",
+   "player": "Jalen Duren",
+   "out_until": "2026-12-16",
+   "injury": "Ankle",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "DET",
+   "player": "Cade Cunningham",
+   "out_until": "2026-12-13",
+   "injury": "Knee",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "DET",
+   "player": "Taurean Prince",
+   "out_until": "2026-12-26",
+   "injury": "Knee",
+   "updated": "2026-11-24"
+  },
+  {
+   "team": "GSW",
+   "player": "Moses Moody",
+   "out_until": "2026-12-30",
+   "injury": "Knee",
+   "updated": "2026-12-04"
+  },
+  {
+   "team": "GSW",
+   "player": "Kristaps Porzingis",
+   "out_until": "2027-01-02",
+   "injury": "Illness",
+   "updated": "2026-11-06"
+  },
+  {
+   "team": "GSW",
+   "player": "Jimmy Butler",
+   "out_until": "2027-01-02",
+   "injury": "Knee",
+   "updated": "2026-10-02"
+  },
+  {
+   "team": "IND",
+   "player": "Johnny Furphy",
+   "out_until": "2026-12-13",
+   "injury": "Knee",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "IND",
+   "player": "Quenton Jackson",
+   "out_until": "2027-03-02",
+   "injury": "Foot",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "IND",
+   "player": "Ben Sheppard",
+   "out_until": "2027-01-02",
+   "injury": "Knee",
+   "updated": "2026-10-28"
+  },
+  {
+   "team": "LAC",
+   "player": "Bradley Beal",
+   "out_until": "2026-12-31",
+   "injury": "Knee",
+   "updated": "2026-12-07"
+  },
+  {
+   "team": "LAC",
+   "player": "Jordan Miller",
+   "out_until": "2027-03-02",
+   "injury": "Shoulder",
+   "updated": "2026-10-19"
+  },
+  {
+   "team": "MEM",
+   "player": "Richie Saunders",
+   "out_until": "2027-01-18",
+   "injury": "Knee",
+   "updated": "2026-11-30"
+  },
+  {
+   "team": "MEM",
+   "player": "Cameron Boozer",
+   "out_until": "2026-12-21",
+   "injury": "Ankle",
+   "updated": "2026-11-23"
+  },
+  {
+   "team": "MEM",
+   "player": "GG Jackson II",
+   "out_until": "2027-01-18",
+   "injury": "Foot",
+   "updated": "2026-11-16"
+  },
+  {
+   "team": "MIL",
+   "player": "Myles Turner",
+   "out_until": "2027-01-12",
+   "injury": "Knee",
+   "updated": "2026-11-30"
+  },
+  {
+   "team": "MIN",
+   "player": "Donte DiVincenzo",
+   "out_until": "2027-01-03",
+   "injury": "Achilles",
+   "updated": "2026-11-24"
+  },
+  {
+   "team": "MIN",
+   "player": "Anthony Edwards",
+   "out_until": "2026-12-21",
+   "injury": "Knee",
+   "updated": "2026-10-27"
+  },
+  {
+   "team": "NYK",
+   "player": "Jordan Clarkson",
+   "out_until": "2026-12-12",
+   "injury": "Foot",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "OKC",
+   "player": "Thomas Sorber",
+   "out_until": "2027-01-31",
+   "injury": "Knee",
+   "updated": "2026-11-17"
+  },
+  {
+   "team": "OKC",
+   "player": "Chet Holmgren",
+   "out_until": "2027-01-02",
+   "injury": "Knee",
+   "updated": "2026-10-30"
+  },
+  {
+   "team": "OKC",
+   "player": "Jalen Williams",
+   "out_until": "2027-03-02",
+   "injury": "Leg",
+   "updated": "2026-10-26"
+  },
+  {
+   "team": "OKC",
+   "player": "Cason Wallace",
+   "out_until": "2027-03-02",
+   "injury": "Shoulder",
+   "updated": "2026-10-26"
+  },
+  {
+   "team": "ORL",
+   "player": "Jonathan Isaac",
+   "out_until": "2026-12-14",
+   "injury": "Knee",
+   "updated": "2026-12-05"
+  },
+  {
+   "team": "ORL",
+   "player": "Izaiyah Nelson",
+   "out_until": "2026-12-14",
+   "injury": "Ankle",
+   "updated": "2026-12-05"
+  },
+  {
+   "team": "ORL",
+   "player": "Noah Penda",
+   "out_until": "2026-12-14",
+   "injury": "Hamstring",
+   "updated": "2026-12-05"
+  },
+  {
+   "team": "ORL",
+   "player": "Paolo Banchero",
+   "out_until": "2026-12-14",
+   "injury": "Ankle",
+   "updated": "2026-12-04"
+  },
+  {
+   "team": "PHI",
+   "player": "Jaylen Brown",
+   "out_until": "2026-12-12",
+   "injury": "Hamstring",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "PHI",
+   "player": "Ariel Hukporti",
+   "out_until": "season",
+   "injury": "Achilles",
+   "updated": "2026-10-07"
+  },
+  {
+   "team": "PHX",
+   "player": "Mark Williams",
+   "out_until": "2027-02-03",
+   "injury": "Shoulder",
+   "updated": "2026-09-28"
+  },
+  {
+   "team": "POR",
+   "player": "Vit Krejci",
+   "out_until": "2027-01-12",
+   "injury": "Ankle",
+   "updated": "2026-11-11"
+  },
+  {
+   "team": "POR",
+   "player": "Shaedon Sharpe",
+   "out_until": "2027-03-02",
+   "injury": "Knee",
+   "updated": "2026-09-28"
+  },
+  {
+   "team": "SAC",
+   "player": "Zach LaVine",
+   "out_until": "2026-12-16",
+   "injury": "Knee",
+   "updated": "2026-12-02"
+  },
+  {
+   "team": "SAC",
+   "player": "Ben Simmons",
+   "out_until": "season",
+   "injury": "Achilles",
+   "updated": "2026-10-18"
+  },
+  {
+   "team": "SAS",
+   "player": "Jayden Quaintance",
+   "out_until": "2026-12-13",
+   "injury": "Knee",
+   "updated": "2026-12-03"
+  },
+  {
+   "team": "TOR",
+   "player": "Kawhi Leonard",
+   "out_until": "2026-12-22",
+   "injury": "Knee",
+   "updated": "2026-12-09"
+  },
+  {
+   "team": "TOR",
+   "player": "Trayce Jackson-Davis",
+   "out_until": "2026-12-22",
+   "injury": "Ankle",
+   "updated": "2026-12-07"
+  },
+  {
+   "team": "UTA",
+   "player": "Jaren Jackson Jr.",
+   "out_until": "2026-12-23",
+   "injury": "Knee",
+   "updated": "2026-12-08"
+  },
+  {
+   "team": "UTA",
+   "player": "Josh Green",
+   "out_until": "2026-12-16",
+   "injury": "Ankle",
+   "updated": "2026-12-05"
+  },
+  {
+   "team": "UTA",
+   "player": "Lauri Markkanen",
+   "out_until": "2027-01-04",
+   "injury": "Hand",
+   "updated": "2026-11-11"
+  },
+  {
+   "team": "WAS",
+   "player": "Tristan Vukcevic",
+   "out_until": "2026-12-14",
+   "injury": "Hip",
+   "updated": "2026-12-02"
+  },
+  {
+   "team": "WAS",
+   "player": "Justin Champagnie",
+   "out_until": "2027-02-25",
+   "injury": "Foot",
+   "updated": "2026-10-28"
+  },
+  {
+   "team": "WAS",
+   "player": "Jamir Watkins",
+   "out_until": "2027-04-02",
+   "injury": "Knee",
+   "updated": "2026-10-17"
+  }
+ ]
+}
