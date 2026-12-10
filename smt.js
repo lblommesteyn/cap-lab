@@ -31,7 +31,7 @@
 (function (root) {
   const C = 100; // values in centi-wins (integers)
 
-  function buildDeal({ acq, targets, extraTeams = [], maxMoves = 8, protect = [], keep = [], stepTimeoutMs = 4000 }) {
+  function buildDeal({ acq, targets, extraTeams = [], maxMoves = 8, protect = [], keep = [], stepTimeoutMs = 4000, ret = null }) {
     const E = root.ENG, R = root.ROSTERS, S = E.S;
     const sources = [...new Set(targets.map((t) => t.team))];
     const K = [acq, ...sources, ...extraTeams.filter((t) => t !== acq && !sources.includes(t))];
@@ -71,7 +71,13 @@
       L.push(`(assert (and (>= d${p.i} 0) (<= d${p.i} ${K.length - 1})))`);
       if (p.target) L.push(`(assert (= d${p.i} 0)) ; target → ${acq}`);
       else if (p.protect) L.push(`(assert (= d${p.i} ${p.own})) ; kept by ${p.team}`);
+      // return filter (age, value, salary, years, position): the acquirer won't take him back.
+      // He can still move between the other teams; only landing with the acquirer is ruled out.
+      else if (p.own !== 0 && !E.retOk(p.ref, ret)) L.push(`(assert (not (= d${p.i} 0))) ; return filter: ${acq} won't take him`);
     });
+    // return filter: total salary of the players the acquirer takes back, targets aside
+    if (ret && ret.maxTot !== undefined && ret.maxTot !== null && ret.maxTot !== "")
+      L.push(`(assert (<= ${sum(P.filter((p) => p.own !== 0 && !p.target).map((p) => `(ite (= d${p.i} 0) ${p.s} 0)`))} ${Math.round(ret.maxTot)})) ; return filter: at most $${(ret.maxTot / 1e6).toFixed(1)}M back`);
     // at most min(out, in) groups per team can receive anyone, and out + in ≤ maxMoves
     const G = Math.max(1, Math.floor(maxMoves / 2));
     const minRule = !(d >= "2026-12-15" && d <= "2027-02-11");
@@ -171,7 +177,9 @@
         onProgress(label + " → " + r.status);
         if (r.status !== "sat") return r;
         const got = new Set(r.moves.filter((m) => m.to === model.K[0]).map((m) => m.p.team + "|" + m.p.player));
-        if (verifyDeal(r.moves, model.K).legal && [...want].every((k) => got.has(k))) return r;
+        // the return filter is in the encoding; checked again here like everything else
+        const back = r.moves.filter((m) => m.to === model.K[0] && !m.p.target).map((m) => m.p.ref);
+        if (verifyDeal(r.moves, model.K).legal && [...want].every((k) => got.has(k)) && root.ENG.retDealOk(back, args.ret)) return r;
         rejected++;
         if (tries >= 20) return { status: "unknown" };
         await evalFn(`(assert (not (and ${model.P.map((p) => `(= d${p.i} ${r.moves.find((m) => m.p === p) ? model.K.indexOf(r.moves.find((m) => m.p === p).to) : p.own})`).join(" ")})))`);
