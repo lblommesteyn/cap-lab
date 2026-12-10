@@ -36,7 +36,7 @@ const CLAUSE = {
   CASH_APRON2: "CBA Art. VII 2(e): a team above the second apron after a trade can't send cash in it",
   CASH_BAL: "Cash in a trade goes from one team to another: the cash sent must equal the cash received",
   ROSTER: "CBA Art. XXIX Sec. 2: at most 15 standard contracts in the season (21 players before opening night); at least 14, or 12-13 for up to two weeks at a time and 28 days a season",
-  HARDCAP1: "CBA Art. VII 2(e): taking back more than 100% of outgoing salary by salary matching, or using a traded player exception from the prior year, hard-caps a team at the first apron for the rest of the league year",
+  HARDCAP1: "CBA Art. VII 2(e): using the expanded traded player exception (taking back more than 100% + $250K of a group's outgoing salary), or using a traded player exception from the prior year, hard-caps a team at the first apron for the rest of the league year",
   HARDCAP2: "CBA Art. VII 2(e): aggregating salaries in a trade, sending cash, or using an exception from a sign-and-trade hard-caps a team at the second apron for the rest of the league year",
   TPE: "CBA Art. VII 6(j)(1): a traded player exception lasts one year and absorbs players whose salaries fit in it (plus $250K below the first apron); exceptions can't be combined",
   POISON: "CBA Art. VII (rookie scale extension, the 'poison pill'): until the extension starts, the team receiving the player counts the average of this season's salary and every extension year",
@@ -200,7 +200,7 @@ function rangeTag(r) {
    An existing traded player exception (opt.tpes, 6(j)(1)) is one more group with no outgoing
    players and a fixed allowance: players can be absorbed into it, but two exceptions are never
    combined and an exception is never combined with outgoing salaries.
-   outs: [{salary, noagg, ms}]  ins: [salary]  opt: {allow, aggBan, noagg, minRule, tpes:[{room}], regCap} */
+   outs: [{salary, noagg, ms}]  ins: [salary]  opt: {allow, aggBan, noagg, minRule, tpes:[{room}]} */
 function findMatching(outs, insIn, opt) {
   const allow = opt.allow;
   // each incoming entry is a salary or {salary, min}; a minimum contract can come in under the
@@ -226,8 +226,6 @@ function findMatching(outs, insIn, opt) {
     const rec = (t) => {
       if (t === order.length) {
         if (opt.minRule && blocks.some((B) => B.out.length >= 3 && B.in.length && B.in.length < B.out.length && B.ms > 1)) return false;
-        // opt.regCap: at most this much taken back by matching (the rest by exceptions), 2(e)(1)
-        if (opt.regCap !== undefined && blocks.reduce((a, B) => a + (B.tpe === undefined ? B.in.reduce((s, j) => s + ins[j].salary, 0) : 0), 0) > opt.regCap) return false;
         found = blocks.filter((B) => B.in.length).map((B) => (B.tpe === undefined ? { out: B.out.slice(), in: B.in.slice() } : { out: [], in: B.in.slice(), tpe: B.tpe }));
         return true;
       }
@@ -482,14 +480,17 @@ function validateTrade(sidesIn, opts = {}) {
     }
     // hard caps this trade triggers (2(e)). Several matching plans can be legal; the team picks the
     // one with the mildest consequence. Look for a plan that triggers nothing (no aggregation, no
-    // exception that carries a hard cap, at most 100% back by matching with the rest absorbed into
-    // exceptions), then one that triggers at most the second apron, before settling for the plan
+    // exception that carries a hard cap, every group within the standard 100% + $250K so the expanded
+    // exception isn't used, the rest absorbed into exceptions), then one that triggers at most the second apron, before settling for the plan
     // found above. Each retry is an exhaustive search over the plans with that consequence.
     const salIn = (i) => (typeof inSals[i] === "number" ? inSals[i] : inSals[i].salary);
     const planOf = (g, list) => {
       let line = null; const why = [];
-      const regIn = g.filter((x) => x.tpe === undefined).reduce((a, x) => a + x.in.reduce((b, i) => b + salIn(i), 0), 0);
-      if (regIn > outTot) { line = stricter(line, "apron1"); why.push({ line: "apron1", text: `takes back ${fmt(regIn)} by salary matching for ${fmt(outTot)} sent out (more than 100%)` }); }
+      // the expanded exception (6(j)(3)) is used when a group takes back more than the standard
+      // 100% + $250K of its outgoing salary (6(j)(1)); that hard-caps the team at the first apron
+      const exp = g.filter((x) => x.tpe === undefined).map((x) => ({ o: x.out.reduce((a, i) => a + outs[i].salary, 0), in: x.in.reduce((b, i) => b + salIn(i), 0) }))
+        .filter((x) => x.in > x.o + 250000);
+      if (exp.length) { line = stricter(line, "apron1"); why.push({ line: "apron1", text: `uses the expanded traded player exception (takes back ${exp.map((x) => `${fmt(x.in)} for ${fmt(x.o)}`).join(", ")}, more than 100% + $250K)` }); }
       if (g.some((x) => x.out.length > 1)) { line = stricter(line, "apron2"); why.push({ line: "apron2", text: "combines salaries to match" }); }
       for (const x of g) if (x.tpe !== undefined && list[x.tpe].line) {
         const t = list[x.tpe];
@@ -501,11 +502,12 @@ function validateTrade(sidesIn, opts = {}) {
     if (groups) {
       plan = planOf(groups, tp);
       const full = { allow, aggBan: apron2, noagg: true, minRule };
+      const std = (o) => Math.min(allow(o), o + 250000);   // the standard exception only, group by group
       const plain = tp.filter((t) => !t.line), notPrior = tp.filter((t) => t.line !== "apron1");
       // searches (side mode) only need the verdict, which doesn't depend on the plan chosen
       for (const [list, agg] of opts.side && !opts.triggers ? [] : [[plain, true], [notPrior, false]]) {
         if (!plan.line) break;
-        const g = findMatching(outs, inSals, { ...full, aggBan: full.aggBan || agg, tpes: tpRoom(list), regCap: outTot });
+        const g = findMatching(outs, inSals, { ...full, aggBan: full.aggBan || agg, tpes: tpRoom(list), allow: std });
         const p2 = g && planOf(g, list);
         if (p2 && (LINE_RANK[p2.line] || 0) < LINE_RANK[plan.line]) plan = p2;
       }
@@ -528,7 +530,7 @@ function validateTrade(sidesIn, opts = {}) {
     for (const [amt, k, verb] of [[cOut, "sent", "send"], [cIn, "received", "receive"]]) {
       if (!amt) continue;
       const so = hist ? hist[k] : 0, left = S.cashLimit - so;
-      if (amt > left) findings.push({ sev: "error", code: "CASH_LIMIT", abbr: side.abbr, left,
+      if (amt > left) findings.push({ sev: "error", code: "CASH_LIMIT", abbr: side.abbr, left, k,
         msg: `${side.abbr} can ${verb} at most ${fmt(Math.max(0, left))} more in cash this season (${fmt(so)} ${k} so far, limit ${fmt(S.cashLimit)}); this trade has ${fmt(amt)}.`, clause: CLAUSE.CASH });
     }
     if ((cOut || cIn) && !hist) findings.push({ sev: "warn", code: "CASH_UNKNOWN", abbr: side.abbr,

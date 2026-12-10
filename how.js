@@ -82,7 +82,7 @@
     `<b>Minimum contracts.</b> Until Dec 15 (and again after the deadline), a team combining three or more salaries for fewer players can include only one minimum contract among them.`,
     `<b>Trade dates.</b> ${nRestrict} players can't be traded yet, mostly free agents signed this summer (eligible Dec 15) and re-signings with a big raise (Jan 15). After the Feb 11 deadline, a team can trade again once its season ends, but not players in the last year of their contract.`,
     `<b>Hard caps.</b> ${nHard} teams may not go over an apron at all this season. Trades almost never break this, because crossing the 1st apron already triggers the stricter matching rule.`,
-    `<b>Trades that set a hard cap.</b> Taking back more than 100% of the salary sent, or using a traded player exception from last season, hard-caps a team at the 1st apron. Combining salaries or sending cash hard-caps it at the 2nd. The trade is still legal; Cap Lab shows it as a warning.`,
+    `<b>Trades that set a hard cap.</b> Taking back more than 100% + $250K of the salary sent (the expanded exception), or using a traded player exception from last season, hard-caps a team at the 1st apron. Combining salaries or sending cash hard-caps it at the 2nd. The trade is still legal; Cap Lab shows it as a warning.`,
     `<b>Traded player exceptions.</b> ${tpeN == null ? "Exception data is unavailable." : `${tpeN} existing exceptions (as of ${E.niceDate(RU.tpeMeta.asOf)}).`} A team can absorb a player into one if his salary fits (plus $250K below the 1st apron). Two exceptions can't be combined.`,
     `<b>Cash.</b> A team can send up to ${M(S.cashLimit)} in trades this season and receive up to ${M(S.cashLimit)}, counted separately. A team above the 2nd apron after the trade can't send any.`,
     `<b>Roster size.</b> 15 standard contracts at most (21 players before opening night). A trade that goes over needs a waiver; one that drops a team below 14 gives it two weeks to sign players. Both are warnings.`,
@@ -164,9 +164,10 @@
 
   /* ---------- limits + data ---------- */
   $("#hLimits").innerHTML = [
-    `<b>Draft picks: Trade Machine only.</b> You can add picks there, checked against ownership, the seven-year rule and the Stepien rule (checked for every way a team's protected firsts could convey; a conditional first, or a protected one it holds, counts as possibly gone). The 2027 draft date isn't set yet, so 2027 picks stop being tradable on an estimated June 24, 2027. Swaps and "more or less favorable of" picks are shown as published text and can't be traded. The searches and the deal builder move players only, so dumps show who <i>could</i> take a contract, not who would. Cash can be added in the Trade Machine.`,
+    `<b>Draft picks: Trade Machine only.</b> You can add picks there, checked against ownership, the seven-year rule, frozen firsts (a team that finished a season above the 2nd apron can't trade its first-round pick seven drafts out) and the Stepien rule (checked for every way a team's protected firsts could convey; a conditional first, or a protected one it holds, counts as possibly gone). The 2027 draft date isn't set yet, so 2027 picks stop being tradable on an estimated June 24, 2027. Swaps and "more or less favorable of" picks are shown as published text and can't be traded. The searches and the deal builder move players only, so dumps show who <i>could</i> take a contract, not who would. Cash can be added in the Trade Machine.`,
     `<b>Pick value is a rough scale.</b> Expected wins above replacement over a rookie deal, from a simple standings projection (roster value, pulled toward average for later drafts) and the lottery odds. It ignores the standings so far, trades, injuries and draft class strength.`,
-    `<b>Value is this season only.</b> No premium for youth, contract value or playoff impact beyond the flags above.`,
+    `<b>Rankings use this season only.</b> No premium for youth, contract value or playoff impact beyond the flags above. The grey <i>contract</i> wins in search results are a separate long-term view.`,
+    `<b>Future books and contract wins are estimates.</b> The <a href="books.html">Future books</a> page assumes every option is picked up, Bird cap holds for every free agent, the cap growing ${window.MY ? (window.MY.EXP_GROWTH * 100).toFixed(1) : "6.7"}% a year after 2027-28, and a Cap Lab aging curve for contract wins.`,
     `<b>Roster limits are warnings.</b> A search can leave a team above 15 players; the deal then needs a waiver. Two-way contracts aren't counted.`,
     `<b>Not modeled:</b> sign-and-trades, base-year compensation, and new exceptions a trade creates. The poison pill on rookie scale extensions is flagged, not enforced.`,
     `<b>No-trade clauses and player consent</b> aren't modeled.`,
@@ -183,9 +184,9 @@
     `Hard caps and taxpayer MLE: <a href="https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html">Hoops Rumors hard-cap tracker</a> (checked Dec 9, 2026), with each team's trigger`,
     `Long injuries: ${inj && inj.as_of ? `<a href="https://www.cbssports.com/nba/injuries/">CBS Sports injury report</a> (${E.niceDate(inj.as_of)})` : "not available"}`,
     `Traded player exceptions and cash sent or received: <a href="https://hoopsrumors.com/2012/02/outstanding-trade-exceptions.html">Hoops Rumors trackers</a>`,
-    window.PICKS ? `Future draft picks, 2027 to 2033: <a href="https://www.salaryswish.com/draft/2027">SalarySwish</a> (${E.niceDate(window.PICKS.fetched)}, ${window.PICKS.fetched.slice(0, 4)})` : "",
+    window.PICKS ? `Future draft picks, 2027 to 2033: <a href="https://www.salaryswish.com/draft/2027">SalarySwish</a> (${E.niceDate(window.PICKS.fetched)}, ${window.PICKS.fetched.slice(0, 4)})${window.PICKS.frozen ? `; frozen firsts: <a href="https://www.hoopsrumors.com/2026/09/nba-frozen-draft-pick-tracker.html">Hoops Rumors tracker</a> (${E.niceDate(window.PICKS.frozen.as_of)})` : ""}` : "",
     `Player value: Cap Lab APM from this season's play-by-play, plus <a href="https://www.basketball-reference.com/leagues/NBA_2027_advanced.html">Basketball-Reference BPM</a>${meta ? ` (built ${E.niceDate(meta.through)})` : ""}`,
     `Solver: <a href="https://github.com/Z3Prover/z3">z3</a> compiled to WebAssembly. Headshots: NBA.`,
-    `The rules are also formalised in Lean 4, with machine-checked proofs: <a href="lean.html?ref=how">github.com/lblommesteyn/cap-lab-lean</a>`,
+    `Salary matching and the trade rules it depends on are formalised in Lean 4, with machine-checked proofs; exceptions, cash, picks and roster limits are checked by the site only: <a href="lean.html?ref=how">github.com/lblommesteyn/cap-lab-lean</a>`,
   ].filter(Boolean).map((x) => `<li>${x}</li>`).join("");
 })();

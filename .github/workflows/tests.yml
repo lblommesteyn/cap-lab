@@ -22,6 +22,8 @@ jobs:
         run: node tests/rules.test.js
       - name: Draft picks (ownership, seven-year, Stepien, protections, value)
         run: node tests/picks.test.js
+      - name: Trade Machine state (cash receivers, share links, cash fix text)
+        run: node tests/tm.test.js
       - name: Multi-year books and projections
         run: node tests/multiyear.test.js
       - name: Return filters, their z3 encoding, deal builder cache and cancel

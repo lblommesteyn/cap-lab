@@ -1,0 +1,13 @@
+{
+ "season": "2026-27",
+ "as_of": "2026-12-09",
+ "source": "https://www.hoopsrumors.com/2026/09/nba-frozen-draft-pick-tracker.html (Hoops Rumors, NBA Frozen Draft Pick Tracker)",
+ "note": "A team that finishes a season above the second apron has its first-round pick seven drafts out frozen: it can't be traded. It unfreezes if the team finishes below the second apron in three of the next four seasons (CBA Art. VII, second-apron penalties).",
+ "format": {"team": "team code", "y": "draft year of the frozen first", "season": "the season that froze it"},
+ "frozen": [
+  {"team": "BOS", "y": 2032, "season": "2024-25"},
+  {"team": "MIN", "y": 2032, "season": "2024-25"},
+  {"team": "PHX", "y": 2032, "season": "2024-25"},
+  {"team": "CLE", "y": 2033, "season": "2025-26"}
+ ]
+}

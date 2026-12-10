@@ -14,6 +14,7 @@ Inputs (sources/):
   rules_2026-27.json           hard caps (with sources) + per-player trade restrictions + season-end dates
   injuries_2026-27.json        known long absences (override availability); may be empty
   picks.json                   future draft picks 2027-2033 (SalarySwish, via tools/fetch_picks.py)
+  frozen_picks_2026-27.json    frozen firsts (finished above the second apron), Hoops Rumors tracker
 """
 import csv, glob, json, os, re, unicodedata
 from datetime import date
@@ -403,6 +404,18 @@ if os.path.exists(_pk_path):
     print(f"picks {len(_pk['picks'])} slots ({_pk['fetched']}) | conditional, kept as text: {sum(1 for s in _pk['picks'] if s['kind'] in ('swap', 'cond'))} | notes may be misread: {sum(1 for s in _pk['picks'] if s.get('unclear'))}")
 else:
     print("picks: sources/picks.json missing (run tools/fetch_picks.py); window.PICKS not written")
+# ---- frozen firsts (sources/frozen_picks_2026-27.json, from the Hoops Rumors tracker) -------------
+# A finish above the second apron freezes the team's first-round pick seven drafts out: it can't be traded.
+_fz_path = os.path.join(SRC, "frozen_picks_2026-27.json")
+if os.path.exists(_pk_path) and os.path.exists(_fz_path):
+    _fz = json.load(open(_fz_path))
+    for f in _fz["frozen"]:
+        if f["team"] not in teams: raise SystemExit(f"frozen_picks: unknown team {f['team']}")
+    js += "window.PICKS.frozen=%s;\n" % json.dumps({"source": _fz["source"], "as_of": _fz["as_of"],
+                                                   "picks": [{"team": f["team"], "y": f["y"], "season": f["season"]} for f in _fz["frozen"]]}, separators=(",", ":"))
+    print(f"frozen firsts {len(_fz['frozen'])} ({_fz['as_of']})")
+elif os.path.exists(_pk_path):
+    print("frozen picks: sources/frozen_picks_2026-27.json missing; frozen firsts not checked")
 
 
 # ---- multi-year books (multiyear.js) ----

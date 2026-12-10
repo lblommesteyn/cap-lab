@@ -220,5 +220,20 @@ check("protText reads lottery and rolls", PE.protText(PE.protOf(pick(2028, 1, A,
   check("pickValue applies a published protection", (() => { const s = PK.picks.filter((x) => x.kind === "prot" && x.r === 1).sort((a, b) => b.prot.hi - a.prot.hi)[0]; const v = PE.pickValue(s); return v.value < v.unprot; })());
 }
 
+// ---- frozen firsts (finished a season above the second apron; Hoops Rumors tracker)
+{
+  check("frozen list loaded with source and date", PK.frozen && /hoopsrumors/.test(PK.frozen.source) && /^\d{4}-\d{2}-\d{2}$/.test(PK.frozen.as_of));
+  for (const [t, y, to] of [["BOS", 2032, "NYK"], ["CLE", 2033, "BKN"], ["MIN", 2032, "NYK"], ["PHX", 2032, "NYK"]]) {
+    check(`${t} ${y} first is frozen`, PE.isFrozen(pick(y, 1, t)));
+    check(`${t} ${y} first can't be traded (PICK_FROZEN)`, codes(deal(t, to, [pick(y, 1, t)])).includes("PICK_FROZEN"));
+    check(`${t} ${y} first is not in the Trade Machine menu`, !PE.teamPicks(t).held.some((s) => s.y === y && s.r === 1 && s.orig === t && PE.tradable(s)));
+  }
+  check("BOS 2032 second is not frozen", !PE.isFrozen(pick(2032, 2, "BOS")) && !codes(deal("BOS", "NYK", [pick(2032, 2, "BOS")])).includes("PICK_FROZEN"));
+  check("BOS 2031 first is not frozen", !codes(deal("BOS", "NYK", [pick(2031, 1, "BOS")])).includes("PICK_FROZEN"));
+  check("a protection that can roll into a frozen first is an error", codes(deal("BOS", "NYK", [pick(2031, 1, "BOS", { top: 10, roll: 1, conv: "none" })])).includes("PICK_FROZEN"));
+  check("a protection that turns into a frozen first is an error", codes(deal("CLE", "BKN", [pick(2032, 1, "CLE", { top: 10, roll: 0, conv: "free" })])).includes("PICK_FROZEN"));
+  check("a protection with no roll next to a frozen year is fine", !codes(deal("BOS", "NYK", [pick(2031, 1, "BOS", { top: 10, roll: 0, conv: "none" })])).includes("PICK_FROZEN"));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

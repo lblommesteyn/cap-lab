@@ -107,7 +107,7 @@
     }
     return ps;
   }
-  /* One season of one team's book. Season 0 uses the official 2026-27 cap salary (with today's
+  /* One season of one team's book. Season 0 uses Cap Lab's 2026-27 cap salary (contracts plus today's
      dead money), moved by the trade; later seasons sum contracts. */
   function book(team, i, opts = {}) {
     const L = lines(i, opts.scen), ps = rosterAfter(team, opts.trade);
@@ -122,7 +122,7 @@
     }
     for (const d of F.dead[team] || []) if (i > 0 && d.yrs[i]) b.dead += d.yrs[i];
     if (i === 0) {
-      // official figure (contracts + dead money), moved by whatever the trade moves
+      // Cap Lab's figure (contracts + dead money), moved by whatever the trade moves
       const moved = rosterAfter(team, opts.trade).reduce((a, p) => a + p.salary, 0) - E.rosterSum(team);
       b.committed = E.teamSalary(team) + moved;
       b.dead = E.deadMoney(team);

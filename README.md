@@ -24,7 +24,7 @@ and let a real SMT solver build the multi-team deals nobody else can.
 - `machine.html`: Trade Machine (Ledger, Sheet, Gauge, Board). Logic in `tm-variants.js`.
 - `books.html`: Future books, one team's committed salary, options, dead money, estimated cap holds, cap room, tax bill and apron tier for 2026-27 to 2029-30, plus wins over each contract (`books.js`). The same model (`multiyear.js`) adds a before/after panel under the Trade Machine and the solver's List detail, and a grey "contract" win change next to every rest-of-season one in solver results.
 - `classic.html`: League cap sheet and How it works (`app.js`).
-- `picks.js`: draft picks (ownership, Stepien and seven-year rules, protections, approximate pick value). Loaded by `machine.html` and `classic.html`; `validateTrade` checks `picksOut` / `picksIn` on each side.
+- `picks.js`: draft picks (ownership, Stepien and seven-year rules, frozen firsts, protections, approximate pick value). Loaded by `machine.html` and `classic.html`; `validateTrade` checks `picksOut` / `picksIn` on each side.
 - Shared: `nav.js` (top bar on desktop, bottom tab bar on phones), `rg-theme.css`, `mobile.css`, `analytics.js` (PostHog, every event tagged `site: cap-lab`; visit once with `?me=1` to mark your own devices).
 - `og.png` is the link preview, rendered from `tools/og.html` with headless Chrome.
 
@@ -44,6 +44,7 @@ and let a real SMT solver build the multi-team deals nobody else can.
 | Traded player exceptions | Hoops Rumors outstanding TPE list (Dec 4, 2026), via `tools/hoopsrumors_import.py tpe` | `sources/tpe_2026-27.json` |
 | Cash sent and received in trades | Hoops Rumors 2026/27 cash tracker, via `tools/hoopsrumors_import.py cash` | `sources/cash_2026-27.json` |
 | Future draft picks 2027-2033 (holder, protections, swaps, conditions) | SalarySwish draft pages, parsed by `tools/fetch_picks.py` | `sources/picks.json` |
+| Frozen firsts (a finish above the second apron freezes the first-round pick seven drafts out) | [Hoops Rumors frozen pick tracker](https://www.hoopsrumors.com/2026/09/nba-frozen-draft-pick-tracker.html), entered by hand with the date checked | `sources/frozen_picks_2026-27.json` |
 | Future salaries, options, waived money | Basketball-Reference contract pages | `sources/contracts_full_2026_27.json` |
 | Cap hold rules (Bird 190%/150%, rookie scale 300%/250%, minimum players) | Hoops Rumors cap holds glossary, May 2025 (2023 CBA) | `multiyear.js` |
 | 2027-28 cap ($176M) and tax ($213M) | NBA projection to teams, Sept 2026 (The Athletic via NBC Sports); aprons grown with the cap, then +6.7% a year (or the CBA's 10% limit) | `multiyear.js` |
@@ -78,7 +79,8 @@ from. Minutes per game are his minutes on his current team; a new team's rotatio
 - `node tests/wins.test.js` checks the wins model: availability, priors, injury override, and the injury range.
 - `node tests/rules.test.js` covers cash limits, roster size, hard caps a trade triggers, existing traded player exceptions
   (engine and z3) and the poison pill.
-- `node tests/picks.test.js` checks draft picks: ownership, the seven-year rule, the Stepien rule, protections and pick value.
+- `node tests/picks.test.js` checks draft picks: ownership, the seven-year rule, the Stepien rule, frozen firsts, protections and pick value.
+- `node tests/tm.test.js` checks Trade Machine state: cash receivers after a team change, the share link they make, and the cash-limit fix text.
 - `python3 tools/fetch_picks.py` refreshes `sources/picks.json` (then rebuild `data.js`).
 - `node tests/multiyear.test.js` checks the future books against the contract source, option handling, cap projections, holds and before/after trade deltas.
 - `node tests/product.test.js` checks the return filters (age, value, salary, total, years, position) in every search,

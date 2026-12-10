@@ -98,10 +98,17 @@ console.log("hard caps triggered");
 withState({ adj: { BKN: S.tax + 1e6 }, tpe: {} }, () => {
   const a = side("BKN", [10e6], [10e6]);
   check("exactly 100% back: no hard cap", a.legal && !has(a, "HARD_CAP_NEW") && a.perTeam[0].hardCapAfter === null, show(a));
-  const b = side("BKN", [10e6], [10e6 + 1]);
-  check("$1 over 100% back: hard-capped at the 1st apron", b.legal && b.findings.some((f) => f.code === "HARD_CAP_NEW" && f.line === S.apron1 && f.sev === "warn") && b.perTeam[0].hardCapAfter === "apron1", show(b));
+  // the standard exception is 100% + $250K (6(j)(1)); only the expanded one (6(j)(3)) hard-caps at the 1st apron
+  for (const extra of [1, 125000, 250000]) {
+    const r = side("BKN", [10e6], [10e6 + extra]);
+    check(`100% + $${extra.toLocaleString("en-US")} back is the standard exception: no hard cap`, r.legal && !has(r, "HARD_CAP_NEW") && r.perTeam[0].hardCapAfter === null, show(r));
+  }
+  const b = side("BKN", [10e6], [10e6 + 250001]);
+  check("$1 over 100% + $250K back: the expanded exception, hard-capped at the 1st apron", b.legal && b.findings.some((f) => f.code === "HARD_CAP_NEW" && f.line === S.apron1 && f.sev === "warn" && /expanded/.test(f.msg)) && b.perTeam[0].hardCapAfter === "apron1", show(b));
+  const c0 = side("BKN", [10e6, 10e6], [10.2e6]);
+  check("two out, one back that a single salary covers under the standard exception: no hard cap", c0.legal && !has(c0, "HARD_CAP_NEW"), show(c0) + JSON.stringify(c0.perTeam[0].groups));
   const c = side("BKN", [10e6, 10e6], [19e6]);
-  check("two out, one back that a single salary covers: no aggregation, no hard cap", c.legal && !has(c, "HARD_CAP_NEW"), show(c) + JSON.stringify(c.perTeam[0].groups));
+  check("two out, one back that one salary covers only with the expanded exception: the milder plan combines them (2nd apron)", c.legal && c.perTeam[0].hardCapAfter === "apron2", show(c) + JSON.stringify(c.perTeam[0].groups));
   const d = side("BKN", [10e6, 10e6], [20e6]);
   check("two out, one back that needs both: aggregation, hard-capped at the 2nd apron", d.legal && d.perTeam[0].hardCapAfter === "apron2" && d.findings.some((f) => f.code === "HARD_CAP_NEW" && f.line === S.apron2), show(d));
   const e = side("BKN", [10e6, 10e6], [24e6]);
@@ -113,7 +120,7 @@ withState({ adj: { BKN: S.tax + 1e6 }, tpe: {} }, () => {
   const r = E.validateTrade([{ abbr: "BKN", outgoing: [], incoming: [swain] }, { abbr: "CHI", outgoing: [swain], incoming: [] }]);
   check("absorbing into cap room triggers no hard cap", r.legal && !has(r, "HARD_CAP_NEW", "BKN") && r.perTeam[0].hardCapAfter === null, show(r));
   const hou = withState({ tpe: {} }, () => side("HOU", [30e6], [30e6 + 250000]));
-  check("HOU (2nd-apron hard cap, taxpayer MLE) taking back 100% + $250K becomes hard-capped at the 1st apron", hou.legal && hou.perTeam[0].hardCap === "apron2" && hou.perTeam[0].hardCapAfter === "apron1" && has(hou, "HARD_CAP_NEW"), show(hou));
+  check("HOU (2nd-apron hard cap, taxpayer MLE) taking back 100% + $250K uses the standard exception: no new hard cap", hou.legal && hou.perTeam[0].hardCap === "apron2" && hou.perTeam[0].hardCapAfter === "apron2" && !has(hou, "HARD_CAP_NEW"), show(hou));
 }
 
 // ---- 4. existing traded player exceptions ----

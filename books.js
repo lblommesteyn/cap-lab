@@ -55,7 +55,7 @@
     MY.wirePicker($("#bkScen"), render);
     $("#vroot").innerHTML = `<section class="bk-card"><h2>${team} by season</h2>${summary(bs)}</section>
       <section class="bk-card"><h2>Contracts</h2>${players(bs, scen)}</section>
-      <p class="note">${MY.NOTE} 2026-27 is the official cap salary; later seasons add up Basketball-Reference contract pages (fetched ${window.FUTURE.fetched || "--"}).
+      <p class="note">${MY.NOTE} 2026-27 is Cap Lab's cap salary (this season's contracts plus dead money); later seasons add up Basketball-Reference contract pages (fetched ${window.FUTURE.fetched || "--"}).
       Cap holds assume Bird rights for every free agent (190% of last salary under the league average, 150% over it; 300%/250% after a rookie-scale deal; the two-year minimum for minimum players, one-year with one season of service), capped at the max salary, per the <a href="https://www.hoopsrumors.com/2025/05/hoops-rumors-glossary-cap-holds-9.html" target="_blank" rel="noopener">Hoops Rumors cap holds glossary</a> (2025). They show only in the season right after a contract ends.
       Draft-pick holds and non-guaranteed salary are not in our data. Roster spots under 12 count a rookie minimum each toward room.</p>`;
   }

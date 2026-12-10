@@ -295,7 +295,7 @@ function teamPicksHTML(a) {
   const tp = PE.teamPicks(a), sure = PE.sureFirsts(a), cov = PK.coverage[a] || { modelled: 0, text: 0 };
   const w = (s) => "≈" + PE.pickValue(s).value.toFixed(1) + "W";
   const cell = (y, r) => {
-    const held = tp.held.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc ${s.orig === a ? "own" : "in"}">${s.orig === a ? "own" : s.orig}${s.prot ? ` <em>${PE.protText(s.prot)}</em>` : ""} <small>${w(s)}</small></span>`);
+    const held = tp.held.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc ${s.orig === a ? "own" : "in"}">${s.orig === a ? "own" : s.orig}${s.prot ? ` <em>${PE.protText(s.prot)}</em>` : ""}${PE.isFrozen(s) ? ` <em title="Finished a season above the second apron: this first can't be traded">frozen</em>` : ""} <small>${w(s)}</small></span>`);
     const owed = tp.owed.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc owed">to ${s.holder}${s.prot ? ` <em>${PE.protText(s.prot)}</em>` : ""}</span>`);
     const pend = tp.pending.filter(s => s.y === y && s.r === r).map(s => `<span class="pkc pend" title="${(s.notes || ["Depends on another pick"]).join(" ").replace(/"/g, "&quot;")}">${s.orig === a ? "own" : s.orig} · ${s.kind === "swap" ? "swap" : "conditional"}${s.cands ? " (" + s.cands.join("/") + ")" : ""}${s.unclear ? ` <em title="The published terms never name ${s.orig}; they may belong to another pick">terms may be misread</em>` : ""}</span>`);
     return [...held, ...owed, ...pend].join("") || `<span class="pkc none">--</span>`;

@@ -18,6 +18,7 @@
     SEVEN: "NBA trade rules (seven-year rule): draft picks may be traded at most seven drafts ahead",
     OWN: "A team may trade only draft picks it holds (and each pick once)",
     PROT: "Pick protections: a protection must name picks the team holds in every year it could roll to",
+    FROZEN: "CBA Art. VII (second-apron penalties): a team that finishes a season above the second apron has its first-round pick seven drafts out frozen and can't trade it",
   };
   const key = (p) => p.y + "-" + p.r + "-" + p.orig;
   const ord = (r) => (r === 1 ? "1st" : "2nd");
@@ -31,8 +32,11 @@
     return (_idx = { src: window.PICKS, m });
   }
   const slot = (p) => index().m.get(key(p)) || null;
-  // picks this team can trade in Cap Lab: held outright or with a published protection
-  const tradable = (s) => s.kind === "own" || s.kind === "owned" || (s.kind === "prot" && !!s.prot);
+  // a frozen first (window.PICKS.frozen): the team's own first in that draft can't be traded
+  const frozen = (team, y) => !!(window.PICKS && window.PICKS.frozen && window.PICKS.frozen.picks.some((f) => f.team === team && f.y === y));
+  const isFrozen = (p) => p.r === 1 && frozen(p.orig, p.y);
+  // picks this team can trade in Cap Lab: held outright or with a published protection, and not frozen
+  const tradable = (s) => (s.kind === "own" || s.kind === "owned" || (s.kind === "prot" && !!s.prot)) && !isFrozen(s);
   function teamPicks(team) {
     const all = window.PICKS ? window.PICKS.picks : [];
     return {
@@ -214,6 +218,7 @@
       if (!s) { err("PICK_UNKNOWN", side.abbr, `There is no ${L}.`, CLAUSE.OWN, { pick: k }); continue; }
       if (s.kind === "swap" || s.kind === "cond") { err("PICK_CONDITIONAL", side.abbr, `The ${L} is tied to a pending condition (${(s.notes || ["see source"])[0]}); Cap Lab doesn't trade conditional picks.`, CLAUSE.OWN, { pick: k }); continue; }
       if (s.holder !== side.abbr) { err("PICK_NOT_OWNED", side.abbr, `${side.abbr} doesn't hold the ${L} (${s.holder} does).`, CLAUSE.OWN, { pick: k }); continue; }
+      if (isFrozen(p)) { err("PICK_FROZEN", side.abbr, `The ${L} is frozen (${p.orig} finished a season above the second apron), so it can't be traded.`, CLAUSE.FROZEN, { pick: k }); continue; }
       if (p.prot) {
         if (p.r !== 1 || s.kind !== "own") { err("PICK_PROT", side.abbr, `Only a team's own unencumbered first can get a new protection here; the ${L} is ${s.kind === "prot" ? "already protected" : "not its own first"}.`, CLAUSE.PROT, { pick: k }); continue; }
         const roll = p.prot.roll || 0, end = p.y + roll;
@@ -223,6 +228,11 @@
           const o = slot({ y, r: 1, orig: side.abbr });
           if (!o || o.kind !== "own" || o.holder !== side.abbr || sent.has(key(o))) err("PICK_PROT", side.abbr, `The ${L} could roll to ${y}, but ${side.abbr} doesn't hold its own ${y} first free and clear.`, CLAUSE.PROT, { pick: k });
         }
+        // a protection can't roll into, or turn into, a frozen first
+        const fz = [];
+        for (let y = p.y + 1; y <= Math.min(end, LAST); y++) if (frozen(side.abbr, y)) fz.push(y);
+        if (p.prot.conv === "free" && end + 1 <= LAST && frozen(side.abbr, end + 1)) fz.push(end + 1);
+        for (const y of fz) err("PICK_FROZEN", side.abbr, `The ${L} could become ${side.abbr}'s ${y} first, which is frozen (finished a season above the second apron).`, CLAUSE.FROZEN, { pick: k });
         if (p.prot.conv === "2nd") {
           const o = slot({ y: end, r: 2, orig: side.abbr });
           if (end <= LAST && (!o || o.kind !== "own" || o.holder !== side.abbr || sent.has(key(o)))) err("PICK_PROT", side.abbr, `The ${L} turns into ${side.abbr}'s ${end} 2nd if it never conveys, and ${side.abbr} doesn't hold that pick.`, CLAUSE.PROT, { pick: k });
@@ -347,6 +357,6 @@
   // probability a team's first lands in each slot (1..30) for a draft
   const slotOdds = (y, team) => { const D = simulate().d[y]; return D && D[team] ? Array.from(D[team].p1).slice(1) : null; };
 
-  window.PICKS_ENG = { FIRST, LAST, DRAFT_DAY, firstYear, CLAUSE, key, label, slot, tradable, teamPicks, protOf, protText, sureFirsts, stepienGaps, atRisk, gaps,
+  window.PICKS_ENG = { FIRST, LAST, DRAFT_DAY, firstYear, CLAUSE, key, label, slot, frozen, isFrozen, tradable, teamPicks, protOf, protText, sureFirsts, stepienGaps, atRisk, gaps,
     shape, check, slotWins, pickValue, valueOf, slotOdds, simulate };
 })();

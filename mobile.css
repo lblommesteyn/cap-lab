@@ -235,3 +235,13 @@ html.has-cl-nav .topbar,html.has-cl-nav .content{padding-left:var(--gut);padding
 /* solver view tabs sit under the goal bar (they only apply to "Get a player") */
 .tmv .vtabs-in{display:inline-flex;margin:2px 0 14px}
 @media (max-width:760px){.tmv .vtabs-in{display:grid;grid-template-columns:repeat(4,1fr);width:100%;margin:0 0 10px}.tmv .vtabs-in button{justify-content:center}}
+
+/* Future books on phones: the row labels stay put while the seasons scroll sideways */
+@media (max-width:760px){
+  .bk-t td:first-child,.bk-t th:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line2)}
+  .bk-t th:first-child{background:#fafbfc}
+  .bk-t td.nm{max-width:132px;overflow:hidden;text-overflow:ellipsis}
+  .bk-t td.nm small{display:none}
+  .bk-t th small{display:none}
+  .bk-t th,.bk-t td{padding-left:8px;padding-right:8px}
+}

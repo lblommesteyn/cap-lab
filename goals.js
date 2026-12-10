@@ -4,7 +4,7 @@ let G = JSON.parse(localStorage.getItem("sv-goal") || "null") || {
   sell: ["ATL|Jalen Johnson"], dump: ["ATL|CJ McCollum"], maxIn: 2, sort: "gain", tol: 0.5,
   team: "GSW", line: "tax", maxOut: 2,
 };
-let gCache = null, gOpen = {};
+let gCache = null, gOpen = {}, gPending = null;   // gPending: the "under" search scheduled to run
 const saveG = () => localStorage.setItem("sv-goal", JSON.stringify(G));
 const gChanged = () => { saveG(); gCache = null; gOpen = {}; render(); window.capTrack && capTrack("goal_query", { goal: GOAL, team: GOAL === "under" ? G.team : (G[GOAL] || [])[0], line: GOAL === "under" ? G.line : undefined }); };
 const keepOf = () => [...KEEP];
@@ -112,7 +112,7 @@ function viewDump() {
   const head = `<div class="a-sum"><div><b class="big">${top ? E.fmtM(top.saved) : "--"}</b> most shed this season<small>${top ? "via " + top.partner : "no legal taker"}</small></div>
     <div><b class="big">${groups.length}</b> teams could take it<small>${res.trades.filter((t) => !t.incoming.length).length ? "some with nothing back" : "all must send salary back to match"}</small></div>
     <div><b class="big">${taxNow ? E.fmtM(taxNow) : "$0"}</b> ${team} tax bill now<small>estimate${E.isRepeater(team) ? ", repeater rates" : ""}; the real bill uses season-end payroll</small></div></div>
-    <p class="caveat">Real salary dumps usually cost draft picks. Cap Lab doesn't model picks yet, so read this as <b>who could legally absorb the contract</b>, not who would.</p>`;
+    <p class="caveat">Real salary dumps usually cost draft picks. The searches move players only (add picks in the Trade Machine), so read this as <b>who could legally absorb the contract</b>, not who would.</p>`;
   return q + head + rfNote() + (groups.map((g) => offerCard(team, outs, g, "dump")).join("") || `<div class="sv-empty">No team can legally take this contract within these limits${retF() ? ". Try loosening your return filters" : ""}.</div>`);
 }
 
@@ -122,8 +122,23 @@ function viewUnder() {
   const q = `<div class="aq"><span class="aq-w">Get</span>${sel("team", teams)}<span class="aq-w">under</span>${sel("line", [["tax", "the tax"], ["apron1", "the 1st apron"], ["apron2", "the 2nd apron"], ["cap", "the cap"]])}
     <span class="aq-w">sending each partner up to</span>${sel("maxOut", [[1, "1 player"], [2, "2 players"], [3, "3 players"]])}</div>
     <div class="g-opts"><span>Partners give up at most ${tolSel()} this season</span></div>${retBar()}`;
-  gCache = gCache || memo(gKey("under"), () => E.enumerateUnder(G.team, G.line, { maxOut: G.maxOut, maxIn: 1, tol: G.tol, keep: keepOf(), allowCore: ALLOW_CORE, ret: retF(),
-    protect: keepOf().filter((k) => k.startsWith(G.team + "|")).map((k) => k.split("|")[1]) }));
+  const key = gKey("under"), mk = key + "|" + (window.CAP_TODAY || "");
+  const run = () => E.enumerateUnder(G.team, G.line, { maxOut: G.maxOut, maxIn: 1, tol: G.tol, keep: keepOf(), allowCore: ALLOW_CORE, ret: retF(),
+    protect: keepOf().filter((k) => k.startsWith(G.team + "|")).map((k) => k.split("|")[1]) });
+  if (!gCache && MEMO.has(mk)) gCache = memo(key, run);
+  if (!gCache) {
+    // the search can take seconds (3 players per partner, far over a line): paint a searching
+    // state first, then run it once the browser has drawn that
+    if (gPending !== mk) {
+      gPending = mk;
+      requestAnimationFrame(() => setTimeout(() => {
+        if (gPending !== mk) return;
+        const v = memo(key, run); gPending = null;
+        if (GOAL === "under" && gKey("under") + "|" + (window.CAP_TODAY || "") === mk) { gCache = v; render(); }
+      }, 0));
+    }
+    return q + `<div class="sv-empty">Searching ${G.team}'s trades${G.maxOut >= 3 ? " (3 players per partner can take a few seconds)" : ""}…</div>`;
+  }
   const u = gCache, lineName = E.LINE_LABEL[G.line];
   if (u.already) return q + `<div class="sv-empty">${G.team} is already under ${lineName}: ${E.fmtM(u.before)} against ${E.fmtM(u.L)}.</div>`;
   const taxNow = E.teamTax(G.team, u.before);

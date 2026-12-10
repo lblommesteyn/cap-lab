@@ -37,7 +37,7 @@ function toggleSend(team, player, dest) {
 function setTeam(i, t) {
   const old = ST.teams[i]; if (ST.teams.includes(t)) return;
   ST.teams[i] = t;
-  if (ST.cash) delete ST.cash[old];
+  if (ST.cash) { delete ST.cash[old]; for (const c of Object.values(ST.cash)) if (c && c.to === old) c.to = t; }   // cash to the old team goes to the new one
   for (const key of Object.keys(ST.send)) if (key.startsWith(old + "|") || ST.send[key] === old) delete ST.send[key];
   dropPicks(old);
   changed();
@@ -50,7 +50,7 @@ function addTeam(t) {
 function removeTeam(t) {
   if (ST.teams.length <= 2) return;
   ST.teams = ST.teams.filter((x) => x !== t);
-  if (ST.cash) delete ST.cash[t];
+  if (ST.cash) { delete ST.cash[t]; for (const [s, c] of Object.entries(ST.cash)) if (c && c.to === t) delete ST.cash[s]; }
   for (const key of Object.keys(ST.send)) if (key.startsWith(t + "|") || ST.send[key] === t) delete ST.send[key];
   dropPicks(t);
   changed();
@@ -97,6 +97,9 @@ function needOut(t, inTot) {
 }
 /* cash sent in the trade: ST.cash[team] = {amt (dollars), to}; the receiver defaults to the other team */
 const cashOf = (t) => { const c = ST.cash && ST.cash[t]; return c && c.amt > 0 ? { amt: c.amt, to: ST.teams.includes(c.to) && c.to !== t ? c.to : others(t)[0] } : null; };
+// store the receiver cashOf uses, so the saved state and the share link match what the page shows
+function normCash() { for (const [t, c] of Object.entries(ST.cash || {})) { const n = ST.teams.includes(t) && cashOf(t); if (n) c.to = n.to; else delete ST.cash[t]; } }
+normCash();
 const cashIn = (t) => ST.teams.reduce((a, x) => { const c = cashOf(x); return a + (c && c.to === t ? c.amt : 0); }, 0);
 function setCash(t, amt, to) {
   ST.cash = ST.cash || {};
@@ -140,7 +143,8 @@ function fixesFor(t, errs, outTot, inTot, room) {
     } else if (e.code === "AGGREGATION") fx.push({ text: `Send one contract, or take back less so ${t} ends under the 2nd apron` });
     else if (e.code === "RESTRICTED") fx.push({ text: `Remove ${e.player} (eligible ${E.niceDate(e.until)})`, remove: k(t, e.player) });
     else if (e.code === "NO_AGG") fx.push({ text: `Send ${e.player} alone (until ${E.niceDate(e.until)})` });
-    else if (e.code === "CASH_LIMIT" || e.code === "CASH_APRON2") fx.push({ text: e.code === "CASH_LIMIT" ? `Send at most ${E.fmtM(Math.max(0, e.left))} in cash` : "Remove the cash" });
+    else if (e.code === "CASH_LIMIT") fx.push({ text: e.k === "received" ? `Take at most ${E.fmtM(Math.max(0, e.left))} in cash (the sender sends less)` : `Send at most ${E.fmtM(Math.max(0, e.left))} in cash` });
+    else if (e.code === "CASH_APRON2") fx.push({ text: "Remove the cash" });
   }
   return fx;
 }
@@ -383,7 +387,7 @@ const VIEWS = {
   d: [viewD, wireD, "Drag a player onto another team to send him there (on a phone, use the menu on each card)."],
 };
 let V = (location.hash.match(/v=([abcd])/) || [])[1] || "a";
-function changed() { save(); SHARED_NOTE = ""; if (/[#&]t=/.test(location.hash)) history.replaceState(null, "", "#v=" + V); render(); }
+function changed() { normCash(); save(); SHARED_NOTE = ""; if (/[#&]t=/.test(location.hash)) history.replaceState(null, "", "#v=" + V); render(); }
 function render(keepFocus) {
   const root = $("#vroot"), A = analyze();
   const [view, wire, blurb] = VIEWS[V];
