@@ -86,6 +86,50 @@ _cf = sorted(_g.glob(os.path.join(SRC, "contracts_full_*.json")))
 _cf_doc = json.load(open(_cf[-1], encoding="utf-8")) if _cf else {}
 contracts = _cf_doc.get("teams", {})
 con_by = {(t, norm(c["player"])): c for t, cs in contracts.items() for c in cs}
+
+# ---- hand corrections, each with a source (sources/salary_corrections_2026-27.json) -------------
+# Basketball-Reference lags or rounds some figures: placeholder max extensions, missing signings,
+# waivers before a guarantee date, trade bonuses, likely incentives. Ops:
+#   set    : this season's cap hit (and optionally every year) for a player on the roster
+#   add    : a player Basketball-Reference doesn't list (skipped, with a note, once it does)
+#   remove : a player no longer under contract (retired, option declined)
+#   dead   : a waived player's dead money this season (replaces his row; he leaves the roster)
+_corr_path = os.path.join(SRC, "salary_corrections_2026-27.json")
+corrections_applied, corrections_moot = [], []
+if os.path.exists(_corr_path):
+    for e in json.load(open(_corr_path))["corrections"]:
+        t, n, op = e["team"], norm(e["player"]), e["op"]
+        assert e.get("why") and e.get("url"), f"correction without a source: {e}"
+        rp = [p for p in ros.get(t, []) if norm(p["player"]) == n]
+        cr = [c for c in contracts.get(t, []) if norm(c["player"]) == n]
+        if op == "set":
+            if not (rp or cr): corrections_moot.append(f"{t} {e['player']}: not on the roster any more"); continue
+            if cr and abs(cr[0]["years"][0] - e["salary"]) <= 1: corrections_moot.append(f"{t} {e['player']}: Basketball-Reference now agrees"); continue
+            for p in rp: p["salary"] = e["salary"]
+            for c in cr:
+                if e.get("years"): c["years"] = (list(e["years"]) + [0.0] * 6)[:6]
+                else: c["years"][0] = e["salary"]
+        elif op == "add":
+            if rp or cr: corrections_moot.append(f"{t} {e['player']}: Basketball-Reference lists him now"); continue
+            yrs = (list(e.get("years") or [e["salary"]]) + [0.0] * 6)[:6]
+            ros.setdefault(t, []).append({"player": e["player"], "salary": e["salary"]})
+            contracts.setdefault(t, []).append({"player": e["player"], "bbref": e.get("bbref"), "age": e.get("age"), "years": yrs, "options": [None] * 6, "waived": False})
+        elif op == "remove":
+            if not (rp or cr): corrections_moot.append(f"{t} {e['player']}: already gone"); continue
+            ros[t] = [p for p in ros.get(t, []) if norm(p["player"]) != n]
+            contracts[t] = [c for c in contracts.get(t, []) if norm(c["player"]) != n]
+        elif op == "dead":
+            ros[t] = [p for p in ros.get(t, []) if norm(p["player"]) != n]
+            if cr:
+                for c in cr:   # this season's amount; later stretched years stay unless given
+                    c["waived"] = True
+                    if e.get("years"): c["years"] = (list(e["years"]) + [0.0] * 6)[:6]
+                    else: c["years"][0] = e["amount"]
+            else:
+                contracts.setdefault(t, []).append({"player": e["player"], "years": (list(e.get("years") or [e["amount"]]) + [0.0] * 6)[:6], "options": [None] * 6, "waived": True})
+        else: raise ValueError(f"unknown correction op {op}")
+        corrections_applied.append(f"{t} {op} {e['player']}")
+    con_by = {(t, norm(c["player"])): c for t, cs in contracts.items() for c in cs}
 OPTC = {"player": "P", "team": "T", "eto": "E"}
 MIN_SCALE = list(rules["minimum_scale"]["by_years_of_service"].values())
 # standard contracts signed after opening night (Basketball-Reference transactions): prorated minimums
@@ -284,7 +328,9 @@ adj_built, payroll_rows = rebuild_payroll()
 # Teams with no researched incentives get apron = Team Salary and a flag saying so.
 _inc_src = json.load(open(os.path.join(SRC, "incentives_2026-27.json"))) if os.path.exists(os.path.join(SRC, "incentives_2026-27.json")) else {"entries": []}
 _refs_by = {}
-for r in adj_src.get("reference_totals", []): _refs_by.setdefault(r["team"], []).append(r["total"])
+_explained = json.load(open(_corr_path)).get("gaps_explained", {}) if os.path.exists(_corr_path) else {}
+for r in adj_src.get("reference_totals", []):
+    if r["team"] not in _explained: _refs_by.setdefault(r["team"], []).append(r["total"])   # a gap traced to a stale published total doesn't widen the range
 _roster_names = {t: {norm(p["player"]) for p in ros.get(t, [])} for t in ros}
 for t, rec in adj_built.items():
     pts = [rec["official_salary"]] + [x for x in _refs_by.get(t, []) if x]
@@ -298,7 +344,7 @@ for t, rec in adj_built.items():
         rec["incentives"] = [{"player": e["player"], "lo": e["lo"], "hi": e["hi"]} for e in inc]
     else:
         rec["apron_band"] = list(rec["band"])
-        rec["inc_unknown"] = 1
+        if t not in (_inc_src.get("checked_none") or {}).get("teams", []): rec["inc_unknown"] = 1
 
 # ---- hard caps: is anyone missing from the manual list? --------------------------------------
 # The list in rules_2026-27.json comes from the Hoops Rumors tracker. Our signings data doesn't
@@ -502,4 +548,5 @@ if avail_signed: print(f"availability over games since signing ({len(avail_signe
 print(f"injuries applied {len(inj_used)} | short (left to the games-played rate) {inj_short} | not on a roster here ({len(_inj_miss)}): {'; '.join(_inj_miss)}")
 print("  " + "; ".join(inj_used))
 print(f"future books: dead money rows past 2026-27 {sum(len(v) for v in FUTURE['dead'].values())} | minutes for {len(FUTURE['mpg'])} players")
+print(f"salary corrections applied {len(corrections_applied)}" + (f" | no longer needed ({len(corrections_moot)}): {'; '.join(corrections_moot)}" if corrections_moot else ""))
 print(f"wrote {OUT} ({os.path.getsize(OUT)} bytes)")

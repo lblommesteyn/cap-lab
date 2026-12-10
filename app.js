@@ -313,7 +313,7 @@ function teamPicksHTML(a) {
     <table class="pkt"><thead><tr><th>Draft</th><th>1st round</th><th>2nd round</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 }
 $("#sortPills").addEventListener("click", e => { if (e.target.tagName !== "BUTTON") return; $("#sortPills .on").classList.remove("on"); e.target.classList.add("on"); sortKey = e.target.dataset.sort; renderLeague(); });
-$("#leagueNote").innerHTML = `Cap salary = every contract this season + dead money (waived and stretched players), two-ways out, added up from Basketball-Reference contracts${((window.DATA_META || {}).payroll || {}).contracts ? " (" + E.niceDate(window.DATA_META.payroll.contracts) + ")" : ""}. Apron tiers add unlikely incentives where we've found them (Denver so far); elsewhere they use the same number, so a team near an apron may be a little off. A ± after a total is how far our total and the published ones disagree; a "?" tier means the range crosses a line. A “hard cap” chip means the team may not exceed that apron this season.`;
+$("#leagueNote").innerHTML = `Cap salary = every contract this season + dead money (waived and stretched players), two-ways out, added up from Basketball-Reference contracts${((window.DATA_META || {}).payroll || {}).contracts ? " (" + E.niceDate(window.DATA_META.payroll.contracts) + ")" : ""}. Apron tiers add every team's unlikely incentives (checked Dec 9, each with a source). A ± after a total is how far our total and the published ones disagree; a "?" tier means the range crosses a line. A “hard cap” chip means the team may not exceed that apron this season.`;
 
 /* ================= TRADE MACHINE ================= */
 let TT = ["BOS", "BKN"], SEND = {};

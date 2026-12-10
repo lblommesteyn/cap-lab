@@ -85,11 +85,15 @@ console.log("roster");
   check("IND (13) in a 1-for-1 stays at 13: no new warning", !has(side("IND", [1e6], [1e6]), "ROSTER_MIN"));
   const eleven = withState({}, () => side("BOS", [1e6, 1e6, 1e6], []));
   check("dropping to 11 says players must be signed right away", eleven.findings.some((f) => f.code === "ROSTER_MIN" && /right away/.test(f.msg)), show(eleven));
-  check("LAC is listed with 16 standard contracts", R.LAC.length === 16);
-  const dj = T("LAC", "Derrick Jones"), mb = T("BKN", "Mikel Brown");
-  const lac = E.validateTrade([{ abbr: "LAC", outgoing: [dj], incoming: [mb] }, { abbr: "BKN", outgoing: [mb], incoming: [dj] }]);
-  check("a team already at 16 in a 1-for-1 is not told to waive anyone", !has(lac, "ROSTER_MAX"), show(lac));
-  check("...but taking one more player is flagged", has(withState({}, () => side("LAC", [], [1e6])), "ROSTER_MAX", "LAC"));
+  // no team carries 16 right now (Batum retired): give LAC a 16th contract for these checks only
+  R.LAC.push({ player: "Test Sixteenth", salary: 1272870 });
+  try {
+    check("LAC is set up with 16 standard contracts", R.LAC.length === 16);
+    const dj = T("LAC", "Derrick Jones"), mb = T("BKN", "Mikel Brown");
+    const lac = E.validateTrade([{ abbr: "LAC", outgoing: [dj], incoming: [mb] }, { abbr: "BKN", outgoing: [mb], incoming: [dj] }]);
+    check("a team already at 16 in a 1-for-1 is not told to waive anyone", !has(lac, "ROSTER_MAX"), show(lac));
+    check("...but taking one more player is flagged", has(withState({}, () => side("LAC", [], [1e6])), "ROSTER_MAX", "LAC"));
+  } finally { R.LAC.pop(); }
   check("roster findings cite Art. XXIX", r.findings.filter((f) => f.code.startsWith("ROSTER")).every((f) => /XXIX/.test(f.clause)));
 }
 

@@ -1,0 +1,430 @@
+{
+ "season": "2026-27",
+ "note": "Hand corrections to Basketball-Reference contract data, each with a source, from a per-team review on 2026-12-09. The build reports any that Basketball-Reference has since fixed itself.",
+ "corrections": [
+  {
+   "team": "ATL",
+   "op": "set",
+   "player": "Dorian Finney-Smith",
+   "why": "Fanspo cap hit $14,196,974 vs base $13,335,000 (likely a trade bonus; unverified)",
+   "url": "https://fanspo.com/nba/players/dorian-finney-smith/1627827/contract",
+   "checked": "2026-12-09",
+   "salary": 14196974
+  },
+  {
+   "team": "ATL",
+   "op": "set",
+   "player": "Luguentz Dort",
+   "why": "Cap hit excludes his $1M unlikely incentive",
+   "url": "https://fanspo.com/nba/players/luguentz-dort/1629652/contract",
+   "checked": "2026-12-09",
+   "salary": 17722222
+  },
+  {
+   "team": "ATL",
+   "op": "set",
+   "player": "Aaron Wiggins",
+   "why": "Cap hit includes his likely incentive, not the unlikely one",
+   "url": "https://fanspo.com/nba/players/aaron-wiggins/1630598/contract",
+   "checked": "2026-12-09",
+   "salary": 9028038
+  },
+  {
+   "team": "BKN",
+   "op": "set",
+   "player": "Moritz Wagner",
+   "why": "2026-27 salary $9.0M (Fanspo)",
+   "url": "https://fanspo.com/nba/players/moritz-wagner/1629021/contract",
+   "checked": "2026-12-09",
+   "salary": 9000000
+  },
+  {
+   "team": "BKN",
+   "op": "set",
+   "player": "Keon Ellis",
+   "why": "2026-27 salary $9.0M (Fanspo)",
+   "url": "https://fanspo.com/nba/players/keon-ellis/1631165/contract",
+   "checked": "2026-12-09",
+   "salary": 9000000
+  },
+  {
+   "team": "CHA",
+   "op": "set",
+   "player": "Coby White",
+   "why": "Descending 3yr/$74M deal: $26,811,593 / $24,666,667 / $22,521,740",
+   "url": "https://fanspo.com/nba/players/coby-white/1629632/contract",
+   "checked": "2026-12-09",
+   "salary": 26811593,
+   "years": [
+    26811593,
+    24666667,
+    22521740
+   ]
+  },
+  {
+   "team": "CHI",
+   "op": "add",
+   "player": "Orlando Robinson",
+   "why": "Signed Nov 13, 2026, non-guaranteed prorated minimum",
+   "url": "https://chicago.suntimes.com/bulls/2026/11/13/",
+   "checked": "2026-12-09",
+   "salary": 2125647
+  },
+  {
+   "team": "CHI",
+   "op": "set",
+   "player": "Nic Claxton",
+   "why": "Cap hit includes a $173,011 likely incentive",
+   "url": "https://fanspo.com/nba/players/nic-claxton/1629651/contract",
+   "checked": "2026-12-09",
+   "salary": 23320738
+  },
+  {
+   "team": "CHI",
+   "op": "set",
+   "player": "Zach Collins",
+   "why": "2026-27 $8.5M (Fanspo, SalarySwish)",
+   "url": "https://fanspo.com/nba/players/zach-collins/1628380/contract",
+   "checked": "2026-12-09",
+   "salary": 8500000
+  },
+  {
+   "team": "LAC",
+   "op": "remove",
+   "player": "Nicolas Batum",
+   "why": "Option declined, retired Sept 21, 2026",
+   "url": "https://abc7.com/post/nicolas-batum-announces-retirement-18-nba-seasons/19855398/",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "LAL",
+   "op": "set",
+   "player": "Luka Dončić",
+   "why": "30% of the actual 2026-27 cap, not the $49.8M projection",
+   "url": "https://fanspo.com/nba/teams/lakers/14/cap-sheet",
+   "checked": "2026-12-09",
+   "salary": 49488300
+  },
+  {
+   "team": "LAL",
+   "op": "set",
+   "player": "Walker Kessler",
+   "why": "Sign-and-trade figure (Fanspo, SalarySwish)",
+   "url": "https://www.salaryswish.com/teams/lakers",
+   "checked": "2026-12-09",
+   "salary": 30108821
+  },
+  {
+   "team": "MEM",
+   "op": "set",
+   "player": "Quinten Post",
+   "why": "$9.0M guaranteed (ESPN, Fanspo, SalarySwish)",
+   "url": "https://africa.espn.com/nba/story/_/id/49300089/",
+   "checked": "2026-12-09",
+   "salary": 9000000
+  },
+  {
+   "team": "MIA",
+   "op": "set",
+   "player": "Bam Adebayo",
+   "why": "30% of the actual 2026-27 cap, not the $49.8M projection",
+   "url": "https://www.salaryswish.com/teams/heat",
+   "checked": "2026-12-09",
+   "salary": 49488300
+  },
+  {
+   "team": "MIL",
+   "op": "remove",
+   "player": "Pete Nance",
+   "why": "Waived Oct 17 and re-signed to a two-way Oct 19: $0 toward the cap",
+   "url": "https://en.wikipedia.org/wiki/Pete_Nance",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MIL",
+   "op": "dead",
+   "player": "Damian Lillard",
+   "why": "Stretched amount after the set-off from his Portland contract",
+   "url": "https://www.hoopsrumors.com/2025/07/bucks-to-receive-cap-benefit-from-lillards-new-contract.html",
+   "checked": "2026-12-09",
+   "amount": 21311053
+  },
+  {
+   "team": "MIL",
+   "op": "set",
+   "player": "Kyle Kuzma",
+   "why": "Cap hit includes his $425K likely incentive",
+   "url": "https://www.salaryswish.com/players/kyle-kuzma",
+   "checked": "2026-12-09",
+   "salary": 20490152
+  },
+  {
+   "team": "NOP",
+   "op": "set",
+   "player": "Bennedict Mathurin",
+   "why": "2026-27 $7.5M (Fanspo); Basketball-Reference used an estimate",
+   "url": "https://fanspo.com/nba/teams/pelicans/19/cap-sheet",
+   "checked": "2026-12-09",
+   "salary": 7500000
+  },
+  {
+   "team": "NOP",
+   "op": "set",
+   "player": "Saddiq Bey",
+   "why": "Cap hit includes a $116,402 likely incentive",
+   "url": "https://fanspo.com/nba/players/saddiq-bey/1630180",
+   "checked": "2026-12-09",
+   "salary": 6557080
+  },
+  {
+   "team": "NYK",
+   "op": "set",
+   "player": "Mohamed Diawara",
+   "why": "Fanspo, ShamSports",
+   "url": "https://www.shamsports.com/salaries/new-york-knicks/",
+   "checked": "2026-12-09",
+   "salary": 2622139
+  },
+  {
+   "team": "NYK",
+   "op": "set",
+   "player": "Landry Shamet",
+   "why": "Fanspo, ShamSports (4yr/$24M)",
+   "url": "https://www.shamsports.com/salaries/new-york-knicks/",
+   "checked": "2026-12-09",
+   "salary": 5490967
+  },
+  {
+   "team": "NYK",
+   "op": "set",
+   "player": "Jose Alvarado",
+   "why": "Declined his $4.5M option and re-signed",
+   "url": "https://www.shamsports.com/salaries/new-york-knicks/",
+   "checked": "2026-12-09",
+   "salary": 4439656
+  },
+  {
+   "team": "OKC",
+   "op": "set",
+   "player": "Jalen Williams",
+   "why": "25% of the actual cap, not Basketball-Reference's $41.5M placeholder",
+   "url": "https://fanspo.com/nba/teams/thunder/21/cap-sheet",
+   "checked": "2026-12-09",
+   "salary": 41240250
+  },
+  {
+   "team": "OKC",
+   "op": "set",
+   "player": "Chet Holmgren",
+   "why": "25% of the actual cap, not Basketball-Reference's $41.5M placeholder",
+   "url": "https://fanspo.com/nba/teams/thunder/21/cap-sheet",
+   "checked": "2026-12-09",
+   "salary": 41240250
+  },
+  {
+   "team": "ORL",
+   "op": "set",
+   "player": "Paolo Banchero",
+   "why": "25% of the actual cap, not Basketball-Reference's $41.5M placeholder",
+   "url": "https://www.shamsports.com/salaries/orlando-magic/",
+   "checked": "2026-12-09",
+   "salary": 41240250
+  },
+  {
+   "team": "PHI",
+   "op": "set",
+   "player": "Jaylen Brown",
+   "why": "Includes his trade bonus (ShamSports, Fanspo)",
+   "url": "https://www.shamsports.com/salaries/philadelphia-76ers/",
+   "checked": "2026-12-09",
+   "salary": 57736350
+  },
+  {
+   "team": "PHI",
+   "op": "set",
+   "player": "Joel Embiid",
+   "why": "ShamSports",
+   "url": "https://www.shamsports.com/salaries/philadelphia-76ers/",
+   "checked": "2026-12-09",
+   "salary": 57985752
+  },
+  {
+   "team": "PHX",
+   "op": "remove",
+   "player": "Haywood Highsmith",
+   "why": "No dead money: an injury exclusion voided his $1M guarantee (Keith Smith, Bobby Marks)",
+   "url": "https://www.yardbarker.com/nba/articles/contract_details_highsmith_watford_beal_pedulla_sm",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "PHX",
+   "op": "set",
+   "player": "Dillon Brooks",
+   "why": "Cap hit includes a $1M bonus (Fanspo marks it likely)",
+   "url": "https://fanspo.com/nba/players/dillon-brooks/1628415",
+   "checked": "2026-12-09",
+   "salary": 20992726
+  },
+  {
+   "team": "POR",
+   "op": "set",
+   "player": "Robert Williams III",
+   "why": "New 3yr/$44M deal: $14.0M in 2026-27",
+   "url": "https://www.salaryswish.com/teams/trailblazers",
+   "checked": "2026-12-09",
+   "salary": 14000000
+  },
+  {
+   "team": "SAC",
+   "op": "add",
+   "player": "Dylan Cardwell",
+   "why": "On the roster at $2,150,917; missing from Basketball-Reference's contracts page",
+   "url": "https://www.salaryswish.com/teams/kings",
+   "checked": "2026-12-09",
+   "salary": 2150917
+  },
+  {
+   "team": "SAC",
+   "op": "dead",
+   "player": "Mason Plumlee",
+   "why": "Waived Dec 7 before his guarantee date: only days on the roster count",
+   "url": "https://www.basketball-reference.com/contracts/SAC.html",
+   "checked": "2026-12-09",
+   "amount": 646088
+  },
+  {
+   "team": "SAS",
+   "op": "set",
+   "player": "Julian Champagnie",
+   "why": "New 3yr/$45M deal: $15.35M in 2026-27",
+   "url": "https://www.salaryswish.com/players/julian-champagnie",
+   "checked": "2026-12-09",
+   "salary": 15350000
+  },
+  {
+   "team": "SAS",
+   "op": "set",
+   "player": "Devin Vassell",
+   "why": "Cap hit includes a $500K likely incentive",
+   "url": "https://www.salaryswish.com/players/devin-vassell",
+   "checked": "2026-12-09",
+   "salary": 27500000
+  },
+  {
+   "team": "SAS",
+   "op": "set",
+   "player": "Keldon Johnson",
+   "why": "Cap hit includes a $500K likely incentive",
+   "url": "https://www.salaryswish.com/players/keldon-johnson",
+   "checked": "2026-12-09",
+   "salary": 18000000
+  },
+  {
+   "team": "SAS",
+   "op": "set",
+   "player": "De'Aaron Fox",
+   "why": "30% of the actual 2026-27 cap",
+   "url": "https://www.salaryswish.com/teams/spurs",
+   "checked": "2026-12-09",
+   "salary": 49488300
+  },
+  {
+   "team": "UTA",
+   "op": "dead",
+   "player": "Tony Bradley",
+   "why": "Waived Nov 30 before his guarantee: only days on the roster count",
+   "url": "https://www.salaryswish.com/teams/jazz",
+   "checked": "2026-12-09",
+   "amount": 886741
+  },
+  {
+   "team": "UTA",
+   "op": "set",
+   "player": "Jusuf Nurkić",
+   "why": "SalarySwish cap hit (2yr/$22M; split by season not confirmed elsewhere)",
+   "url": "https://www.salaryswish.com/teams/jazz",
+   "checked": "2026-12-09",
+   "salary": 11458333
+  },
+  {
+   "team": "UTA",
+   "op": "set",
+   "player": "Mo Bamba",
+   "why": "SalarySwish; SI says $3.5M",
+   "url": "https://www.si.com/nba/jazz/onsi/how-mo-bamba-s-contract-gives-utah-jazz-extended-flexibil",
+   "checked": "2026-12-09",
+   "salary": 3506659
+  },
+  {
+   "team": "WAS",
+   "op": "add",
+   "player": "Tristan Vukcevic",
+   "why": "Standard contract, $3.0M (Fanspo, SalarySwish); Basketball-Reference lists no salary",
+   "url": "https://www.salaryswish.com/teams/wizards",
+   "checked": "2026-12-09",
+   "salary": 3000000
+  },
+  {
+   "team": "DEN",
+   "op": "set",
+   "player": "Aaron Gordon",
+   "salary": 31978037,
+   "why": "Base salary; Basketball-Reference folded his $1.68M unlikely incentive into salary (it counts only toward the aprons)",
+   "url": "https://fanspo.com/nba/players/aaron-gordon/203932/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DET",
+   "op": "set",
+   "player": "Kevin Huerter",
+   "salary": 9507042,
+   "why": "Actual salary; $8.33M was a pre-signing estimate",
+   "url": "https://fanspo.com/nba/teams/pistons/8/cap-sheet",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "GSW",
+   "op": "set",
+   "player": "De'Anthony Melton",
+   "salary": 6064000,
+   "why": "Full taxpayer mid-level exception",
+   "url": "https://www.salaryswish.com/teams/warriors",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "GSW",
+   "op": "set",
+   "player": "Kristaps Porziņģis",
+   "salary": 20000000,
+   "why": "Full $20.0M counts toward the cap and aprons even while pay is withheld (Bobby Marks)",
+   "url": "https://www.salaryswish.com/teams/warriors",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "IND",
+   "op": "add",
+   "player": "Quenton Jackson",
+   "salary": 2584539,
+   "why": "Converted from a two-way in Feb 2026, fully guaranteed Jul 15, 2026",
+   "url": "https://www.salaryswish.com/teams/pacers",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "CHA",
+   "op": "remove",
+   "player": "Pat Connaughton",
+   "why": "Waived Oct 16, 2026 on a non-guaranteed contract before the season: no dead money (Fanspo shows none)",
+   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-10-16/shams-hornets-waive-pat-connaughton",
+   "checked": "2026-12-09"
+  }
+ ],
+ "gaps_explained": {
+  "NOP": "Fanspo hasn't applied the Dec 3 trade (Jalen Green in, Dejounte Murray out); our total matches Spotrac on Dec 3",
+  "PHX": "Fanspo hasn't applied the Dec 3 trade (Murray in, Green out)",
+  "ORL": "Fanspo is missing Kevin Porter Jr. (signed Nov 25)",
+  "UTA": "Fanspo is missing Cam Thomas (signed Nov 30)",
+  "MEM": "Fanspo has Jordan Hawkins's dead money at $6.34M; Hoops Rumors and SalarySwish have the full $7,021,895",
+  "LAC": "Fanspo counts Blake Wesley's expired 10-day twice; we match SalarySwish",
+  "SAC": "Fanspo is missing Gabe Vincent; Spotrac's Dec 8 figure (labelled apron salary) equals our apron salary"
+ }
+}

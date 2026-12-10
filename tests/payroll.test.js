@@ -114,8 +114,13 @@ check("engine default season end is after the Finals", !Object.keys(so).length ?
 {
   const inc = src("incentives_2026-27.json");
   // every team's range contains its point estimate and every recent published total
-  const bad = TEAMS.filter((t) => { const b = E.payrollBand(t), p = E.teamSalary(t); return !(b[0] <= p && p <= b[1]) || (snap.reference_totals || []).some((r) => r.team === t && (r.total < b[0] || r.total > b[1])); });
-  check("each payroll range holds our total and the published ones", !bad.length, bad.join(","));
+  // a published total traced to a stale tracker (gaps_explained in salary_corrections) doesn't widen the range
+  const explained = src("salary_corrections_2026-27.json").gaps_explained || {};
+  const bad = TEAMS.filter((t) => { const b = E.payrollBand(t), p = E.teamSalary(t); return !(b[0] <= p && p <= b[1]) || (!explained[t] && (snap.reference_totals || []).some((r) => r.team === t && (r.total < b[0] || r.total > b[1]))); });
+  check("each payroll range holds our total and every published total not traced to a stale tracker", !bad.length, bad.join(","));
+  check("every explained gap says why", Object.values(explained).every((w) => typeof w === "string" && w.length > 20));
+  // every correction carries a source; the build reports any Basketball-Reference has since fixed
+  check("every salary correction has a source and date", src("salary_corrections_2026-27.json").corrections.every((e) => e.url && e.why && e.checked));
   // apron salary adds each team's sourced incentives: low end + lo, high end + hi, point + midpoint
   for (const t of [...new Set(inc.entries.map((e) => e.team))]) {
     const es = inc.entries.filter((e) => e.team === t), lo = es.reduce((a, e) => a + e.lo, 0), hi = es.reduce((a, e) => a + e.hi, 0);
@@ -127,7 +132,10 @@ check("engine default season end is after the Finals", !Object.keys(so).length ?
   // Denver: over the second apron once Cameron Johnson's and Aaron Gordon's incentives count (reported $3.1M over)
   check("DEN is over the 2nd apron at both ends of its apron range", E.apronBand("DEN")[0] > S.apron2);
   check("DEN's tier is second apron", E.tierFor(E.teamSalary("DEN"), E.apronSalary("DEN")) === "second_apron" && E.tierRange("DEN").sure);
-  check("teams without researched incentives are flagged", E.incentivesUnknown("CLE") && !E.incentivesUnknown("DEN"));
+  // every team was researched (Dec 9): those with none found are listed, so nobody is flagged unchecked
+  const none = inc.checked_none.teams, withInc = new Set(inc.entries.map((e) => e.team));
+  check("every team is either listed with incentives or checked with none", TEAMS.every((t) => withInc.has(t) || none.includes(t)));
+  check("no team is flagged as unchecked", TEAMS.every((t) => !E.incentivesUnknown(t)));
   // atPayrollEnd moves every team to one end and always restores the real numbers
   const before = JSON.stringify(window.ADJ);
   const lowDen = E.atPayrollEnd(0, () => E.teamSalary("DEN")), highDen = E.atPayrollEnd(1, () => E.teamSalary("DEN"));

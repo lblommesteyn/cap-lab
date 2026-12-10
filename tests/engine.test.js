@@ -160,15 +160,21 @@ for (const tm of ["PHX", "MIN"]) {
 
 // ---- second audit (Dec 8): separate matching groups, per-group restrictions, calendar ----
 {
-  const daniels = T("ATL", "Dyson Daniels"), dfs = T("ATL", "Dorian Finney-Smith");
-  const randle = T("BKN", "Julius Randle"), mann = T("BKN", "Terance Mann");
-  const atl = E.validateTrade([{ abbr: "ATL", outgoing: [daniels, dfs], incoming: [randle, mann] },
-                               { abbr: "BKN", outgoing: [randle, mann], incoming: [daniels, dfs] }]);
-  check("separate matching: Daniels+Finney-Smith for Randle+Mann is legal (pooled allowance $48.17M < $48.83M)",
-    atl.legal, JSON.stringify(atl.findings));
-  check("the pooled allowance alone would not cover it", E.matchingCap(25000000 + 13335000) < 33333334 + 15500000);
-  const g = atl.perTeam[0].groups;
-  check("ATL's matching uses two one-for-one groups", g && g.length === 2 && g.every((x) => x.out.length === 1), JSON.stringify(g));
+  // Brooklyn sends Mann + Brown for McCollum + Dort: pooled, $24.3M allows $33.4M, short of $38.7M;
+  // matched separately (Mann for McCollum, Brown for Dort) each fits. (Was Atlanta's Daniels split
+  // until Atlanta's unlikely incentives, counted Dec 9, put it over the first apron after that trade.)
+  const mann = T("BKN", "Terance Mann"), brown = T("BKN", "Mikel Brown"), cj = T("ATL", "CJ McCollum"), dort = T("ATL", "Luguentz Dort");
+  const bkn = E.validateTrade([{ abbr: "BKN", outgoing: [mann, brown], incoming: [cj, dort] },
+                               { abbr: "ATL", outgoing: [cj, dort], incoming: [mann, brown] }]);
+  check("separate matching: Mann+Brown for McCollum+Dort is legal though the pooled allowance falls short",
+    bkn.legal, JSON.stringify(bkn.findings));
+  check("the pooled allowance alone would not cover it", E.matchingCap(mann.salary + brown.salary) < cj.salary + dort.salary);
+  const g = bkn.perTeam[0].groups;
+  check("BKN's matching uses two one-for-one groups", g && g.length === 2 && g.every((x) => x.out.length === 1), JSON.stringify(g));
+  // and Atlanta's old example is now illegal: with its incentives it ends over the first apron (100% matching, and its hard cap)
+  const daniels = T("ATL", "Dyson Daniels"), dfs = T("ATL", "Dorian Finney-Smith"), randle = T("BKN", "Julius Randle");
+  const atl = E.validateTrade([{ abbr: "ATL", outgoing: [daniels, dfs], incoming: [randle, mann] }, { abbr: "BKN", outgoing: [randle, mann], incoming: [daniels, dfs] }]);
+  check("Atlanta's Daniels split now ends over the first apron, so it is illegal", !atl.legal && atl.perTeam[0].afterApron > E.S.apron1, JSON.stringify(atl.findings.map((f) => f.code)));
 
   const jw = T("OKC", "Jalen Williams"), caruso = T("OKC", "Alex Caruso"), cliff = T("OKC", "Nique Clifford"), tatum = T("BOS", "Jayson Tatum");
   const okc = E.validateTrade([{ abbr: "OKC", outgoing: [jw, caruso, cliff], incoming: [tatum] }]);

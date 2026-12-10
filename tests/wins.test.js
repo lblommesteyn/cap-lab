@@ -81,8 +81,8 @@ for (const p of valued) {
 }
 check(`availability in data.js matches the formula (${checked} players)`, checked > 300 && !off.length, off.slice(0, 5).join("; "));
 check(`v = wins per game x a x gl for every player (${checked})`, checked > 300 && !offV.length, offV.slice(0, 5).join("; "));
-check("mid-season signings use games since signing (Porter, Plumlee, Vincent, Thomas)", nSigned >= 4
-  && ["Kevin Porter Jr.", "Mason Plumlee", "Gabe Vincent", "Cam Thomas"].every((n) => { const p = valued.find((q) => q.player === n); const r = p && row(p.player, p.team);
+check("mid-season signings use games since signing (Porter, Vincent, Thomas; Plumlee since waived)", nSigned >= 3
+  && ["Kevin Porter Jr.", "Gabe Vincent", "Cam Thomas"].every((n) => { const p = valued.find((q) => q.player === n); const r = p && row(p.player, p.team);
     return p && r && p.a > clampA((r.g + PR.avail_p * PR.avail_k_games) / (tg[r.team] + PR.avail_k_games)) + 0.1; }), String(nSigned));
 // a long injury is not counted twice: after his return he plays at least the prior rate
 const injured = valued.filter((p) => p.inj && p.gl > 0);

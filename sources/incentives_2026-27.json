@@ -1,13 +1,277 @@
 {
-  "season": "2026-27",
-  "note": "Unlikely incentives (bonuses the player didn't reach last season). They count toward Apron Team Salary all season (CBA Art. VII 2(e)(1)) but not toward the luxury tax once unearned. Each entry is a range when sources disagree. Teams not listed have not been researched, so their apron salary may be higher than shown.",
-  "entries": [
-    {"team": "DEN", "player": "Cameron Johnson", "lo": 3900000, "hi": 4500000,
-     "source": "Yahoo Sports / Yardbarker ($4.5M); r/nba thread citing $3.9M", "url": "https://ca.sports.yahoo.com/news/nba-second-apron-handcuffed-nuggets-020117866.html", "checked": "2026-12-09"},
-    {"team": "DEN", "player": "Aaron Gordon", "lo": 1200000, "hi": 1600000,
-     "source": "r/nba thread ($1.2M to $1.6M depending on source)", "url": "https://www.reddit.com/r/nba/", "checked": "2026-12-09"}
+ "season": "2026-27",
+ "note": "Unlikely incentives (bonuses the player didn't reach last season). They count toward Apron Team Salary all season (CBA Art. VII 2(e)(1)) but not toward Team Salary, or the tax once unearned. Ranges where sources disagree. Per-team review on 2026-12-09 from Fanspo and SalarySwish player pages, cross-checked against their apron totals and news reports.",
+ "entries": [
+  {
+   "team": "ATL",
+   "player": "Luguentz Dort",
+   "lo": 1000000,
+   "hi": 1000000,
+   "source": "Fanspo contract page (2026-27 base $17,722,222, cap hit $17,",
+   "url": "https://fanspo.com/nba/players/luguentz-dort/1629652/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "ATL",
+   "player": "Aaron Wiggins",
+   "lo": 196262,
+   "hi": 196262,
+   "source": "Fanspo contract page: base $8,831,776, cap hit $9,028,038, L",
+   "url": "https://fanspo.com/nba/players/aaron-wiggins/1630598/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "CHA",
+   "player": "Royce O'Neale",
+   "lo": 500000,
+   "hi": 500000,
+   "source": "Fanspo contract page: base/cap hit $10,875,000; LTBE $0; ULT",
+   "url": "https://fanspo.com/nba/players/royce-oneale/1626220/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "CHI",
+   "player": "Isaac Okoro",
+   "lo": 1772221,
+   "hi": 1772221,
+   "source": "Fanspo contract page: base/cap hit $11,814,814; LTBE $0; ULT",
+   "url": "https://fanspo.com/nba/players/isaac-okoro/1630171/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "CHI",
+   "player": "Nic Claxton",
+   "lo": 542896,
+   "hi": 542896,
+   "source": "Fanspo contract page: base $23,147,727; cap hit $23,320,738;",
+   "url": "https://fanspo.com/nba/players/nic-claxton/1629651/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DAL",
+   "player": "Caleb Martin",
+   "lo": 1344585,
+   "hi": 1344585,
+   "source": "Fanspo player contract page (2026-27: base $8,963,901, cap h",
+   "url": "https://fanspo.com/nba/players/caleb-martin/1628997/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DEN",
+   "player": "Cameron Johnson",
+   "lo": 3937500,
+   "hi": 3937500,
+   "source": "Fanspo and SalarySwish ($3,937,500); the $4.5M often quoted also counts a $562,500 likely bonus already in his cap hit",
+   "url": "https://www.salaryswish.com/players/cameron-johnson",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "DEN",
+   "player": "Aaron Gordon",
+   "lo": 1680000,
+   "hi": 1680000,
+   "source": "Fanspo player contract page and SalarySwish player page (202",
+   "url": "https://fanspo.com/nba/players/aaron-gordon/203932/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "GSW",
+   "player": "Moses Moody",
+   "lo": 500000,
+   "hi": 500000,
+   "source": "Fanspo player contract page (2026-27 'LTBE $0', 'ULTBE: $500",
+   "url": "https://fanspo.com/nba/players/moses-moody/1630541/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "IND",
+   "player": "Obi Toppin",
+   "lo": 480000,
+   "hi": 480000,
+   "source": "SalarySwish ($0 likely / $480,000 unlikely for 2026-27, per ",
+   "url": "https://fanspo.com/nba/players/obi-toppin/1630167/contract",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MEM",
+   "player": "Quinten Post",
+   "lo": 1350000,
+   "hi": 1350000,
+   "source": "ESPN (Anthony Slater): 'strategically added $1.35 million in",
+   "url": "https://africa.espn.com/nba/story/_/id/49300089/sources-grizzlies-land-post-warriors-pass-offer-sheet",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MEM",
+   "player": "Isaiah Stewart",
+   "lo": 1000000,
+   "hi": 1000000,
+   "source": "SalarySwish player page ($1,000,000 unlikely for 2026-27). Y",
+   "url": "https://www.salaryswish.com/players/isaiah-stewart",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MIL",
+   "player": "Tyler Herro",
+   "lo": 2500000,
+   "hi": 2500000,
+   "source": "SalarySwish player page ($2,500,000 unlikely for 2026-27); 2",
+   "url": "https://www.salaryswish.com/players/tyler-herro",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MIL",
+   "player": "Kyle Kuzma",
+   "lo": 1500000,
+   "hi": 3000000,
+   "source": "SalarySwish $2,575,000 (plus $425,000 likely); Spotrac (via ",
+   "url": "https://www.salaryswish.com/players/kyle-kuzma",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MIN",
+   "player": "Jaden McDaniels",
+   "lo": 1000000,
+   "hi": 1000000,
+   "source": "SalarySwish player page ($1,000,000 unlikely for 2026-27); 2",
+   "url": "https://www.salaryswish.com/players/jaden-mcdaniels",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "MIN",
+   "player": "Donte DiVincenzo",
+   "lo": 750000,
+   "hi": 750000,
+   "source": "SalarySwish ($750,000 unlikely, salary $12,535,000); Spotrac",
+   "url": "https://www.salaryswish.com/players/donte-divincenzo",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "NOP",
+   "player": "Jordan Poole",
+   "lo": 3750000,
+   "hi": 3750000,
+   "source": "Fanspo player page",
+   "url": "https://fanspo.com/nba/players/jordan-poole/1629673",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "NOP",
+   "player": "Saddiq Bey",
+   "lo": 232804,
+   "hi": 232804,
+   "source": "Fanspo player page",
+   "url": "https://fanspo.com/nba/players/saddiq-bey/1630180",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "OKC",
+   "player": "Kenrich Williams",
+   "lo": 500000,
+   "hi": 500000,
+   "source": "Fanspo player page",
+   "url": "https://fanspo.com/nba/players/kenrich-williams/1629026",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "ORL",
+   "player": "Desmond Bane",
+   "lo": 1300000,
+   "hi": 1324430,
+   "source": "SI Magic (July 8: 'includes $1.3 million in unlikely bonuses",
+   "url": "https://fanspo.com/nba/players/desmond-bane/1630217",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "PHX",
+   "player": "Dejounte Murray",
+   "lo": 2435997,
+   "hi": 2435997,
+   "source": "Fanspo player page",
+   "url": "https://fanspo.com/nba/players/dejounte-murray/1627749",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "SAC",
+   "player": "Domantas Sabonis",
+   "lo": 2600000,
+   "hi": 2600000,
+   "source": "SalarySwish player page: 2026-27 likely $0, unlikely $2,600,",
+   "url": "https://www.salaryswish.com/players/domantas-sabonis",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "SAC",
+   "player": "De'Andre Hunter",
+   "lo": 1250000,
+   "hi": 1250000,
+   "source": "NBC Sports quoting Bobby Marks: '$1.25M in unlikely bonuses ",
+   "url": "https://www.nbcsports.com/nba/news/hawks-bet-big-on-deandre-hunter-sign-him-to-four-year-95-million-contract-extension",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "SAS",
+   "player": "Devin Vassell",
+   "lo": 1700000,
+   "hi": 1700000,
+   "source": "SalarySwish player page: 2026-27 base 27,000,000, likely 500",
+   "url": "https://www.salaryswish.com/players/devin-vassell",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "SAS",
+   "player": "Keldon Johnson",
+   "lo": 1000000,
+   "hi": 1000000,
+   "source": "SalarySwish player page: 2026-27 base 17,500,000, likely 500",
+   "url": "https://www.salaryswish.com/players/keldon-johnson",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "TOR",
+   "player": "RJ Barrett",
+   "lo": 3598209,
+   "hi": 3598209,
+   "source": "SalarySwish player page: 2026-27 likely $0, unlikely $3,598,",
+   "url": "https://www.salaryswish.com/players/rj-barrett",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "TOR",
+   "player": "Immanuel Quickley",
+   "lo": 2500000,
+   "hi": 2500000,
+   "source": "SalarySwish player page (unlikely $2,500,000). Hoops Rumors ",
+   "url": "https://www.salaryswish.com/players/immanuel-quickley",
+   "checked": "2026-12-09"
+  },
+  {
+   "team": "TOR",
+   "player": "Jakob Poeltl",
+   "lo": 500000,
+   "hi": 500000,
+   "source": "SalarySwish player page: 2026-27 cap 19,500,000, unlikely 50",
+   "url": "https://www.salaryswish.com/players/jakob-poeltl",
+   "checked": "2026-12-09"
+  }
+ ],
+ "checked_none": {
+  "teams": [
+   "BOS",
+   "BKN",
+   "CLE",
+   "DET",
+   "HOU",
+   "LAC",
+   "LAL",
+   "MIA",
+   "NYK",
+   "PHI",
+   "POR",
+   "UTA",
+   "WAS"
   ],
-  "reported_apron_position": [
-    {"team": "DEN", "over_apron2": 3100000, "source": "RealGM / Yahoo Sports, offseason 2026", "url": "https://basketball.realgm.com/wiretap/286556/Nuggets-Not-Necessarily-Looking-To-Stay-Below-Second-Apron-Have-Rejected-Cam-Johnson-Trade-Offers"}
-  ]
+  "checked": "2026-12-09",
+  "note": "Researched: no unlikely incentives found (Fanspo/SalarySwish show none and their apron totals imply none)."
+ }
 }

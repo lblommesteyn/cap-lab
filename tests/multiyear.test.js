@@ -18,6 +18,17 @@ const TEAMS = Object.keys(R);
 
 // 1. book sums match the contract data, read straight from the source file
 const C = JSON.parse(fs.readFileSync(path.join(root, "sources", "contracts_full_2026_27.json"), "utf8")).teams;
+// apply the sourced hand corrections the build applies (salary_corrections_2026-27.json): years, removals, additions
+{
+  const nm = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").trim();
+  const corr = JSON.parse(fs.readFileSync(path.join(root, "sources", "salary_corrections_2026-27.json"), "utf8")).corrections;
+  for (const e of corr) {
+    const rows = C[e.team] || (C[e.team] = []), hit = rows.filter((c) => nm(c.player) === nm(e.player));
+    if (e.op === "remove") C[e.team] = rows.filter((c) => nm(c.player) !== nm(e.player));
+    else if (e.op === "add" && !hit.length) rows.push({ player: e.player, years: e.years || [e.salary] });
+    else if (e.years) hit.forEach((c) => (c.years = e.years.slice()));
+  }
+}
 let bad = [];
 for (const t of TEAMS) for (let i = 1; i < MY.SEASONS.length; i++) {
   const b = MY.book(t, i);
