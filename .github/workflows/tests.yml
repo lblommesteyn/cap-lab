@@ -18,6 +18,8 @@ jobs:
         run: node tests/wins.test.js
       - name: Cash, roster size, triggered hard caps, traded player exceptions, poison pill
         run: node tests/rules.test.js
+      - name: Draft picks (ownership, seven-year, Stepien, protections, value)
+        run: node tests/picks.test.js
       - name: Matching search vs Lean spec (differential)
         run: node tests/differential.test.js 20000
       - name: z3 encoding vs engine

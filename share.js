@@ -1,6 +1,8 @@
 /* Sharing a trade: a link that reopens it in the Trade Machine, a PNG card, a
    pre-filled post on X, and each team's salary change in future seasons.
-   A trade is the Trade Machine's state: { teams: [abbr], send: { "TEAM|Player": destAbbr } }. */
+   A trade is the Trade Machine's state: { teams: [abbr], send: { "TEAM|Player": destAbbr },
+   picks?: { "2028-1-ATL": { from, to, prot? } }, cash?: { TEAM: { amt, to } } }. The card and
+   the future table show players only; picks and cash ride along in the link and the verdict. */
 (function () {
   const E = () => window.ENG, R = () => window.ROSTERS;
   const SEASON0 = 2026, NSEASONS = 6;
@@ -13,7 +15,13 @@
   const unb64u = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
   function encode(st) {
     const moves = Object.entries(st.send).map(([key, to]) => { const i = key.indexOf("|"); return [key.slice(0, i), key.slice(i + 1), to]; });
-    return b64u(JSON.stringify({ t: st.teams, m: moves }));
+    const o = { t: st.teams, m: moves };
+    // draft picks ["2028-1-ATL", from, to, prot?] and cash [team, dollars, to], only when present
+    const pk = Object.entries(st.picks || {}).map(([key, v]) => (v.prot ? [key, v.from, v.to, v.prot] : [key, v.from, v.to]));
+    const cs = Object.entries(st.cash || {}).filter(([, c]) => c && c.amt > 0).map(([t, c]) => [t, c.amt, c.to]);
+    if (pk.length) o.p = pk;
+    if (cs.length) o.c = cs;
+    return b64u(JSON.stringify(o));
   }
   /* Returns { st, dropped } or null. Unknown teams make it null; players no longer on
      that roster (traded, waived) are dropped and reported, so an old link still opens. */
@@ -31,7 +39,21 @@
       if (!find(from, name)) { dropped.push(name); continue; }
       send[from + "|" + name] = to;
     }
-    return { st: { teams, send }, dropped };
+    const picks = {}, cash = {};
+    for (const x of Array.isArray(o.p) ? o.p : []) {
+      if (!Array.isArray(x) || x.length < 3 || !/^\d{4}-[12]-[A-Z]{3}$/.test(String(x[0]))) return null;
+      const [key, from, to, prot] = x;
+      if (!teams.includes(from) || !teams.includes(to) || from === to) return null;
+      if (prot !== undefined && (!prot || typeof prot !== "object" || Array.isArray(prot))) return null;
+      picks[key] = prot ? { from, to, prot } : { from, to };
+    }
+    for (const x of Array.isArray(o.c) ? o.c : []) {
+      if (!Array.isArray(x) || x.length !== 3) return null;
+      const [t, amt, to] = x;
+      if (!teams.includes(t) || !teams.includes(to) || t === to || !(Number.isFinite(amt) && amt > 0)) return null;
+      cash[t] = { amt: Math.round(amt), to };
+    }
+    return { st: { teams, send, ...(Object.keys(picks).length ? { picks } : {}), ...(Object.keys(cash).length ? { cash } : {}) }, dropped };
   }
   const base = () => location.href.replace(/[#?].*$/, "").replace(/[^/]*$/, "");
   const link = (st) => base() + "machine.html#t=" + encode(st);
@@ -49,12 +71,20 @@
       return { team: t, gets, sends };
     }).filter((s) => s.gets.length || s.sends.length);
   }
+  /* picks and cash in the Trade Machine's shape, so the verdict here matches the Trade Machine's */
+  const pkRefs = (st, t, dir) => Object.entries(st.picks || {}).filter(([, v]) => v[dir] === t).map(([key, v]) => {
+    const [y, r, orig] = key.split("-");
+    return v.prot ? { y: +y, r: +r, orig, prot: v.prot } : { y: +y, r: +r, orig };
+  });
+  const cashTo = (st, t) => Object.values(st.cash || {}).reduce((a, c) => a + (c && c.to === t ? c.amt : 0), 0);
   function verdict(st) {
     const v = E().validateTrade(st.teams.map((t) => ({
       abbr: t,
+      cashOut: (st.cash && st.cash[t] && st.cash[t].amt) || 0, cashIn: cashTo(st, t),
+      picksOut: pkRefs(st, t, "from"), picksIn: pkRefs(st, t, "to"),
       outgoing: Object.keys(st.send).filter((k) => k.startsWith(t + "|")).map((k) => ({ team: t, ...find(t, k.slice(t.length + 1)) })),
       incoming: Object.keys(st.send).filter((k) => st.send[k] === t).map((k) => { const f = k.slice(0, k.indexOf("|")); return { team: f, ...find(f, k.slice(f.length + 1)) }; }),
-    })).filter((s) => s.outgoing.length || s.incoming.length));
+    })).filter((s) => s.outgoing.length || s.incoming.length || s.cashOut || s.cashIn || s.picksOut.length || s.picksIn.length));
     return { legal: v.legal, errors: v.findings.filter((f) => f.sev === "error") };
   }
 

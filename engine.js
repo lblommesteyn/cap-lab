@@ -331,6 +331,14 @@ function shapeProblem(sides, opts = {}) {
     for (const k of ["cashOut", "cashIn"]) if (s[k] !== undefined && !money(s[k])) return `${w}: ${k} must be a non-negative number`;
     for (const [k, list] of [["outgoing", s.outgoing], ["incoming", s.incoming || []]])
       for (let j = 0; j < list.length; j++) { const e = player(list[j], `${w} ${k} ${j + 1}`); if (e) return e; }
+    // draft picks (picks.js): optional lists of {y, r, orig[, prot]}
+    for (const k of ["picksOut", "picksIn"]) if (s[k] !== undefined) {
+      if (!Array.isArray(s[k])) return `${w}: ${k} must be a list`;
+      for (let j = 0; j < s[k].length; j++) {
+        const e = window.PICKS_ENG ? window.PICKS_ENG.shape(s[k][j], `${w} ${k} ${j + 1}`) : null;
+        if (e) return e;
+      }
+    }
   }
   return null;
 }
@@ -346,7 +354,8 @@ function validateTrade(sidesIn, opts = {}) {
   }
   // a whole trade is about the teams that take part: a team the UI shows but that sends and
   // receives nobody is not in the transaction, so none of its rules (e.g. a hard cap) apply
-  if (!opts.side) sides = sides.filter((x) => x.outgoing.length || (x.incoming && x.incoming.length) || x.cashOut || x.cashIn);
+  const hasPicks = (x) => (x.picksOut && x.picksOut.length) || (x.picksIn && x.picksIn.length);
+  if (!opts.side) sides = sides.filter((x) => x.outgoing.length || (x.incoming && x.incoming.length) || x.cashOut || x.cashIn || hasPicks(x));
   if (!validDate(d)) {
     err("BAD_DATE", "", `${d} is not a real date.`);
     return { legal: false, findings, perTeam };
@@ -390,7 +399,7 @@ function validateTrade(sidesIn, opts = {}) {
   if (!opts.side) {
     // a whole trade: at least two teams, every team lists who it gets, and every player sent
     // goes to exactly one other team in the trade (single-team what-ifs use { side: true })
-    if (!sides.some((x) => x.outgoing.length)) err("EMPTY", sides[0] ? sides[0].abbr : "", "Nobody is being traded.");
+    if (!sides.some((x) => x.outgoing.length || (x.picksOut && x.picksOut.length))) err("EMPTY", sides[0] ? sides[0].abbr : "", "Nobody is being traded.");
     if (sides.length < 2) err("ONE_TEAM", sides[0] ? sides[0].abbr : "", "A trade needs at least two teams.");
     if (!sides.every((x) => Array.isArray(x.incoming))) err("INCOMPLETE", sides[0] ? sides[0].abbr : "", "Every team in a trade must list the players it gets.");
     else {
@@ -591,6 +600,11 @@ function validateTrade(sidesIn, opts = {}) {
     const sent = sides.reduce((a, x) => a + (x.cashOut || 0), 0), got = sides.reduce((a, x) => a + (x.cashIn || 0), 0);
     if (sent !== got) findings.push({ sev: "error", code: "CASH_UNBALANCED", abbr: sides[0].abbr,
       msg: `Teams send ${fmt(sent)} in cash but receive ${fmt(got)}.`, clause: CLAUSE.CASH_BAL });
+  }
+  // draft picks: ownership, the seven-year window, protections, Stepien (picks.js)
+  if (sides.some(hasPicks)) {
+    if (window.PICKS_ENG) window.PICKS_ENG.check(sides, findings, opts);
+    else err("PICKS_UNAVAILABLE", sides[0].abbr, "Draft picks can't be checked on this page.");
   }
   if (afterDeadline) {
     const closed = sides.filter((x) => !(seasonOver(x.abbr) && d > seasonOver(x.abbr)));

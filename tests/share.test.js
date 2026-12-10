@@ -103,5 +103,29 @@ for (let i = 0; i < 300; i++) {
 }
 check("share verdict == engine verdict (300 trades)", vAgree === 300, `${vAgree}/300`);
 
+// 7. draft picks and cash ride along in the link, and the verdict sees them (picks.js loaded here)
+eval(fs.readFileSync(path.join(root, "picks.js"), "utf8"));
+const PE = window.PICKS_ENG;
+const ownFirst = (t) => PE && window.PICKS.picks.find((s) => s.orig === t && s.holder === t && s.kind === "own" && s.r === 1 && s.y >= 2028);
+const pa = ownFirst("ATL"), pkKey = pa && `${pa.y}-1-ATL`;
+const stPk = { teams: ["ATL", "BKN"], send: { "ATL|Jalen Johnson": "BKN", "BKN|Terance Mann": "ATL", "BKN|Egor Dëmin": "ATL", "BKN|Danny Wolf": "ATL" },
+  picks: { [pkKey]: { from: "ATL", to: "BKN", prot: { top: 10, conv: "none" } } }, cash: { BKN: { amt: 1000000, to: "ATL" } } };
+const dPk = S.decode(S.encode(stPk));
+check("picks and cash survive encode -> decode", !!pa && dPk && JSON.stringify(dPk.st) === JSON.stringify(stPk), JSON.stringify(dPk && dPk.st));
+check("a link without picks or cash decodes without those keys", !("picks" in S.decode(S.encode({ teams: ["ATL", "BKN"], send: {} })).st));
+const badPk = [{ ...stPk, picks: { "2028-3-ATL": { from: "ATL", to: "BKN" } } }, { ...stPk, picks: { [pkKey]: { from: "ATL", to: "LAL" } } },
+  { ...stPk, cash: { BKN: { amt: 1e6, to: "BKN" } } }, { ...stPk, cash: { LAL: { amt: 1e6, to: "ATL" } } }];
+check("bad pick or cash entries make the link invalid", badPk.every((b) => S.decode(S.encode(b)) === null));
+const sidesOf = (st) => st.teams.map((t) => ({ abbr: t,
+  outgoing: Object.keys(st.send).filter((k) => k.startsWith(t + "|")).map((k) => ({ team: t, ...R[t].find((p) => p.player === k.slice(4)) })),
+  incoming: Object.keys(st.send).filter((k) => st.send[k] === t).map((k) => ({ team: k.slice(0, 3), ...R[k.slice(0, 3)].find((p) => p.player === k.slice(4)) })),
+  cashOut: (st.cash && st.cash[t] && st.cash[t].amt) || 0, cashIn: Object.values(st.cash || {}).reduce((a, c) => a + (c.to === t ? c.amt : 0), 0),
+  picksOut: Object.entries(st.picks || {}).filter(([, v]) => v.from === t).map(([k, v]) => ({ y: +k.slice(0, 4), r: +k[5], orig: k.slice(7), ...(v.prot ? { prot: v.prot } : {}) })),
+  picksIn: Object.entries(st.picks || {}).filter(([, v]) => v.to === t).map(([k, v]) => ({ y: +k.slice(0, 4), r: +k[5], orig: k.slice(7), ...(v.prot ? { prot: v.prot } : {}) })) }));
+check("share verdict == engine verdict with picks and cash", S.verdict(stPk).legal === E.validateTrade(sidesOf(stPk)).legal);
+// a pick ATL doesn't hold makes the trade illegal in the engine, and the card must say so too
+const notHeld = PE && window.PICKS.picks.find((s) => s.holder !== "ATL" && s.orig !== "ATL" && s.kind === "own" && s.r === 1);
+const stBad = notHeld && { ...stPk, picks: { [`${notHeld.y}-1-${notHeld.orig}`]: { from: "ATL", to: "BKN" } }, cash: undefined };
+check("a pick the sender doesn't hold makes the shared verdict illegal", !!stBad && S.verdict(stBad).legal === false && E.validateTrade(sidesOf(stBad)).legal === false);
 console.log(`share: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

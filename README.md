@@ -23,6 +23,7 @@ and let a real SMT solver build the multi-team deals nobody else can.
 - `index.html`: trade solver (goals: get a player, sell, dump salary, get under a line; views: Teams, List, Map, Detail). Logic in `solver-variants.js` + `goals.js`.
 - `machine.html`: Trade Machine (Ledger, Sheet, Gauge, Board). Logic in `tm-variants.js`.
 - `classic.html`: League cap sheet and How it works (`app.js`).
+- `picks.js`: draft picks (ownership, Stepien and seven-year rules, protections, approximate pick value). Loaded by `machine.html` and `classic.html`; `validateTrade` checks `picksOut` / `picksIn` on each side.
 - Shared: `nav.js` (top bar on desktop, bottom tab bar on phones), `rg-theme.css`, `mobile.css`, `analytics.js` (PostHog, every event tagged `site: cap-lab`; visit once with `?me=1` to mark your own devices).
 - `og.png` is the link preview, rendered from `tools/og.html` with headless Chrome.
 
@@ -41,6 +42,7 @@ and let a real SMT solver build the multi-team deals nobody else can.
 | Season-end dates (trading reopens after the deadline) | none yet: engine assumes after the Finals | `sources/rules_2026-27.json` `season_over` |
 | Traded player exceptions | Hoops Rumors outstanding TPE list (Dec 4, 2026), via `tools/hoopsrumors_import.py tpe` | `sources/tpe_2026-27.json` |
 | Cash sent and received in trades | Hoops Rumors 2026/27 cash tracker, via `tools/hoopsrumors_import.py cash` | `sources/cash_2026-27.json` |
+| Future draft picks 2027-2033 (holder, protections, swaps, conditions) | SalarySwish draft pages, parsed by `tools/fetch_picks.py` | `sources/picks.json` |
 
 `python3 tools/build_data.py` regenerates `data.js` and prints a match report, including a per-team table of
 rebuilt Team Salary vs the Spotrac snapshot and any off-season signing that looks like a hard-cap trigger
@@ -66,6 +68,8 @@ from. Minutes per game are his minutes on his current team; a new team's rotatio
 - `node tests/wins.test.js` checks the wins model: availability, priors, injury override, and the injury range.
 - `node tests/rules.test.js` covers cash limits, roster size, hard caps a trade triggers, existing traded player exceptions
   (engine and z3) and the poison pill.
+- `node tests/picks.test.js` checks draft picks: ownership, the seven-year rule, the Stepien rule, protections and pick value.
+- `python3 tools/fetch_picks.py` refreshes `sources/picks.json` (then rebuild `data.js`).
 - `node tests/differential.test.js 5000` checks the matching search against a brute-force copy of the Lean spec.
 - `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
 - `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up

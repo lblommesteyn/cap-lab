@@ -164,7 +164,8 @@
 
   /* ---------- limits + data ---------- */
   $("#hLimits").innerHTML = [
-    `<b>No draft picks.</b> Real deals often balance value with picks. Cap Lab can't yet, so dumps show who <i>could</i> take a contract, not who would. Cash can be added in the Trade Machine.`,
+    `<b>Draft picks: Trade Machine only.</b> You can add picks there, checked against ownership, the seven-year rule and the Stepien rule (checked for every way a team's protected firsts could convey; a conditional first, or a protected one it holds, counts as possibly gone). The 2027 draft date isn't set yet, so 2027 picks stop being tradable on an estimated June 24, 2027. Swaps and "more or less favorable of" picks are shown as published text and can't be traded. The searches and the deal builder move players only, so dumps show who <i>could</i> take a contract, not who would. Cash can be added in the Trade Machine.`,
+    `<b>Pick value is a rough scale.</b> Expected wins above replacement over a rookie deal, from a simple standings projection (roster value, pulled toward average for later drafts) and the lottery odds. It ignores the standings so far, trades, injuries and draft class strength.`,
     `<b>Value is this season only.</b> No premium for youth, contract value or playoff impact beyond the flags above.`,
     `<b>Roster limits are warnings.</b> A search can leave a team above 15 players; the deal then needs a waiver. Two-way contracts aren't counted.`,
     `<b>Not modeled:</b> sign-and-trades, base-year compensation, and new exceptions a trade creates. The poison pill on rookie scale extensions is flagged, not enforced.`,
@@ -182,6 +183,7 @@
     `Hard caps and taxpayer MLE: <a href="https://www.hoopsrumors.com/2026/07/nba-teams-with-hard-caps-for-2026-27.html">Hoops Rumors hard-cap tracker</a> (checked Dec 9, 2026), with each team's trigger`,
     `Long injuries: ${inj && inj.as_of ? `<a href="https://www.cbssports.com/nba/injuries/">CBS Sports injury report</a> (${E.niceDate(inj.as_of)})` : "not available"}`,
     `Traded player exceptions and cash sent or received: <a href="https://hoopsrumors.com/2012/02/outstanding-trade-exceptions.html">Hoops Rumors trackers</a>`,
+    window.PICKS ? `Future draft picks, 2027 to 2033: <a href="https://www.salaryswish.com/draft/2027">SalarySwish</a> (${E.niceDate(window.PICKS.fetched)}, ${window.PICKS.fetched.slice(0, 4)})` : "",
     `Player value: Cap Lab APM from this season's play-by-play, plus <a href="https://www.basketball-reference.com/leagues/NBA_2027_advanced.html">Basketball-Reference BPM</a>${meta ? ` (built ${E.niceDate(meta.through)})` : ""}`,
     `Solver: <a href="https://github.com/Z3Prover/z3">z3</a> compiled to WebAssembly. Headshots: NBA.`,
     `The rules are also formalised in Lean 4, with machine-checked proofs: <a href="lean.html?ref=how">github.com/lblommesteyn/cap-lab-lean</a>`,

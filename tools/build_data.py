@@ -13,6 +13,7 @@ Inputs (sources/):
   nba_stats_2025-26.csv        fallback NBA person ids for headshots
   rules_2026-27.json           hard caps (with sources) + per-player trade restrictions + season-end dates
   injuries_2026-27.json        known long absences (override availability); may be empty
+  picks.json                   future draft picks 2027-2033 (SalarySwish, via tools/fetch_picks.py)
 """
 import csv, glob, json, os, re, unicodedata
 from datetime import date
@@ -361,6 +362,27 @@ if _inj_near:   # loud, not fatal: a daily refresh should not stop on a waived p
     print("WARNING: injuries_2026-27.json names not on the roster, but the surname is (use the roster spelling): " + "; ".join(_inj_near), file=sys.stderr)
 if inj_cfg.get("as_of") and (date.fromisoformat(VAL_NOW) - date.fromisoformat(inj_cfg["as_of"])).days > INJ_STALE_DAYS:
     print(f"WARNING: injuries_2026-27.json is from {inj_cfg['as_of']}, games are through {VAL_NOW}: refresh it (return dates past {VAL_NOW} are ignored)", file=sys.stderr)
+# ---- future draft picks (sources/picks.json, from tools/fetch_picks.py) -----------------------
+# One record per pick slot. Per-team coverage counts the slots we model as a structure (own, owned,
+# protected) and the ones left as published text (swaps, "more/less favorable of" conditions).
+_pk_path = os.path.join(SRC, "picks.json")
+if os.path.exists(_pk_path):
+    _pk = json.load(open(_pk_path))
+    _cov = {t: {"modelled": 0, "text": 0} for t in teams}
+    for s in _pk["picks"]:
+        for t in {s["orig"], s["holder"], *s.get("cands", [])}:
+            if t in _cov: _cov[t]["text" if s["kind"] in ("swap", "cond") else "modelled"] += 1
+    import importlib.util as _ilu           # fetch_picks.unclear: notes that never name the slot's own team
+    _spec = _ilu.spec_from_file_location("fetch_picks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch_picks.py"))
+    _fp = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_fp)
+    for s in _pk["picks"]:
+        if _fp.unclear(s): s["unclear"] = True
+    js += "window.PICKS=%s;\n" % json.dumps({"source": _pk["source"], "fetched": _pk["fetched"], "years": [2027, 2033],
+                                             "picks": _pk["picks"], "coverage": _cov}, separators=(",", ":"))
+    print(f"picks {len(_pk['picks'])} slots ({_pk['fetched']}) | conditional, kept as text: {sum(1 for s in _pk['picks'] if s['kind'] in ('swap', 'cond'))} | notes may be misread: {sum(1 for s in _pk['picks'] if s.get('unclear'))}")
+else:
+    print("picks: sources/picks.json missing (run tools/fetch_picks.py); window.PICKS not written")
+
 open(OUT, "w").write(js)
 
 nplayers = sum(len(v) for v in teams.values())

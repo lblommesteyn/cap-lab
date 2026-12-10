@@ -4,8 +4,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ---------------- shared state ---------------- */
-const EXAMPLE = { teams: ["ATL", "BKN"], send: { "ATL|Jalen Johnson": "BKN", "BKN|Terance Mann": "ATL", "BKN|Egor Dëmin": "ATL", "BKN|Danny Wolf": "ATL" } };
+const EXAMPLE = { teams: ["ATL", "BKN"], send: { "ATL|Jalen Johnson": "BKN", "BKN|Terance Mann": "ATL", "BKN|Egor Dëmin": "ATL", "BKN|Danny Wolf": "ATL" }, picks: {} };
 let ST = JSON.parse(localStorage.getItem("tmv-state") || "null") || structuredClone(EXAMPLE);
+if (!ST.picks) ST.picks = {};     // draft picks: "2028-1-ATL" -> {from, to, prot}
 /* a shared link (#t=...) opens that exact trade */
 let SHARED_NOTE = "";
 function openShared() {
@@ -14,6 +15,7 @@ function openShared() {
   const d = window.SHARE && SHARE.decode(m[1]);
   if (d) {
     ST = d.st;
+    if (!ST.picks) ST.picks = {};
     SHARED_NOTE = d.dropped.length ? `Opened a shared trade. ${d.dropped.join(", ")} ${d.dropped.length > 1 ? "are" : "is"} no longer on that roster, so ${d.dropped.length > 1 ? "they were" : "he was"} left out.` : "Opened a shared trade.";
     window.capTrack && capTrack("share_link_opened", { teams: ST.teams.join(","), dropped: d.dropped.length });
   } else SHARED_NOTE = "That share link is broken or out of date, so your last trade is shown instead.";
@@ -37,6 +39,7 @@ function setTeam(i, t) {
   ST.teams[i] = t;
   if (ST.cash) delete ST.cash[old];
   for (const key of Object.keys(ST.send)) if (key.startsWith(old + "|") || ST.send[key] === old) delete ST.send[key];
+  dropPicks(old);
   changed();
 }
 function addTeam(t) {
@@ -49,8 +52,10 @@ function removeTeam(t) {
   ST.teams = ST.teams.filter((x) => x !== t);
   if (ST.cash) delete ST.cash[t];
   for (const key of Object.keys(ST.send)) if (key.startsWith(t + "|") || ST.send[key] === t) delete ST.send[key];
+  dropPicks(t);
   changed();
 }
+function dropPicks(t) { for (const [pk, v] of Object.entries(ST.picks)) if (v.from === t || v.to === t) delete ST.picks[pk]; }
 
 /* ---------------- derived ---------------- */
 const outOf = (t) => Object.keys(ST.send).filter((key) => key.startsWith(t + "|")).map((key) => ({ ...P(key), dest: ST.send[key] }));
@@ -60,6 +65,12 @@ const wins = (ps) => ps.reduce((a, p) => a + E.valOf(p), 0);
 const pW = (p) => (typeof p.v === "number" ? E.valOf(p).toFixed(1) + "W" : "--");
 const fmtW = (x) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "±") + Math.abs(x).toFixed(1) + "W";
 const restr = (t, n) => E.restrictionFor(t, n);
+/* draft picks (picks.js): refs for the engine, value in rookie-deal wins (approximate) */
+const PE = window.PICKS_ENG;
+const pkRef = (pk) => { const [y, r, orig] = pk.split("-"), v = ST.picks[pk]; return v.prot ? { y: +y, r: +r, orig, prot: v.prot } : { y: +y, r: +r, orig }; };
+const picksOut = (t) => Object.keys(ST.picks).filter((pk) => ST.picks[pk].from === t).map(pkRef);
+const picksIn = (t) => Object.keys(ST.picks).filter((pk) => ST.picks[pk].to === t).map(pkRef);
+const pkVal = (refs) => (PE ? refs.reduce((a, p) => a + PE.pickValue(p).value, 0) : 0);
 
 /* biggest incoming salary this team can legally take for a given outgoing total
    (matching + aprons + hard cap, straight from the engine, by bisection). An existing traded
@@ -94,7 +105,7 @@ function setCash(t, amt, to) {
   changed();
 }
 function analyze() {
-  const sides = ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incoming: inOf(t), cashOut: cashOf(t)?.amt || 0, cashIn: cashIn(t) }));
+  const sides = ST.teams.map((t) => ({ abbr: t, outgoing: outOf(t), incoming: inOf(t), cashOut: cashOf(t)?.amt || 0, cashIn: cashIn(t), picksOut: picksOut(t), picksIn: picksIn(t) }));
   const r = E.validateTrade(sides);
   const team = {};
   for (const t of ST.teams) {
@@ -104,10 +115,11 @@ function analyze() {
     // warnings (roster size, a new hard cap, the poison pill) and notes (an exception used)
     const notes = r.findings.filter((f) => f.abbr === t && (f.sev === "warn" || f.code === "TPE_USED" || f.code === "POISON_PILL"));
     const room = maxIn(t, outTot);
-    team[t] = { t, out, inc, before, outTot, inTot, after, room, errs, notes,
+    const pOut = picksOut(t), pIn = picksIn(t);
+    team[t] = { t, out, inc, before, outTot, inTot, after, room, errs, notes, pOut, pIn, dP: pkVal(pIn) - pkVal(pOut),
       ok: !errs.length, dW: wins(inc) - wins(out), rg: E.winsRange(inc, out), tier: E.tierOf(after), fixes: fixesFor(t, errs, outTot, inTot, room) };
   }
-  const active = sides.some((s) => s.outgoing.length || s.cashOut);
+  const active = sides.some((s) => s.outgoing.length || s.cashOut || s.picksOut.length);
   return { r, team, active, legal: active && r.legal };
 }
 /* concrete, clickable fixes: {text, action?} */
@@ -136,7 +148,7 @@ const shortMsg = (e) => ({
   TRADE_MATCH: "Salaries don't match", AGGREGATION: "Can't combine salaries", HARD_CAP: "Over hard cap",
   RESTRICTED: `${e.player} not tradable until ${E.niceDate(e.until || "2026-12-15")}`, NO_AGG: `${e.player} must go alone`,
   CASH_LIMIT: "Over the cash limit", CASH_APRON2: "Can't send cash over the 2nd apron", CASH_UNBALANCED: "Cash doesn't add up",
-}[e.code] || e.code);
+}[e.code] || (/^PICK|STEPIEN/.test(e.code) ? e.msg : e.code));
 const noteList = (x) => x.notes.length ? `<div class="vnote">${x.notes.map((f) => `<div class="${f.sev === "warn" ? "w" : ""}">${f.sev === "warn" ? "! " : ""}${esc(f.msg)}</div>`).join("")}</div>` : "";
 /* cash this team sends: an amount in $M and, in a 3-4 team deal, who gets it */
 function cashRow(t) {
@@ -176,6 +188,38 @@ function wireCommon(root) {
 }
 const sortRoster = (t) => [...R[t]].sort((a, b) => b.salary - a.salary);
 
+/* draft picks block, shared by every view: what this team sends and gets, and a menu of its
+   tradable picks. A team's own first can get a protection (top N; if kept: gone, a 2nd, or a roll). */
+const PROT_N = [4, 8, 10, 14, 20];
+const pkName = (p) => `${p.y} ${p.orig} ${p.r === 1 ? "1st" : "2nd"}`;
+const pkW = (p) => (PE ? "≈" + PE.pickValue(p).value.toFixed(1) + "W" : "");
+function picksBlock(t, x) {
+  if (!PE || !window.PICKS) return `<div class="pk"><div class="pk-h">Draft picks</div><div class="pk-none">Pick data unavailable.</div></div>`;
+  const sent = new Set(Object.keys(ST.picks));
+  const mine = PE.teamPicks(t).held.filter((s) => PE.tradable(s) && !sent.has(PE.key(s)));
+  const out = x.pOut.map((p) => {
+    const pk = PE.key(p), v = ST.picks[pk], s = PE.slot(p), ownFirst = s && s.kind === "own" && p.r === 1;
+    const dest = others(t).length > 1 ? `<select class="pk-dest" data-pk="${pk}">${others(t).map((o) => `<option ${o === v.to ? "selected" : ""}>${o}</option>`).join("")}</select>` : `<span class="dto">→ ${v.to}</span>`;
+    const prot = ownFirst ? `<select class="pk-prot" data-pk="${pk}" aria-label="Protection"><option value="">unprotected</option>${PROT_N.map((n) => `<option value="${n}" ${v.prot && v.prot.top === n ? "selected" : ""}>${n === 14 ? "lottery" : "top " + n}</option>`).join("")}</select>` +
+      (v.prot ? `<select class="pk-conv" data-pk="${pk}" aria-label="If kept"><option value="none" ${v.prot.conv === "none" && !v.prot.roll ? "selected" : ""}>if kept: gone</option><option value="2nd" ${v.prot.conv === "2nd" ? "selected" : ""}>if kept: a 2nd</option><option value="roll" ${v.prot.roll ? "selected" : ""}>if kept: rolls a year</option></select>` : "")
+      : s && s.prot ? `<small>${esc(PE.protText(s.prot))}</small>` : "";
+    return `<div class="pk-chip out"><b>${pkName(p)}</b><small>${pkW(p)}</small>${prot}${dest}<button class="x" data-pkrm="${pk}" title="remove">×</button></div>`;
+  }).join("");
+  const inc = x.pIn.map((p) => `<div class="pk-chip in">← <b>${pkName(p)}</b><small>${esc(PE.protText(PE.protOf(p, PE.slot(p))))} · ${pkW(p)} · from ${ST.picks[PE.key(p)].from}</small></div>`).join("");
+  const menu = mine.length ? `<select class="pk-add" data-t="${t}"><option value="">+ add a pick</option>${mine.map((s) => `<option value="${PE.key(s)}">${pkName(s)}${s.prot ? " (" + PE.protText(s.prot) + ")" : ""}</option>`).join("")}</select>` : `<span class="pk-none">No tradable picks left</span>`;
+  const dP = x.pOut.length || x.pIn.length ? `<span class="pk-dv">picks ${x.dP >= 0 ? "+" : "−"}${Math.abs(x.dP).toFixed(1)}W</span>` : "";
+  return `<div class="pk"><div class="pk-h">Draft picks ${dP}</div>${out}${inc}${menu}</div>`;
+}
+function wirePicks(root) {
+  root.querySelectorAll(".pk-add").forEach((s) => (s.onchange = () => { if (s.value) { ST.picks[s.value] = { from: s.dataset.t, to: others(s.dataset.t)[0] }; changed(); } }));
+  root.querySelectorAll(".pk-dest").forEach((s) => (s.onchange = () => { ST.picks[s.dataset.pk].to = s.value; changed(); }));
+  root.querySelectorAll("[data-pkrm]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); delete ST.picks[b.dataset.pkrm]; changed(); }));
+  root.querySelectorAll(".pk-prot").forEach((s) => (s.onchange = () => { const v = ST.picks[s.dataset.pk]; v.prot = s.value ? { top: +s.value, conv: (v.prot && v.prot.conv) || "none", ...(v.prot && v.prot.roll ? { roll: 1 } : {}) } : undefined; if (!v.prot) delete v.prot; changed(); }));
+  root.querySelectorAll(".pk-conv").forEach((s) => (s.onchange = () => { const v = ST.picks[s.dataset.pk]; v.prot = s.value === "roll" ? { top: v.prot.top, roll: 1, conv: "none" } : { top: v.prot.top, conv: s.value }; changed(); }));
+  root.querySelectorAll(".pk select, .pk button").forEach((el) => el.addEventListener("click", (e) => e.stopPropagation()));
+}
+const pickFoot = () => (PE && window.PICKS ? `<p class="pk-foot">Draft picks: SalarySwish, fetched ${E.niceDate(window.PICKS.fetched)}, ${window.PICKS.fetched.slice(0, 4)}. Pick value (W) is an approximation: expected wins above replacement over a rookie deal, from a roster-value standings projection and the lottery odds; it ignores the standings so far. Swaps and "more or less favorable of" picks can't be traded here.</p>` : "");
+
 /* ======================= A. LEDGER =======================
    Dense, spreadsheet-like columns. Every number visible, nothing hidden. */
 function viewA(A) {
@@ -201,12 +245,13 @@ function viewA(A) {
         <div class="meter"><i class="${x.inTot > x.room ? "over" : ""}" style="width:${pct}%"></i></div></div>
       <div class="la-status">${!A.active ? "" : x.ok ? "✓ This side is legal" : x.errs.map((e) => "✕ " + esc(e.msg)).join("<br>")}${fixList(x.fixes)}${A.active ? noteList(x) : ""}</div>
       ${cashRow(t)}
+      ${picksBlock(t, x)}
       <table class="la-t"><thead><tr><th colspan="2">Receiving</th><th>Value</th><th>Salary</th></tr></thead><tbody>${incoming}</tbody>
       <thead><tr><th colspan="2">Roster · click to send</th><th>Value</th><th>Salary</th></tr></thead><tbody>${rows}</tbody></table>
     </section>`;
   }).join("");
   return `<div class="la">${cols}${ST.teams.length < 4 ? `<button class="la-add" data-addteam>+ Add a team</button>` : ""}</div>
-    <div class="la-foot ${A.active ? (A.legal ? "ok" : "bad") : ""}">${!A.active ? "Click players to start a trade." : A.legal ? "✓ Legal trade" : `✕ Not legal · ${A.r.findings.filter((f) => f.sev === "error").length} problem(s)`}</div>`;
+    ${pickFoot()}<div class="la-foot ${A.active ? (A.legal ? "ok" : "bad") : ""}">${!A.active ? "Click players to start a trade." : A.legal ? "✓ Legal trade" : `✕ Not legal · ${A.r.findings.filter((f) => f.sev === "error").length} problem(s)`}</div>`;
 }
 
 /* ======================= B. DEAL SHEET =======================
@@ -218,7 +263,7 @@ function viewB(A) {
     const x = A.team[t];
     const chips = x.out.map((p) => `<span class="bchip">${av(p, 24)}<span>${esc(p.player)}<small>${E.fmtM(p.salary)} · ${pW(p)}</small></span>${destSel(p)}<button class="x" data-rm="${esc(k(t, p.player))}">×</button></span>`).join("")
       || `<span class="bnone">sends nobody yet</span>`;
-    return `<div class="bline"><div class="bteam">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div><div class="bverb">sends</div><div class="bchips">${chips}</div></div>`;
+    return `<div class="bline"><div class="bteam">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div><div class="bverb">sends</div><div class="bchips">${chips}</div><div></div><div></div>${picksBlock(t, x)}</div>`;
   }).join("");
   const panel = ST.teams.map((t) => {
     const x = A.team[t];
@@ -228,7 +273,7 @@ function viewB(A) {
   return `<div class="bwrap"><div class="bmain">
       <div class="bsearch"><input id="bq" placeholder="Add any player in the league…" value="${esc(bQuery)}" autocomplete="off"><div id="bdrop"></div></div>
       <div class="bsheet">${lines}${ST.teams.length < 4 ? `<button class="bline-add" data-addteam>+ add a team</button>` : ""}</div>
-      <p class="bhint">Type a name. Players from a team that isn't in the deal bring their team in with them.</p>
+      <p class="bhint">Type a name. Players from a team that isn't in the deal bring their team in with them.</p>${pickFoot()}
     </div>
     <aside class="bpanel"><div class="bp-v ${A.active ? (A.legal ? "ok" : "bad") : ""}">${!A.active ? "No trade yet" : A.legal ? "Legal trade" : "Not legal"}</div>${panel}</aside></div>`;
 }
@@ -279,12 +324,12 @@ function viewC(A) {
         ${hc ? `<span class="c-hc">hard-capped</span>` : ""}<span class="sp"></span>${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>
       ${gauge}
       <div class="cchips">${x.out.map((p) => chip(p, "out")).join("")}${x.inc.map((p) => chip(p, "in")).join("")}
-        <button class="cadd" data-open="${t}">${cOpen === t ? "done" : "+ send a player"}</button></div>${pick}
+        <button class="cadd" data-open="${t}">${cOpen === t ? "done" : "+ send a player"}</button></div>${pick}${picksBlock(t, x)}
       ${A.active && !x.ok ? `<div class="cerr">${x.errs.map((e) => esc(e.msg)).join(" ")}${fixList(x.fixes)}</div>` : ""}
     </section>`;
   }).join("");
   return `<div class="cwrap">${rows}${ST.teams.length < 4 ? `<button class="cadd-team" data-addteam>+ Add a team</button>` : ""}
-    <div class="ckey"><span><i class="k-base"></i>kept salary</span><span><i class="k-out"></i>sent out</span><span><i class="k-in"></i>taken in</span><span><i class="k-lim"></i>most it can take in</span></div></div>`;
+    <div class="ckey"><span><i class="k-base"></i>kept salary</span><span><i class="k-out"></i>sent out</span><span><i class="k-in"></i>taken in</span><span><i class="k-lim"></i>most it can take in</span></div>${pickFoot()}</div>`;
 }
 function wireC(root) {
   root.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { cOpen = cOpen === b.dataset.open ? null : b.dataset.open; render(); }));
@@ -303,11 +348,12 @@ function viewD(A) {
       <div class="dcol-h">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>
       <div class="dcol-s"><span>${E.fmtM(x.after)}</span>${tierTag(x.tier)}${dW(x.dW)}${E.rangeTag(x.rg)}</div>
       <div class="dzone">${incoming || `<div class="dz-empty">Drop players here to send them to ${t}</div>`}</div>
+      ${picksBlock(t, x)}
       <div class="dverd">${!A.active ? "" : x.ok ? `✓ legal · room ${E.fmtM(Math.max(0, x.room - x.inTot))}` : x.errs.map((e) => "✕ " + esc(shortMsg(e))).join("<br>") + fixList(x.fixes)}</div>
       <div class="dlist">${sortRoster(t).map((p) => card(p, t, sent.has(p.player))).join("")}</div>
     </section>`;
   }).join("");
-  return `<div class="dboard">${cols}${ST.teams.length < 4 ? `<button class="dcol-add" data-addteam>+<br>team</button>` : ""}</div>`;
+  return `<div class="dboard">${cols}${ST.teams.length < 4 ? `<button class="dcol-add" data-addteam>+<br>team</button>` : ""}</div>${pickFoot()}`;
 }
 function wireD(root) {
   let dragging = null;
@@ -346,12 +392,12 @@ function render(keepFocus) {
   const share = A.active ? `<div class="shr-bar">${SHARED_NOTE ? `<span class="shr-opened">${esc(SHARED_NOTE)}</span>` : ""}${SHARE.button(ST, "machine", "Share this trade")}</div>` : (SHARED_NOTE ? `<div class="shr-bar"><span class="shr-opened">${esc(SHARED_NOTE)}</span></div>` : "");
   root.innerHTML = share + view(A) + (A.active ? SHARE.futureTable(ST) : "");
   $("#vblurb").textContent = blurb;
-  wireCommon(root); wire && wire(root);
+  wireCommon(root); wirePicks(root); wire && wire(root);
   if (pos !== null) { const q = $("#bq"); q.focus(); q.setSelectionRange(pos, pos); }
   document.querySelectorAll("#vtabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === V));
 }
 document.querySelectorAll("#vtabs button").forEach((b) => (b.onclick = () => { V = b.dataset.v; window.capTrack && capTrack("variant_switch", { page: "trade_machine", variant: V }); history.replaceState(null, "", "#v=" + V); cOpen = null; render(); }));
 $("#vExample").onclick = () => { ST = structuredClone(EXAMPLE); changed(); };
-$("#vReset").onclick = () => { ST = { teams: ST.teams.slice(0, 2), send: {} }; changed(); };
+$("#vReset").onclick = () => { ST = { teams: ST.teams.slice(0, 2), send: {}, picks: {} }; changed(); };
 render();
 addEventListener("hashchange", () => { if (openShared()) { cOpen = null; render(); return; } const m = location.hash.match(/v=([abcd])/); if (m && m[1] !== V) { V = m[1]; cOpen = null; render(); } });
