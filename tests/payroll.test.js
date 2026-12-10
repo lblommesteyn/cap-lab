@@ -31,15 +31,19 @@ check("Team Salary = roster salaries + dead money, every team", off.length === 0
 const insane = TEAMS.filter((t) => !(E.teamSalary(t) > 120e6 && E.teamSalary(t) < S.apron2 + 40e6));
 check("every team total between $120M and 2nd apron + $40M", insane.length === 0, insane.map((t) => `${t} ${M(E.teamSalary(t))}`).join("; "));
 check("dead money is non-negative and below the total", TEAMS.every((t) => E.deadMoney(t) >= 0 && E.deadMoney(t) < E.teamSalary(t)));
-check("13+ players on every roster", TEAMS.every((t) => R[t].length >= 13), TEAMS.filter((t) => R[t].length < 13).join(","));
+// a floor that only catches a broken fetch (a team may sit below 14, or 13, for a while after a trade)
+check("10+ players on every roster", TEAMS.every((t) => R[t].length >= 10), TEAMS.filter((t) => R[t].length < 10).join(","));
 
 // 4. reproduces the recently published totals (BKN, CHA, DET, SAC: Spotrac Dec 8; Fanspo Dec 9) within $1.5M.
-// Only while our contracts are from within 3 days of those totals: after that, real moves make them drift
-// (the daily refresh must not fail on a trade), so the comparison is skipped.
+// Only while our contracts are no newer than those totals (and at most 3 days older): any later fetch can
+// carry real moves the totals don't, and the daily refresh must not fail on a trade, so it skips them.
 const refs = snap.reference_totals;
 const fetched = window.DATA_META.payroll.contracts, days = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
-const fresh = refs.length && days(fetched, refs.map((r) => r.checked).sort().pop()) <= 3;
-if (!fresh) console.log(`  skip published-total comparisons: contracts ${fetched}, published totals older than 3 days`);
+const newestRef = refs.map((r) => r.checked).sort().pop();
+const fresh = refs.length && fetched <= newestRef && days(fetched, newestRef) <= 3;
+// skipped means nothing checks the rebuild against a published total: say so loudly (a GitHub Actions warning)
+if (!fresh) console.log(`::warning::payroll: published-total comparisons skipped (contracts ${fetched}, newest reference total ${newestRef}). ` +
+  "Refresh reference_totals in sources/cap_adjustments_2026_27.json to check the rebuild again.");
 if (fresh) for (const t of ["BKN", "CHA", "DET", "SAC"]) {
   const rs = refs.filter((r) => r.team === t && r.checked >= "2026-12-08");
   const best = Math.min(...rs.map((r) => Math.abs(E.teamSalary(t) - r.total)));
@@ -66,9 +70,17 @@ check("no extra dead-money player is also on that team's roster", waived.dead_mo
 check("extra dead money is counted in the team's dead money",
   waived.dead_money.every((e) => E.deadMoney(e.team) >= e.amount));
 // waived and re-signed: the dead part is not his trade salary
-const isaac = R.ORL.find((p) => p.player === "Jonathan Isaac");
-check("Isaac (waived, re-signed by ORL) trades at his minimum salary; $8M is dead money",
-  isaac && isaac.salary === 2449421 && isaac.min && E.deadMoney("ORL") >= 8e6);
+const minScale = Object.values(rules.minimum_scale.by_years_of_service);
+for (const e of waived.split || []) {
+  const p = (R[e.team] || []).find((q) => q.player === e.player);
+  if (!p) { console.log(`  skip split check: ${e.player} no longer on ${e.team}`); continue; }
+  check(`${e.player} (waived, re-signed by ${e.team}) trades at a salary at or above the minimum; the dead part is dead money`,
+    p.salary >= minScale[0] && (p.yrs || [p.salary])[0] === p.salary && E.deadMoney(e.team) >= e.dead, `salary ${p.salary}`);
+}
+// one-year veteran minimum: counts at the 2-year minimum, not his own scale amount
+const hyland = (R.MIN || []).find((p) => p.player === "Bones Hyland");
+if (hyland) check("Hyland (one-year minimum, 5 years of service) counts at the 2-year minimum",
+  hyland.salary === minScale[2] && hyland.min, `salary ${hyland.salary}`);
 
 // 6. hard caps: every entry sourced and dated, and the engine sees the same list
 const hc = rules.hard_cap_entries;

@@ -101,6 +101,17 @@ for t, cs in contracts.items():
         if c.get("waived"): dead.setdefault((t, norm(c["player"])), "waived or stretched (Basketball-Reference)")
 # waived and re-signed by the same team: one Basketball-Reference row holds both amounts; the dead part comes off his salary
 split_amt = {(e["team"], norm(e["player"])): e["dead"] for e in waived_cfg.get("split", [])}
+for (t, n), d in split_amt.items():   # stop if Basketball-Reference has already split or moved the row
+    c = con_by.get((t, n))
+    assert c and c["years"] and c["years"][0] - d >= MIN_SCALE[0], \
+        f"split entry {t} {n}: contract row {c and c['years'][:1]} cannot hold ${d:,.0f} dead; update waived_2026-27.json split"
+# one-year veteran minimum (CBA minimum-salary rules; Hoops Rumors minimum-salary explainer): a player with 3+ years of service on a one-year minimum
+# contract counts at the 2-year minimum; the league pays him the rest. Basketball-Reference shows
+# his full salary. One-year row at a 3+ year scale value, signed in the off-season (not multi-year).
+_offseason = {i for o in _sg if "2026-06-30" <= o["date"] < "2026-10-20" and not re.search(r"multi-year|two-way|10-day|extension", o["text"]) for i in o["bbref"][:1]}
+vet_min = {(t, norm(c["player"])): MIN_SCALE[2] for t, cs in contracts.items() for c in cs
+           if not c.get("waived") and c["years"] and not any(c["years"][1:]) and c.get("bbref") in _offseason
+           and c.get("bbref") not in MIDSEASON and any(abs(c["years"][0] - v) <= 1 for v in MIN_SCALE[3:])}
 unresolved = [n for n, ts in listed.items() if len(ts) > 1 and not any((t, n) in dead for t in ts)]
 
 teams, no_value = {}, []
@@ -110,7 +121,7 @@ for t, ps in ros.items():
         n = norm(p["player"])
         if (t, n) in dead: continue          # dead money, not a tradable player
         d = by_team_name.get((t, n)) or (by_name.get(n, [None])[0] if len(by_name.get(n, [])) == 1 else None)
-        rec = {"player": p["player"], "salary": p["salary"] - split_amt.get((t, n), 0)}
+        rec = {"player": p["player"], "salary": vet_min.get((t, n), p["salary"] - split_amt.get((t, n), 0))}
         pid = (d and d.get("pid")) or ids.get(n)
         if pid: rec["id"] = int(pid)
         b = bpm_n.get(n) if n in bpm_n and bpm_n[n]["team"].endswith("TM") else (bpm_tn.get((t, n)) or bpm_n.get(n))
@@ -130,7 +141,7 @@ for t, ps in ros.items():
         c = con_by.get((t, n))
         if c:
             yrs = list(c["years"])
-            if yrs: yrs[0] -= split_amt.get((t, n), 0)
+            if yrs: yrs[0] = vet_min.get((t, n), yrs[0] - split_amt.get((t, n), 0))
             while yrs and not yrs[-1]: yrs.pop()
             if c.get("age") is not None: rec["age"] = c["age"]
             rec["yrs"] = [round(y) for y in yrs]                  # salary per season from 2026-27
@@ -168,7 +179,8 @@ for r in rules["restrictions"]:
 # + amounts still owed to waived players, including stretched ones (2(a)(4), 7(k)): the italic
 # Basketball-Reference rows, players listed on two teams that we put on the waiving team (see
 # `dead` above), the few charges that are on no contract page (waived_2026-27.json dead_money,
-# each with a source), and the dead part of a waived-then-re-signed player's row (split). Not included: cap holds (none matter in season for an over-cap team),
+# each with a source), and the dead part of a waived-then-re-signed player's row (split). A one-year
+# veteran minimum counts at the 2-year minimum (vet_min above). Not included: cap holds (none matter in season for an over-cap team),
 # incomplete-roster charges, set-off when a waived player signs elsewhere (7(e); his old team's
 # charge falls by half the excess over the minimum), and incentive adjustments. The Spotrac
 # snapshot (cap_adjustments_2026_27.json) is a fallback for a team with no contract rows.
@@ -180,15 +192,15 @@ for e in extra_dead:
 def rebuild_payroll():
     out, rows = {}, []
     for t in sorted(set(ros) | set(adj)):
-        cs = contracts.get(t) or [{"player": p["player"], "years": [p["salary"]]} for p in ros.get(t, [])]
+        cs = contracts.get(t) or []
         snap = adj.get(t, {})
-        if not cs:
+        if not cs:                                 # no contract rows (a broken fetch): Spotrac snapshot, flagged in the UI
             out[t] = {"official_salary": snap.get("official_salary", 0), "dead_money": snap.get("dead_money", 0), "src": "snapshot"}
             rows.append((t, None, None, snap.get("official_salary")))
             continue
-        dead_amt = sum(c["years"][0] for c in cs if (t, norm(c["player"])) in dead)
+        dead_amt = sum(vet_min.get((t, norm(c["player"])), c["years"][0]) for c in cs if (t, norm(c["player"])) in dead)
         dead_amt += sum(e["amount"] for e in extra_dead if e["team"] == t) + sum(v for (st, _), v in split_amt.items() if st == t)
-        total = sum(c["years"][0] for c in cs) + sum(e["amount"] for e in extra_dead if e["team"] == t)
+        total = sum(vet_min.get((t, norm(c["player"])), c["years"][0]) for c in cs) + sum(e["amount"] for e in extra_dead if e["team"] == t)
         rec = {"official_salary": round(total), "dead_money": round(dead_amt), "src": "contracts"}
         if snap.get("official_salary"): rec["snap"] = round(snap["official_salary"])
         out[t] = rec
@@ -273,6 +285,7 @@ print(f"players {nplayers} | with value {nplayers - len(no_value)} | with headsh
 print(f"waived contracts removed from rosters ({len(dead)}): " + "; ".join(f"{t} {n}" for (t, n) in dead) + (f" | UNRESOLVED duplicates: {unresolved}" if unresolved else ""))
 print(f"mid-season signings counted as minimum contracts ({len(midseason_min)}): {'; '.join(midseason_min)}")
 print(f"contracts matched {sum(1 for v in teams.values() for p in v if 'yrs' in p)} | no contract row ({len(no_contract)}): {'; '.join(no_contract[:12])}")
+print(f"one-year veteran minimums counted at the 2-year minimum ({len(vet_min)}): " + "; ".join(f"{t} {n} ${con_by[(t, n)]['years'][0]:,.0f}" for (t, n) in vet_min))
 print(f"restrictions matched {len(restrict)}/{len(rules['restrictions'])} | hard caps {len(rules['hard_caps'])}")
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
 if no_value: print(f"no value, no 2026-27 minutes ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
