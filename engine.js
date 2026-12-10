@@ -100,7 +100,7 @@ function atPayrollEnd(end, fn) {
 /* validateTrade plus the ranges: {r, legal, close, lo, hi, teams}. legal only when the point
    estimate and both ends agree it is; close when they disagree (teams = the uncertain ones). */
 function robustVerdict(sides, opts = {}) {
-  const r = validateTrade(sides, opts);
+  const r = validateTrade(sides, opts), savedAdj = window.ADJ;
   const inTrade = (Array.isArray(sides) ? sides : []).filter((x) => x && typeof x.abbr === "string" && Object.hasOwn(window.ADJ, x.abbr)).map((x) => x.abbr);
   const unsure = inTrade.filter(fuzzy);
   // a team ending within $2M of an apron (or its hard cap) whose incentives nobody has checked:
@@ -113,7 +113,13 @@ function robustVerdict(sides, opts = {}) {
   if (!unsure.length) return { r, legal: r.legal, close: false, lo: r.legal, hi: r.legal, teams: [], caveats };
   const lo = atPayrollEnd(0, () => validateTrade(sides, opts).legal), hi = atPayrollEnd(1, () => validateTrade(sides, opts).legal);
   const close = !(r.legal === lo && lo === hi);
-  return { r, legal: r.legal && lo && hi, close, lo, hi, teams: unsure, caveats };
+  // name the teams whose own range flips the answer (the others' ranges don't matter here)
+  const deciding = close ? unsure.filter((t) => [0, 1].some((end) => atPayrollEnd(end, () => {
+    const pinned = window.ADJ, real = savedAdj;
+    window.ADJ = Object.fromEntries(Object.entries(real).map(([k, a]) => [k, k === t ? pinned[k] : { ...a, _pinned: 1 }]));
+    return validateTrade(sides, opts).legal;
+  }) !== r.legal)) : [];
+  return { r, legal: r.legal && lo && hi, close, lo, hi, teams: deciding.length ? deciding : unsure, caveats };
 }
 /* how unsure a team's payroll is, in words for a hover and a short label ("±$0.8M"), or null */
 function fuzzNote(abbr) {

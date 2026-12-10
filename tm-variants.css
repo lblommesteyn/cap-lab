@@ -163,7 +163,7 @@ tr.on .box{background:var(--accent);border-color:var(--accent)}
 .dcol .pk{padding:8px 4px}
 
 /* uncertainty: payroll ranges, unsure tiers, close calls */
-.fz{margin-left:6px;font-size:11px;font-weight:600;color:var(--mut);border-bottom:1px dotted var(--mut);cursor:help;white-space:nowrap}
+.unc{margin-left:6px;font-size:11px;font-weight:600;color:var(--mut);border-bottom:1px dotted var(--mut);cursor:help;white-space:nowrap}
 .vtier.unsure{outline:1px dashed currentColor;outline-offset:1px}
 .la-foot.close{background:#b7791f}.bp-v.close{background:#fdf3e1;color:#8a5a12}
-.fz-note{margin:10px 0;padding:8px 12px;border-radius:10px;background:#fdf3e1;color:#8a5a12;font-size:13px}
+.unc-note{margin:10px 0;padding:8px 12px;border-radius:10px;background:#fdf3e1;color:#8a5a12;font-size:13px}

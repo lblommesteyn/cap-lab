@@ -325,5 +325,5 @@ select:focus,input:focus{outline:2px solid var(--accent-weak);border-color:var(-
 .pkc.none{background:none;color:var(--mut2)}
 
 /* uncertainty: payroll ranges and tiers that could be either side of a line */
-.fz{margin-left:6px;font-size:11px;font-weight:600;color:var(--mut,#6b7180);border-bottom:1px dotted currentColor;cursor:help;white-space:nowrap}
+.unc{margin-left:6px;font-size:11px;font-weight:600;color:var(--mut,#6b7180);border-bottom:1px dotted currentColor;cursor:help;white-space:nowrap}
 .tierchip.unsure{outline:1px dashed currentColor;outline-offset:1px;opacity:.85}

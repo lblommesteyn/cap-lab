@@ -179,11 +179,11 @@ const tierTag = (tier, x) => (x && x.tr && !x.tr.sure
   ? `<span class="vtier t-${tier} unsure" title="Somewhere from ${E.TIER_LABEL[x.tr.lo]} to ${E.TIER_LABEL[x.tr.hi]}: this team's payroll is a range. ${x.fz ? x.fz.title : ""}">${E.TIER_LABEL[tier]}?</span>`
   : `<span class="vtier t-${tier}" title="${E.APRON_NOTE}">${E.TIER_LABEL[tier]}</span>`);
 /* payroll with its uncertainty: "±$0.8M" when sources disagree, a hover with the details */
-const fzTag = (x) => (x.fz && (x.fz.label || /not checked/.test(x.fz.title)) ? `<span class="fz" title="${esc(x.fz.title)}">${x.fz.label || "~"}</span>` : "");
+const fzTag = (x) => (x.fz && (x.fz.label || /not checked/.test(x.fz.title)) ? `<span class="unc" title="${esc(x.fz.title)}">${x.fz.label || "~"}</span>` : "");
 /* the verdict, with "close call" when it flips inside the payroll ranges */
 const vCls = (A) => (!A.active ? "" : A.close ? "close" : A.legal ? "ok" : "bad");
 const vTxt = (A) => (!A.active ? "" : A.close ? `≈ Close call: ${A.rv.r.legal ? "legal" : "not legal"} on our numbers, depends on ${A.rv.teams.join(", ")}'s exact payroll` : A.legal ? "✓ Legal trade" : `✕ Not legal · ${A.r.findings.filter((f) => f.sev === "error").length} problem(s)`);
-const caveatNote = (A) => (A.active && A.rv.caveats && A.rv.caveats.length ? `<p class="fz-note">! ${A.rv.caveats.join(", ")} would end within $2M of an apron or hard cap, and ${A.rv.caveats.length > 1 ? "their" : "its"} unlikely incentives aren't checked, so this could go either way.</p>` : "");
+const caveatNote = (A) => (A.active && A.rv.caveats && A.rv.caveats.length ? `<p class="unc-note">! ${A.rv.caveats.join(", ")} would end within $2M of an apron or hard cap, and ${A.rv.caveats.length > 1 ? "their" : "its"} unlikely incentives aren't checked, so this could go either way.</p>` : "");
 const dW = (x) => `<span class="vdw ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>`;
 function fixList(fx) {
   return fx.length ? `<div class="vfix">${fx.map((f) => f.add ? `<button class="fxb" data-add="${esc(f.add)}">+ ${esc(f.text.slice(4))}</button>`
