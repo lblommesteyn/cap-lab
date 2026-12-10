@@ -16,15 +16,15 @@
 <meta name="twitter:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fonts.css?v=20261210014112">
-<link rel="stylesheet" href="styles.css?v=20261210014112">
-<link rel="stylesheet" href="rg-theme.css?v=20261210014112">
-<link rel="stylesheet" href="how.css?v=20261210014112">
-<link rel="stylesheet" href="mobile.css?v=20261210014112">
-<script src="analytics.js?v=20261210014112" defer></script>
+<link rel="stylesheet" href="fonts.css?v=20261210014804">
+<link rel="stylesheet" href="styles.css?v=20261210014804">
+<link rel="stylesheet" href="rg-theme.css?v=20261210014804">
+<link rel="stylesheet" href="how.css?v=20261210014804">
+<link rel="stylesheet" href="mobile.css?v=20261210014804">
+<script src="analytics.js?v=20261210014804" defer></script>
 </head>
 <body class="tmv">
-<script src="nav.js?v=20261210014112"></script>
+<script src="nav.js?v=20261210014804"></script>
 <main class="how2">
 
 <header class="h-hero">
@@ -94,7 +94,7 @@
 <section>
   <h2>What's verified</h2>
   <p>The Lean repository proves the salary-matching rules, not every feature here. This is what each part rests on.</p>
-  <div class="h-panel cov-wrap"><table class="cov-t"><thead><tr><th>Rule</th><th>Formal proof</th><th>Checked by</th><th>Notes</th></tr></thead><tbody><tr><td>Salary matching (separate groups, 100% / expanded / +$250K)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">Lean proves its checker exactly matches its spec; 300 real trades and 200 synthetic cases agree with the site</td></tr><tr><td>Aggregation limits (second apron, recently acquired, minimum contracts)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Existing hard caps and the aprons, with unlikely incentives</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">incentives move with the player</td></tr><tr><td>Matching certificates</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">checked for exported trades, not yet for every live trade</td></tr><tr><td>Trade calendar (deadline, season over, expiring contracts, trade dates)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Existing traded player exceptions</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">not in Lean</td></tr><tr><td>Hard caps a trade triggers</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">shown, not carried into later trades</td></tr><tr><td>Poison pill (rookie scale extensions)</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">enforced in matching and cap room</td></tr><tr><td>Draft picks: Stepien, seven-year limit, frozen picks, protections</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">swaps and conditional picks can't be traded</td></tr><tr><td>Cash limits</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Roster limits</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">a trade needing a waiver shows as 'legal with a move'</td></tr><tr><td>Payroll and apron salary</td><td></td><td><span class="cov d">sourced data</span></td><td class="cov-n">ranges where sources disagree; incentives checked Dec 9</td></tr><tr><td>Future books, cap holds, contract wins</td><td></td><td><span class="cov e">estimate</span></td><td class="cov-n">assumptions listed below</td></tr><tr><td>Player value and pick value</td><td></td><td><span class="cov e">estimate</span></td><td class="cov-n">a model, not a rule</td></tr><tr><td>Optimal deals (z3)</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">proofs hold on our payroll numbers and values; the engine re-checks every deal</td></tr></tbody></table></div>
+  <div class="h-panel cov-wrap"><table class="cov-t"><thead><tr><th>Rule</th><th>Formal proof</th><th>Checked by</th><th>Notes</th></tr></thead><tbody><tr><td>Salary matching (separate groups, 100% / expanded / +$250K)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">Lean proves its checker exactly matches its spec; 300 real trades and 200 synthetic cases agree with the site</td></tr><tr><td>Aggregation limits (second apron, recently acquired, minimum contracts)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Existing hard caps and the aprons, with unlikely incentives</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">incentives move with the player</td></tr><tr><td>Matching certificates</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">checked for exported trades, not yet for every live trade</td></tr><tr><td>Trade calendar (deadline, season over, expiring contracts, trade dates)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Existing traded player exceptions</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">not in Lean</td></tr><tr><td>Hard caps a trade triggers</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">Lean carries them into later trades in a date-ordered sequence (a prototype); the site shows them per trade</td></tr><tr><td>Poison pill (rookie scale extensions)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">enforced in matching and cap room</td></tr><tr><td>Draft picks: Stepien, seven-year limit, frozen picks, protections</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">swaps and conditional picks can't be traded</td></tr><tr><td>Cash limits</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Roster limits</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">a trade needing a waiver shows as 'legal with a move'</td></tr><tr><td>Payroll and apron salary</td><td></td><td><span class="cov d">sourced data</span></td><td class="cov-n">ranges where sources disagree; incentives checked Dec 9</td></tr><tr><td>Future books, cap holds, contract wins</td><td></td><td><span class="cov e">estimate</span></td><td class="cov-n">assumptions listed below</td></tr><tr><td>Player value and pick value</td><td></td><td><span class="cov e">estimate</span></td><td class="cov-n">a model, not a rule</td></tr><tr><td>Optimal deals (z3)</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">proofs hold on our payroll numbers and values; the engine re-checks every deal</td></tr></tbody></table></div>
 </section>
 <section>
   <h2>Where it can be wrong</h2>
@@ -107,8 +107,8 @@
 </section>
 </main>
 <div class="h-tip" id="hTip" role="tooltip"></div>
-<script src="data.js?v=20261210014112"></script>
-<script src="engine.js?v=20261210014112"></script>
-<script src="how.js?v=20261210014112"></script>
+<script src="data.js?v=20261210014804"></script>
+<script src="engine.js?v=20261210014804"></script>
+<script src="how.js?v=20261210014804"></script>
 </body>
 </html>
