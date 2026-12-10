@@ -67,10 +67,16 @@ check("tier at projected lines", MY.tierAt(L1.apron2 + 1, L1) === "second_apron"
 const garza = P("BOS", "Luka Garza");          // one-year deal, expires after 2026-27
 const h = MY.capHold(garza, 1, L1);
 check("expiring player gets a 2027-28 cap hold", bos1.holdList.some((x) => x.player === garza.player));
-check("minimum-contract hold = two-year minimum (grown with the cap)", !(garza.min || garza.ms) || h === L1.minVet2, `${h} vs ${L1.minVet2}`);
+const conleyH = MY.capHold(P("BOS", "Mike Conley"), 1, L1);
+check("minimum-contract hold = two-year minimum (grown with the cap)", P("BOS", "Mike Conley").min && conleyH === L1.minVet2, `${conleyH} vs ${L1.minVet2}`);
+check("minimum hold with one year of service = one-year minimum", MY.capHold({ salary: 1.4e6, yrs: [1.4e6], min: true, dr: [2026, 45] }, 1, L1) === L1.minVet1 && L1.minVet1 === Math.round(2185116 * L1.ratio));
+check("Bird hold for a non-minimum one-year deal (Garza)", !(garza.min || garza.ms) && h === Math.round(Math.min(garza.salary * (garza.salary < L1.avgSalary ? 1.9 : 1.5), 0.25 * L1.cap)));
 check("Bird hold: 190% below average, 150% above", MY.capHold({ salary: 5e6, yrs: [5e6] }, 1, L1) === 9.5e6 && near(MY.capHold({ salary: 30e6, yrs: [30e6], age: 30 }, 1, L1), 45e6));
 check("hold never above the max salary", MY.capHold({ salary: 60e6, yrs: [60e6], age: 26 }, 1, L1) <= 0.30 * L1.cap);
-check("rookie-scale hold: 250% for a 2023 first-rounder below average", MY.capHold({ salary: 4e6, yrs: [4e6], dr: [2023, 20] }, 1, L1) === 10e6);
+check("rookie-scale hold: 300% for a 2023 first-rounder below average", MY.capHold({ salary: 4e6, yrs: [4e6], dr: [2023, 20] }, 1, L1) === 12e6);
+check("rookie-scale hold: 250% above average", MY.capHold({ salary: 16e6, yrs: [16e6], dr: [2023, 1], age: 23 }, 1, L1) === 40e6 && 16e6 > L1.avgSalary);
+const prosper = P("MEM", "Olivier-Maxence");    // 2023 first-rounder, waived by DAL (dead money there), new deal at MEM
+check("a waived first-rounder gets no rookie-scale hold", (F.dead.DAL || []).some((d) => d.player === prosper.player) && MY.capHold(prosper, 1, L1) === Math.round(prosper.salary * 1.9));
 check("room = cap - committed - empty-spot charges", TEAMS.every((t) => { const b = MY.book(t, 2); return near(b.room, b.L.cap - b.committed - Math.max(0, 12 - b.players) * b.L.minRookie); }));
 check("holds only lower room", TEAMS.every((t) => [1, 2, 3].every((i) => { const b = MY.book(t, i); return b.roomHolds <= b.room + 1; })));
 check("payroll for tax fills to 14 at the rookie minimum", TEAMS.every((t) => { const b = MY.book(t, 1); return near(b.payroll, b.committed + Math.max(0, 14 - b.players) * b.L.minRookie); }));
@@ -89,7 +95,10 @@ for (let i = 1; i < 4; i++) {
 check("trade moves exactly the players' future salaries between the books", !bad.length, bad.join("; "));
 check("season 0 after = official salary - out + in", near(imp.ATL.after[0].committed, E.teamSalary("ATL") - jj.salary + mann.salary + demin.salary + wolf.salary));
 check("league-wide committed salary is conserved by a trade", [0, 1, 2, 3].every((i) => near(imp.ATL.after[i].committed + imp.BKN.after[i].committed, imp.ATL.before[i].committed + imp.BKN.before[i].committed)));
-check("salary-owed delta = sum of 2027-28+ committed changes", near(imp.ATL.dOwed, [1, 2, 3].reduce((a, i) => a + imp.ATL.after[i].committed - imp.ATL.before[i].committed, 0)));
+const later = (ps) => ps.reduce((a, p) => a + p.yrs.slice(1).reduce((b, x) => b + x, 0), 0);
+check("salary-owed delta = every contract year after 2026-27, in minus out", near(imp.ATL.dOwed, later([mann, demin, wolf]) - later([jj])) && near(imp.ATL.dOwed, -imp.BKN.dOwed));
+const qImp = MY.tradeImpact([{ abbr: "BOS", outgoing: [queta], incoming: [jj] }, { abbr: "ATL", outgoing: [jj], incoming: [queta] }]);
+check("salary owed counts years past 2029-30 (Queta)", queta.yrs.length > 4 && near(qImp.BOS.dOwed, later([jj]) - later([queta])));
 check("tax delta = sum of per-season tax changes", near(imp.BKN.dTax, [0, 1, 2, 3].reduce((a, i) => a + imp.BKN.after[i].tax - imp.BKN.before[i].tax, 0)));
 check("rest-of-season delta matches the solver's value", near(imp.ATL.dRest, E.valOf(mann) + E.valOf(demin) + E.valOf(wolf) - E.valOf(jj), 1e-9));
 check("long-term deltas are equal and opposite", near(imp.ATL.dLong, -imp.BKN.dLong, 1e-9));
@@ -107,6 +116,20 @@ check("salary owed: this season prorated by games left", near(lt.pay[0], tatum.s
 check("player without minutes: unknown, not invented", (() => { const p = Object.values(R).flat().find((x) => typeof x.r !== "number" && x.yrs.length > 1); return !p || (MY.longTerm(p, Object.keys(R).find((t) => R[t].includes(p))).known === false); })());
 const ltd = MY.ltDeltas([{ team: "ATL", gets: [mann, demin, wolf], sends: [jj] }, { team: "BKN", gets: [jj], sends: [mann, demin, wolf] }]);
 check("solver long-term deltas agree with tradeImpact", near(ltd.ATL, imp.ATL.dLong, 1e-9) && near(ltd.BKN, imp.BKN.dLong, 1e-9));
+
+// a player with no minutes this season on a multi-year deal: contract wins shown as unknown
+const ghost = Object.entries(R).flatMap(([t, ps]) => ps.map((p) => ({ team: t, ...p }))).find((p) => !MY.longTerm(p, p.team).known && p.yrs.length > 1);
+if (ghost) {
+  const other = ghost.team === "BKN" ? "ATL" : "BKN", swap = other === "BKN" ? mann : jj;
+  const gt = [{ abbr: ghost.team, outgoing: [ghost], incoming: [swap] }, { abbr: other, outgoing: [swap], incoming: [ghost] }];
+  const gi = MY.tradeImpact(gt), gh = MY.tradeHTML(gt);
+  check(`unrated player (${ghost.player}) flags both sides of the trade`, gi[ghost.team].unrated === 1 && gi[other].unrated === 1);
+  check("trade panel shows -- for contract wins with an unrated player", gh.includes("1 unrated") && !gh.includes("Over the contracts <span"));
+  const gd = MY.ltDeltas([{ team: other, gets: [ghost], sends: [swap], from: ghost.team }, { team: ghost.team, gets: [swap], sends: [ghost], from: other }]);
+  check("solver contract tag shows -- with an unrated player", gd.unrated[other] === 1 && MY.ltTag(gd[other], gd.unrated[other]).includes("-- contract") && Object.keys(gd).length === 2);
+} else check("an unrated multi-year player exists to test", false);
+check("rated trade: no unrated flag", imp.ATL.unrated === 0 && ltd.unrated.ATL === 0 && !html0().includes("unrated"));
+function html0() { return MY.tradeHTML(trade); }
 
 // html: renders, names the teams, no em dashes
 const html = MY.tradeHTML(trade);

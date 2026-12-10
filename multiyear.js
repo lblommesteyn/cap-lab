@@ -20,7 +20,7 @@
   const MAX_GROWTH = 0.10;
   const EXP_GROWTH = Math.round((PROJ_2728.cap / S.cap - 1) * 1000) / 1000;      // 0.067
   // minimums (2026-27 scale, sources/rules_2026-27.json), grown with the cap
-  const MIN_ROOKIE = 1357763, MIN_VET2 = 2449421;
+  const MIN_ROOKIE = 1357763, MIN_VET1 = 2185116, MIN_VET2 = 2449421;
   const SCEN = { expected: "Expected", max: "Max (+10% a year)" };
 
   const _lines = {};
@@ -38,7 +38,7 @@
     for (const x of ["cap", "tax", "apron1", "apron2"]) L[x] = Math.round(L[x]);
     const r = L.cap / S.cap;                         // everything else indexed to the cap
     Object.assign(L, { season: SEASONS[i], scen, ratio: r, floor: Math.round(L.cap * 0.9),
-      minRookie: Math.round(MIN_ROOKIE * r), minVet2: Math.round(MIN_VET2 * r), avgSalary: Math.round(F.avgSalary * r),
+      minRookie: Math.round(MIN_ROOKIE * r), minVet1: Math.round(MIN_VET1 * r), minVet2: Math.round(MIN_VET2 * r), avgSalary: Math.round(F.avgSalary * r),
       bracket: Math.round(((window.RULES && window.RULES.tax && window.RULES.tax.bracket) || 6064000) * r) });
     return (_lines[key] = L);
   }
@@ -78,16 +78,20 @@
   /* Cap hold (CBA Art. VII, Sec. 4) for a player whose contract ended the season before i. We do
      not know Bird status, so every free agent is treated as a Bird player: 190% of his last
      salary if below the league average, 150% if above. Players finishing a first-round rookie
-     scale deal: 250% / 200%. Minimum-salary players: the two-year minimum. Never above the
-     maximum salary for his years of service (25/30/35% of the cap). Rules per the Hoops Rumors
-     cap holds glossary; the percentages are approximate for the 2023 CBA. */
+     scale deal: 300% / 250%. Minimum-salary players: the two-year minimum, or the one-year minimum
+     with one year of service. Never above the maximum salary for his years of service (25/30/35%
+     of the cap). Rules per the Hoops Rumors cap holds glossary (May 2025, 2023 CBA):
+     https://www.hoopsrumors.com/2025/05/hoops-rumors-glossary-cap-holds-9.html */
+  // players another team waived (their dead money is on its books) are no longer on a rookie deal
+  const WAIVED = new Set(Object.values(F.dead).flat().map((d) => d.player));
   function capHold(p, i, L) {
     const prev = salAt(p, i - 1);
     if (!prev) return 0;
-    if (p.min || p.ms) return L.minVet2;
-    const rookie = p.dr && p.dr[1] <= 30 && SEASON0 + i - 1 === p.dr[0] + 3;
-    const pct = rookie ? (prev < L.avgSalary ? 2.5 : 2.0) : prev < L.avgSalary ? 1.9 : 1.5;
-    const y = yosAt(p, i), max = L.cap * (y >= 10 ? 0.35 : y >= 7 ? 0.30 : 0.25);
+    const y = yosAt(p, i);
+    if (p.min || p.ms) return y <= 1 ? L.minVet1 : L.minVet2;
+    const rookie = p.dr && p.dr[1] <= 30 && SEASON0 + i - 1 === p.dr[0] + 3 && !WAIVED.has(p.player);
+    const pct = rookie ? (prev < L.avgSalary ? 3.0 : 2.5) : prev < L.avgSalary ? 1.9 : 1.5;
+    const max = L.cap * (y >= 10 ? 0.35 : y >= 7 ? 0.30 : 0.25);
     return Math.round(Math.min(prev * pct, max));
   }
 
@@ -160,10 +164,15 @@
     const total = wins.reduce((a, x) => a + x, 0), owed = pay.reduce((a, x) => a + x, 0);
     return { wins, pay, total, owed, known, years: nY, perWin: total > 0.05 ? owed / total : null };
   }
-  /* What a trade does to each team over the next four seasons: long-term wins, salary still owed
-     (2027-28 on) and projected tax (2026-27 to 2029-30). */
+  /* A player's contract wins are unknown when he has no minutes this season and his deal runs past
+     it: later seasons would count as zero, so trade totals that include him are shown as "--". */
+  const unrated = (ps, team) => ps.filter((p) => { const x = longTerm(p, p.team || team); return !x.known && x.years > 1; }).length;
+  /* What a trade does to each team: long-term wins over every contract year, salary still owed
+     after this season (every contract year, so it matches the wins) and projected tax
+     (2026-27 to 2029-30). A trade moves no dead money, so owed salary is the players' alone. */
   function tradeImpact(trade, scen = "expected") {
     const out = {};
+    const later = (ps) => ps.reduce((a, p) => a + (p.yrs || []).slice(1).reduce((b, x) => b + (x || 0), 0), 0);
     for (const s of trade) {
       const lt = (ps, team) => ps.reduce((a, p) => a + longTerm(p, team).total, 0);
       const before = books(s.abbr, { scen }), after = books(s.abbr, { scen, trade });
@@ -171,7 +180,8 @@
       out[s.abbr] = { before, after,
         dRest: inc.reduce((a, p) => a + E.valOf(p), 0) - og.reduce((a, p) => a + E.valOf(p), 0),
         dLong: inc.reduce((a, p) => a + longTerm(p, p.team).total, 0) - lt(og, s.abbr),
-        dOwed: after.slice(1).reduce((a, b) => a + b.committed, 0) - before.slice(1).reduce((a, b) => a + b.committed, 0),
+        unrated: unrated(inc, s.abbr) + unrated(og, s.abbr),
+        dOwed: later(inc) - later(og),
         dTax: after.reduce((a, b) => a + b.tax, 0) - before.reduce((a, b) => a + b.tax, 0) };
     }
     return out;
@@ -188,12 +198,18 @@
   const getScen = () => { try { return localStorage.getItem("my-growth") === "max" ? "max" : "expected"; } catch (e) { return "expected"; } };
   const setScen = (s) => { try { localStorage.setItem("my-growth", s); } catch (e) {} };
   // small "long-term" label shown next to a rest-of-season win change
-  const ltTag = (x) => `<span class="my-lt" title="Wins over the rest of each player's contract, with an aging curve">${fW(x)} contract</span>`;
-  /* long-term win change per team for a solver result: who gets and sends what */
+  const ltTag = (x, unk = 0) => unk
+    ? `<span class="my-lt" title="${unk} player${unk > 1 ? "s" : ""} in this deal ha${unk > 1 ? "ve" : "s"} no minutes this season, so later years can't be rated">-- contract</span>`
+    : `<span class="my-lt" title="Wins over the rest of each player's contract, with an aging curve">${fW(x)} contract</span>`;
+  /* long-term win change per team for a solver result: who gets and sends what. unrated[team]
+     counts players in that team's side of the deal whose contract wins are unknown. */
   function ltDeltas(moves) {
-    const d = {};
-    for (const { team, gets, sends, from } of moves)      // from: the sender of `gets` when players don't carry .team
+    const d = {}, unk = {};
+    for (const { team, gets, sends, from } of moves) {     // from: the sender of `gets` when players don't carry .team
       d[team] = gets.reduce((a, p) => a + longTerm(p, p.team || from).total, 0) - sends.reduce((a, p) => a + longTerm(p, team).total, 0);
+      unk[team] = unrated(gets, from) + unrated(sends, team);
+    }
+    Object.defineProperty(d, "unrated", { value: unk });   // not enumerable: d stays a team -> wins map
     return d;
   }
   function scenPicker(scen) {
@@ -210,8 +226,8 @@
       const row = (label, f) => `<tr><td>${label}</td>${SEASONS.map((_, i) => `<td class="num">${f(x.before[i], x.after[i])}</td>`).join("")}</tr>`;
       const ba = (a, b) => (Math.abs(a - b) < 5e4 ? M(b) : `${M(a)} → <b>${M(b)}</b>`);
       return `<div class="my-team"><div class="my-th"><b>${s.abbr}</b>
-          <span class="my-k">This season ${dWspan(x.dRest)}</span><span class="my-k">Over the contracts ${dWspan(x.dLong)}</span>
-          <span class="my-k">Salary owed 2027-28 on <b>${dM(x.dOwed)}</b></span><span class="my-k">Projected tax to 2029-30 <b>${dM(x.dTax)}</b></span></div>
+          <span class="my-k">This season ${dWspan(x.dRest)}</span><span class="my-k">Over the contracts ${x.unrated ? `<b title="${x.unrated} player${x.unrated > 1 ? "s" : ""} with no minutes this season">-- <small>${x.unrated} unrated</small></b>` : dWspan(x.dLong)}</span>
+          <span class="my-k">Salary owed after 2026-27 <b>${dM(x.dOwed)}</b></span><span class="my-k">Projected tax to 2029-30 <b>${dM(x.dTax)}</b></span></div>
         <table class="my-t"><thead><tr><th></th>${cols}</tr></thead><tbody>
           ${row("Payroll", (a, b) => ba(a.committed, b.committed))}
           ${row("Cap room", (a, b) => (roomTxt(a.room) === roomTxt(b.room) ? roomTxt(b.room) : `${roomTxt(a.room)} → <b>${roomTxt(b.room)}</b>`))}
@@ -224,7 +240,7 @@
   }
   const NOTE = `Future payroll is signed contracts with every option picked up, plus dead money, filled to 14 players at the minimum for tax and tier. ` +
     `2027-28 lines: $176M cap and $213M tax per the <a href="${SRC.url}" target="_blank" rel="noopener">NBA's projection</a>, aprons grown with the cap; after that +${(EXP_GROWTH * 100).toFixed(1)}% a year (or +10%, the CBA's yearly limit). ` +
-    `Contract wins use this season's minutes and a simple aging curve. Repeater status stays as today. Estimates, not the league's numbers.`;
+    `Contract wins use this season's minutes and a simple aging curve ("--" when a player has none). Repeater status stays as today. Estimates, not the league's numbers.`;
   function wirePicker(root, onChange) {
     root.querySelectorAll("[data-scen]").forEach((b) => (b.onclick = () => { setScen(b.dataset.scen); onChange(); }));
   }

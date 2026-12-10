@@ -13,7 +13,7 @@ const fmtW = (x) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "±") + Math.abs(x).to
 const dW = (x) => `<span class="vdw ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>`;
 const real = (f) => (f <= 0.5 ? ["ok", "even"] : f <= 1.5 ? ["meh", "tilted"] : ["bad", "one-sided"]);
 const realTag = (f) => { const [c, l] = real(f); return `<span class="real ${c}" title="Biggest win swing for any team this season: ${f.toFixed(1)}W">${l}</span>`; };
-const EVEN_NOTE = `<p class="even-note"><b>How to read these.</b> Every deal is legal under the CBA. <span class="real ok">even</span> means no team gives up more than half a win of value <i>this season</i>. It does not mean a team would say yes: it ignores draft picks, so check <b>why they might say no</b>. The grey <span class="my-lt">contract</span> figure is wins over each player's remaining contract, with a simple aging curve. Click any player to keep him off the table.</p>`;
+const EVEN_NOTE = `<p class="even-note"><b>How to read these.</b> Every deal is legal under the CBA. <span class="real ok">even</span> means no team gives up more than half a win of value <i>this season</i>. It does not mean a team would say yes: <span class="real ok">even</span> ignores age, contract length and draft picks, so check <b>why they might say no</b>. The grey <span class="my-lt">contract</span> figure is the separate long-term view: wins over each player's remaining contract, with a simple aging curve. Click any player to keep him off the table.</p>`;
 
 /* ---------------- keep list: players you say a team won't move ---------------- */
 let KEEP = new Set(JSON.parse(localStorage.getItem("sv-keep") || "[]"));
@@ -75,7 +75,7 @@ function ltOf(t) {
     : { team: tm, gets: t.routing[tm], from: Q.acq, sends: targets().filter((p) => p.team === tm) })));
   return _lt.get(t);
 }
-const lt = (t, tm) => { const d = ltOf(t); return d && tm in d ? MY.ltTag(d[tm]) : ""; };
+const lt = (t, tm) => { const d = ltOf(t); return d && tm in d ? MY.ltTag(d[tm], d.unrated && d.unrated[tm]) : ""; };
 const otherWorst = (t) => Math.min(...Object.entries(t.delta).filter(([k]) => k !== Q.acq).map(([, v]) => v));
 
 /* ---------------- shared search box (any player in the league) ---------------- */

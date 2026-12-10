@@ -37,8 +37,8 @@ and let a real SMT solver build the multi-team deals nobody else can.
 | NBA person ids (headshots only) | NBA player list | `sources/nba_ids.json` |
 | Trade restrictions | Hoops Rumors (Dec 15, Jan 15, special dates) | `sources/rules_2026-27.json` |
 | Hard caps | JJNBA tracker (Dec 7, 2026) | `sources/rules_2026-27.json` |
-
 | Future salaries, options, waived money | Basketball-Reference contract pages | `sources/contracts_full_2026_27.json` |
+| Cap hold rules (Bird 190%/150%, rookie scale 300%/250%, minimum players) | Hoops Rumors cap holds glossary, May 2025 (2023 CBA) | `multiyear.js` |
 | 2027-28 cap ($176M) and tax ($213M) | NBA projection to teams, Sept 2026 (The Athletic via NBC Sports); aprons grown with the cap, then +6.7% a year (or the CBA's 10% limit) | `multiyear.js` |
 
 Future books are estimates: every option is assumed picked up, cap holds assume Bird rights for
