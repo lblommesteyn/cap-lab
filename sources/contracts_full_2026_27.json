@@ -1,6 +1,6 @@
 {
  "source": "Basketball-Reference /contracts/ and /draft/ pages",
- "fetched": "2026-12-08",
+ "fetched": "2026-12-10",
  "seasons": [
   "2026-27",
   "2027-28",
@@ -2048,7 +2048,7 @@
    {
     "player": "Nae'Qwan Tomlin",
     "bbref": "tomlina01",
-    "age": 25,
+    "age": 26,
     "years": [
      2411090.0,
      0.0,
@@ -4184,7 +4184,7 @@
    {
     "player": "Kelly Oubre Jr.",
     "bbref": "oubreke01",
-    "age": 30,
+    "age": 31,
     "years": [
      8050000.0,
      8450000.0,
@@ -5840,7 +5840,7 @@
    {
     "player": "Simone Fontecchio",
     "bbref": "fontesi01",
-    "age": 30,
+    "age": 31,
     "years": [
      2449421.0,
      0.0,
@@ -6166,7 +6166,7 @@
    {
     "player": "Nate Ament",
     "bbref": "amentna01",
-    "age": 19,
+    "age": 20,
     "years": [
      5502000.0,
      5777280.0,
@@ -8858,7 +8858,7 @@
    {
     "player": "Haywood Highsmith",
     "bbref": "highsha01",
-    "age": 29,
+    "age": 30,
     "years": [
      1000000.0,
      0.0,
@@ -9508,28 +9508,6 @@
     }
    },
    {
-    "player": "Mason Plumlee",
-    "bbref": "plumlma01",
-    "age": 36,
-    "years": [
-     2139724.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "options": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "waived": false
-   },
-   {
     "player": "Gabe Vincent",
     "bbref": "vincega01",
     "age": 30,
@@ -9576,6 +9554,28 @@
      "year": 2026,
      "pick": 45
     }
+   },
+   {
+    "player": "Mason Plumlee",
+    "bbref": "plumlma01",
+    "age": 36,
+    "years": [
+     646088.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "waived": true
    }
   ],
   "SAS": [

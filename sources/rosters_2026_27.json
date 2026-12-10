@@ -1,7 +1,7 @@
 {
  "season": "2026-27",
  "source": "Basketball-Reference /contracts/ pages (all players under contract)",
- "note": "2026-27 salaries. Includes injured players. Excludes cap holds and dead money, so totals are player-salary sums, close to but not the official cap figure.",
+ "note": "2026-27 salaries, derived from contracts_full by tools/daily_refresh.py. Waived contracts are kept here and removed in build_data.py.",
  "teams": {
   "ATL": [
    {
@@ -957,10 +957,6 @@
     "salary": 2296271.0
    },
    {
-    "player": "Lawson Lovering",
-    "salary": 125581.0
-   },
-   {
     "player": "Kentavious Caldwell-Pope",
     "salary": 17744971.0
    },
@@ -987,6 +983,10 @@
    {
     "player": "Mamadi Diakite",
     "salary": 464050.0
+   },
+   {
+    "player": "Lawson Lovering",
+    "salary": 125581.0
    }
   ],
   "MIA": [
@@ -1675,16 +1675,16 @@
     "salary": 2150917.0
    },
    {
-    "player": "Mason Plumlee",
-    "salary": 2139724.0
-   },
-   {
     "player": "Gabe Vincent",
     "salary": 1970799.0
    },
    {
     "player": "Emanuel Sharp",
     "salary": 1357763.0
+   },
+   {
+    "player": "Mason Plumlee",
+    "salary": 646088.0
    }
   ],
   "SAS": [
