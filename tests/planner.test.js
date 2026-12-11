@@ -188,7 +188,7 @@ const WHITE = "BOS|Derrick White";
   check("the planner finds plans, and says no single trade does it", res.plans.length > 0 && res.direct === 0, JSON.stringify(res.stats));
   const p = res.plans[0];
   if (p) {
-    check("plan: two trades, the first gets under the 2nd apron", p.steps.length === 2 && p.steps[0].kind === "under");
+    check("plan: two trades, the first gets under the 2nd apron (as the goal's step, or by making room for White below the 1st)", p.steps.length === 2 && (p.steps[0].kind === "under" || p.steps[0].kind === "flex"));
     const v = p.verified;
     check("every step was replayed: not illegal on the state the step before left", v.ok && v.steps.every((s) => s.status !== "illegal"));
     check("after step 1 DEN is under the 2nd apron", v.steps[0].after.DEN.apronSalary <= S.apron2);

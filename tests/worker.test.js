@@ -41,8 +41,8 @@ const short = (m) => m.type === "done" ? "done " + m.result.status : m.type + " 
   const R = window.ROSTERS, E = window.ENG;
   const jj = R.ATL.find((p) => p.player === "Zuby Ejiofor") || R.ATL.find((p) => p.salary < 5e6 && !E.restrictionFor("ATL", p.player));
   const tp = R.SAC.find((p) => p.player === "Keegan Murray") || R.SAC.find((p) => p.salary > 5e6 && !E.restrictionFor("SAC", p.player));
-  const a1 = { acq: "BKN", targets: [{ team: "ATL", player: jj.player, yrs: jj.yrs }], maxMoves: 4, alts: 0, mode: "fairest" };
-  const a2 = { acq: "UTA", targets: [{ team: "SAC", player: tp.player, yrs: tp.yrs }], extraTeams: ["CHA"], maxMoves: 6, alts: 1, mode: "fairest" };
+  const a1 = { acq: "BKN", targets: [{ team: "ATL", player: jj.player, yrs: jj.yrs }], maxMoves: 4, alts: 0, mode: "fairest", stepTimeoutMs: 30000 };   // a busy machine mustn't turn a step into "unknown"
+  const a2 = { acq: "UTA", targets: [{ team: "SAC", player: tp.player, yrs: tp.yrs }], extraTeams: ["CHA"], maxMoves: 6, alts: 1, mode: "fairest", stepTimeoutMs: 30000 };
   const big = { acq: "BKN", targets: [{ team: "ATL", player: jj.player, yrs: jj.yrs }], extraTeams: ["CHA", "UTA"], maxMoves: 8, alts: 3, mode: "fairest", stepTimeoutMs: 30000 };
   const today = "2026-12-08";
 

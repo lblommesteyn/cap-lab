@@ -409,7 +409,14 @@
           }
         }
         children.sort((a, b) => scoreOf(a) - scoreOf(b) || a.steps.length - b.steps.length || b.net - a.net);
-        frontier = children.slice(0, o.beam);
+        // keep a mix: the cheapest partial plans of each kind of last step (get under the line, make
+        // room for a target, acquire), taken in turn, so cheap "barely under the line" trades can't
+        // crowd out the "make room" trade a later acquisition needs
+        const byKind = new Map();
+        for (const c of children) { const k = c.steps[c.steps.length - 1].kind; if (!byKind.has(k)) byKind.set(k, []); byKind.get(k).push(c); }
+        const lists = [...byKind.values()], mixed = [];
+        for (let i = 0; mixed.length < o.beam && lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length && mixed.length < o.beam) mixed.push(l[i]);
+        frontier = mixed;
       }
       if (directFound === null) directFound = done.filter((p) => !p.preps).length;
     }
@@ -523,6 +530,11 @@
   function whyText(plan, i, ver) {
     const s = plan.steps[i], w = s.why || {}, team = plan.team || plan.goal.team, M = (x) => E().fmtM(x);
     const u = ver && ver.steps[i] && ver.steps[i].unlocks;
+    if (s.kind === "flex" && plan.goal && plan.goal.kind === "under" && ver && ver.steps[i] && !s._noGoalNote) {
+      const g = plan.goal, L = g.level ?? lineLevel(g.line), a = ver.steps[i].after && ver.steps[i].after[team];
+      const v = a && (g.line === "apron1" || g.line === "apron2" ? a.apronSalary : a.teamSalary);
+      if (typeof v === "number" && v <= L + 0.5) return `${whyText({ ...plan, steps: plan.steps.map((x, j) => (j === i ? { ...x, _noGoalNote: true } : x)) }, i, ver)} It also gets ${team} under ${typeof g.level === "number" ? M(g.level) : LINE_WORD[g.line] || g.line}, the goal's first step.`;
+    }
     if (s.kind === "flex" && u && u.msgs && u.msgs.length) return `${whyText(plan, i)} Without it, step ${i + 2} is not legal: ${u.msgs[0]}`;
     if (s.kind === "under") return typeof w.level === "number" ? `Gets ${team} under ${M(w.level)}, the goal's first step.` : `Gets ${team} under ${LINE_WORD[w.line] || w.line}, the goal's first step.`;
     if (s.kind === "flex") {
