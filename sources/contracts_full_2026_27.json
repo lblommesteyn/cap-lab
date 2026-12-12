@@ -1,6 +1,6 @@
 {
  "source": "Basketball-Reference /contracts/ and /draft/ pages",
- "fetched": "2026-12-11",
+ "fetched": "2026-12-12",
  "seasons": [
   "2026-27",
   "2027-28",
@@ -10898,7 +10898,7 @@
    {
     "player": "Kyshawn George",
     "bbref": "georgky01",
-    "age": 22,
+    "age": 23,
     "years": [
      3108000.0,
      5435892.0,
