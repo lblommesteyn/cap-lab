@@ -1,6 +1,6 @@
 {
  "source": "Basketball-Reference /contracts/ and /draft/ pages",
- "fetched": "2026-12-13",
+ "fetched": "2026-12-14",
  "seasons": [
   "2026-27",
   "2027-28",
@@ -4532,7 +4532,7 @@
    {
     "player": "Nicolas Batum",
     "bbref": "batumni01",
-    "age": 37,
+    "age": 38,
     "years": [
      5881680.0,
      0.0,
