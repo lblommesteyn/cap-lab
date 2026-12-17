@@ -287,13 +287,6 @@
   },
   {
    "team": "LAC",
-   "player": "Rui Hachimura",
-   "until": "2026-12-15",
-   "kind": "ban",
-   "why": "signed as a free agent this off-season"
-  },
-  {
-   "team": "LAC",
    "player": "Kobe Sanders",
    "until": "2026-12-15",
    "kind": "ban",
@@ -891,6 +884,41 @@
    "team": "NOP",
    "player": "Terance Mann",
    "until": "2027-02-11",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "LAC",
+   "player": "Aaron Gordon",
+   "until": "2027-02-16",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "LAC",
+   "player": "Zeke Nnaji",
+   "until": "2027-02-16",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "DEN",
+   "player": "Rui Hachimura",
+   "until": "2027-02-16",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "DEN",
+   "player": "Derrick Jones Jr.",
+   "until": "2027-02-16",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "DEN",
+   "player": "Kris Dunn",
+   "until": "2027-02-16",
    "kind": "noagg",
    "why": "recently traded: can't be aggregated"
   }

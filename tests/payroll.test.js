@@ -129,9 +129,9 @@ check("engine default season end is after the Finals", !Object.keys(so).length ?
     check(`${t}: apron point = payroll + midpoint of incentives`, Math.abs(E.apronSalary(t) - (E.teamSalary(t) + (lo + hi) / 2)) <= 1);
     check(`${t}: every incentive has a source and date`, es.every((e) => e.source && e.checked && e.hi >= e.lo && e.lo >= 0));
   }
-  // Denver: over the second apron once Cameron Johnson's and Aaron Gordon's incentives count (reported $3.1M over)
-  check("DEN is over the 2nd apron at both ends of its apron range", E.apronBand("DEN")[0] > S.apron2);
-  check("DEN's tier is second apron", E.tierFor(E.teamSalary("DEN"), E.apronSalary("DEN")) === "second_apron" && E.tierRange("DEN").sure);
+  // Denver: the Dec 16 Gordon trade took it out of the second apron, but not under the first
+  check("DEN is between the aprons at both ends of its apron range", E.apronBand("DEN")[0] > S.apron1 && E.apronBand("DEN")[1] < S.apron2);
+  check("DEN's tier is first apron", E.tierFor(E.teamSalary("DEN"), E.apronSalary("DEN")) === "first_apron" && E.tierRange("DEN").sure);
   // every team was researched (Dec 9): those with none found are listed, so nobody is flagged unchecked
   const none = inc.checked_none.teams, withInc = new Set(inc.entries.map((e) => e.team));
   check("every team is either listed with incentives or checked with none", TEAMS.every((t) => withInc.has(t) || none.includes(t)));
@@ -152,14 +152,14 @@ check("engine default season end is after the Finals", !Object.keys(so).length ?
       check("no uncertain team: no close call, same verdict", !rv.close && rv.legal === E.validateTrade(sides).legal);
     }
   }
-  // a traded player's unlikely incentives move with him: Denver sheds Gordon's salary + $1.68M of apron salary
+  // a traded player's unlikely incentives move with him: Denver sheds Cameron Johnson's salary + his incentive
   {
-    const g = R.DEN.find((p) => p.player === "Aaron Gordon"), m = R.MIL.find((p) => !E.restrictionFor("MIL", p.player) && p.salary > 25e6 && !p.ui);
-    check("Gordon carries his unlikely incentive", g && g.ui === 1680000);
+    const g = R.DEN.find((p) => p.player === "Cameron Johnson"), m = R.MIL.find((p) => !E.restrictionFor("MIL", p.player) && p.salary > 20e6 && !p.ui);
+    check("Johnson carries his unlikely incentive", g && g.ui === 3937500);
     if (g && m) {
       const r = E.validateTrade([{ abbr: "DEN", outgoing: [g], incoming: [m] }, { abbr: "MIL", outgoing: [m], incoming: [g] }]);
       const den = r.perTeam.find((p) => p.abbr === "DEN"), mil = r.perTeam.find((p) => p.abbr === "MIL");
-      check("DEN's apron salary drops by Gordon's salary and incentive", Math.abs(den.afterApron - (E.apronSalary("DEN") - g.salary - g.ui + m.salary)) <= 1, M(den.afterApron));
+      check("DEN's apron salary drops by Johnson's salary and incentive", Math.abs(den.afterApron - (E.apronSalary("DEN") - g.salary - g.ui + m.salary)) <= 1, M(den.afterApron));
       check("MIL's apron salary takes on both", Math.abs(mil.afterApron - (E.apronSalary("MIL") - m.salary + g.salary + g.ui)) <= 1, M(mil.afterApron));
     }
   }

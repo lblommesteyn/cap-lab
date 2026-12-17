@@ -374,15 +374,6 @@
    "salary": 3000000
   },
   {
-   "team": "DEN",
-   "op": "set",
-   "player": "Aaron Gordon",
-   "salary": 31978037,
-   "why": "Base salary; Basketball-Reference folded his $1.68M unlikely incentive into salary (it counts only toward the aprons)",
-   "url": "https://fanspo.com/nba/players/aaron-gordon/203932/contract",
-   "checked": "2026-12-09"
-  },
-  {
    "team": "DET",
    "op": "set",
    "player": "Kevin Huerter",
@@ -480,6 +471,65 @@
    "why": "Utah declined his 2027-28 rookie-scale option (reported Nov 2, 2026), so his deal ends after this season",
    "url": "https://sports.yahoo.com/articles/isaiah-colliers-role-shifts-utah-154035172.html",
    "checked": "2026-12-16"
+  },
+  {
+   "team": "DEN",
+   "op": "trade",
+   "to": "LAC",
+   "player": "Aaron Gordon",
+   "why": "Dec 16 trade: DEN sends Gordon, Nnaji and picks to LAC for Hachimura, Jones Jr. and Dunn (official Dec 16; Basketball-Reference contract pages lag)",
+   "url": "https://www.hoopsrumors.com/2026/12/nuggets-to-trade-aaron-gordon-to-clippers-in-five-player-deal.html",
+   "checked": "2026-12-17"
+  },
+  {
+   "team": "DEN",
+   "op": "trade",
+   "to": "LAC",
+   "player": "Zeke Nnaji",
+   "why": "Dec 16 trade: DEN sends Gordon, Nnaji and picks to LAC for Hachimura, Jones Jr. and Dunn (official Dec 16; Basketball-Reference contract pages lag)",
+   "url": "https://www.hoopsrumors.com/2026/12/nuggets-to-trade-aaron-gordon-to-clippers-in-five-player-deal.html",
+   "checked": "2026-12-17"
+  },
+  {
+   "team": "LAC",
+   "op": "trade",
+   "to": "DEN",
+   "player": "Rui Hachimura",
+   "why": "Dec 16 trade: DEN sends Gordon, Nnaji and picks to LAC for Hachimura, Jones Jr. and Dunn (official Dec 16; Basketball-Reference contract pages lag)",
+   "url": "https://www.hoopsrumors.com/2026/12/nuggets-to-trade-aaron-gordon-to-clippers-in-five-player-deal.html",
+   "checked": "2026-12-17"
+  },
+  {
+   "team": "LAC",
+   "op": "trade",
+   "to": "DEN",
+   "player": "Derrick Jones Jr.",
+   "why": "Dec 16 trade: DEN sends Gordon, Nnaji and picks to LAC for Hachimura, Jones Jr. and Dunn (official Dec 16; Basketball-Reference contract pages lag)",
+   "url": "https://www.hoopsrumors.com/2026/12/nuggets-to-trade-aaron-gordon-to-clippers-in-five-player-deal.html",
+   "checked": "2026-12-17"
+  },
+  {
+   "team": "LAC",
+   "op": "trade",
+   "to": "DEN",
+   "player": "Kris Dunn",
+   "why": "Dec 16 trade: DEN sends Gordon, Nnaji and picks to LAC for Hachimura, Jones Jr. and Dunn (official Dec 16; Basketball-Reference contract pages lag)",
+   "url": "https://www.hoopsrumors.com/2026/12/nuggets-to-trade-aaron-gordon-to-clippers-in-five-player-deal.html",
+   "checked": "2026-12-17"
+  },
+  {
+   "team": "LAC",
+   "op": "set",
+   "player": "Aaron Gordon",
+   "salary": 31978037,
+   "years": [
+    31978037,
+    34536280,
+    37094523
+   ],
+   "why": "Base salary every year; Basketball-Reference folds his unlikely incentives ($1.68M, $1.81M, $1.95M) into salary (they count only toward the aprons)",
+   "url": "https://fanspo.com/nba/players/aaron-gordon/203932/contract",
+   "checked": "2026-12-17"
   }
  ],
  "gaps_explained": {
@@ -489,6 +539,8 @@
   "UTA": "Fanspo is missing Cam Thomas (signed Nov 30)",
   "MEM": "Fanspo has Jordan Hawkins's dead money at $6.34M; Hoops Rumors and SalarySwish have the full $7,021,895",
   "LAC": "Fanspo counts Blake Wesley's expired 10-day twice; we match SalarySwish",
-  "SAC": "Fanspo is missing Gabe Vincent; Spotrac's Dec 8 figure (labelled apron salary) equals our apron salary"
+  "SAC": "Fanspo is missing Gabe Vincent; Spotrac's Dec 8 figure (labelled apron salary) equals our apron salary",
+  "DEN": "Fanspo (Dec 9) predates the Dec 16 trade (Gordon and Nnaji out; Hachimura, Jones Jr. and Dunn in)",
+  "BKN": "Spotrac and Fanspo (Dec 8-9) predate the Dec 11 trade (Murphy and Poole in; Porter Jr. and Mann out)"
  }
 }
