@@ -42,6 +42,7 @@ and let a real SMT solver build the multi-team deals nobody else can.
 | Trade restrictions | Hoops Rumors (Dec 15, Jan 15, special dates) | `sources/rules_2026-27.json` |
 | Hard caps, taxpayer MLE | Hoops Rumors tracker, one entry per team with trigger, source and date checked | `sources/rules_2026-27.json` |
 | Season-end dates (trading reopens after the deadline) | none yet: engine assumes after the Finals | `sources/rules_2026-27.json` `season_over` |
+| Salary matching below the first apron | CBA Art. VII 6(j)(1)(iv): the greater of (the lesser of 200% + $250K and outgoing + $7.5M grown with the cap) and 125% + $250K. For 2026-27 the buffer is $7.5M x $164,961,000 / $136,021,000 = $9,096,000 (rounded to the thousand, as in the published 2025-26 figures: $8,527,000 and $33,108,000), so 200% + $250K up to $8,846,000 outgoing, outgoing + $9,096,000 up to $35,384,000, and 125% + $250K above. Popular tables round these to $9.1M and $35.4M. | `engine.js` (`matchingCap`, `TPE_BUFFER`, `S.tiers`) |
 | Traded player exceptions | Hoops Rumors outstanding TPE list (Dec 4, 2026), via `tools/hoopsrumors_import.py tpe` | `sources/tpe_2026-27.json` |
 | Cash sent and received in trades | Hoops Rumors 2026/27 cash tracker, via `tools/hoopsrumors_import.py cash` | `sources/cash_2026-27.json` |
 | Future draft picks 2027-2033 (holder, protections, swaps, conditions) | SalarySwish draft pages, parsed by `tools/fetch_picks.py` | `sources/picks.json` |
