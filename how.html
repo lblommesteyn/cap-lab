@@ -73,10 +73,12 @@
       <li><span class="real bad">no</span>At most 2 wins?</li>
       <li><span class="real ok">yes</span>At most 3 wins?</li>
       <li><span class="real bad">no</span>At most 2.5 wins? <em>z3 has proved no deal is that even</em></li>
-      <li><span class="real ok">yes</span>At most 2.75 wins? <em>best deal found, then 2 to 3 different alternatives</em></li>
+      <li><span class="real ok">yes</span>At most 2.75 wins? <em>as even as it gets, to within 0.1 wins</em></li>
+      <li><span class="real bad">no</span>That even, with at most 2 players moving?</li>
+      <li><span class="real ok">yes</span>With at most 3? <em>the deal shown, then 2 to 3 different alternatives</em></li>
     </ol>
   </div>
-  <p>Each step is a yes-or-no question. A <b>no</b> is a proof, not a guess: no legal deal exists under that limit. z3 works with the same rules as the engine, including matching in separate pieces. Values go to z3 rounded to 0.01 wins, so "most even" is exact to within about 0.1 wins. If a step runs out of time, the result says <i>best found</i> instead of claiming it's the most even. Every deal z3 returns is re-checked by the same rules engine before it's shown.</p>
+  <p>Each step is a yes-or-no question. A <b>no</b> is a proof, not a guess: no legal deal exists under that limit. z3 works with the same rules as the engine, including matching in separate pieces. Values go to z3 rounded to 0.01 wins, so "most even" is exact to within about 0.1 wins. Within that margin z3 then looks for the deal that moves the fewest players, so a three-player deal beats an eight-player one that is a hundredth of a win more even. It also asks small deals first (one player moving, two, three, four), since those questions are quick to answer either way. If a step runs out of time, the result says <i>best found</i> instead of claiming it's the most even. Every deal z3 returns is re-checked by the same rules engine before it's shown.</p>
 </section>
 
 <section>

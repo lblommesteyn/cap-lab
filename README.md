@@ -10,7 +10,8 @@ and let a real SMT solver build the multi-team deals nobody else can.
   yet, and ranks the rest by value balance using rest-of-season wins (Cap Lab APM + BPM). Protect players,
   cap the package size, or preview the rules as of a later date.
 - **Deal builder (z3).** Lets players move in every direction between up to four
-  teams and asks z3 for the fairest legal deal, or proves none exists. The SMT-LIB
+  teams and asks z3 for the fairest legal deal, then the one with the fewest players moving
+  within 0.1 wins of it, or proves none exists. The SMT-LIB
   problem is viewable under every result.
 - **League Cap Sheet.** Official cap salary (contracts + dead money), apron tiers,
   hard caps, rosters with value and trade-eligibility dates.
@@ -121,7 +122,7 @@ uses the same code to generate its own data and checks, so the two can't drift.
 - `node tests/differential.test.js 5000` checks the matching search against a brute-force copy of the Lean spec.
 - `node tests/z3-agree.test.js 150` checks the z3 encoding against the engine on random real trades (needs z3).
 - `node tests/optimizer.test.js 24` checks the deal builder's optimiser against brute force on small made-up
-  leagues: true optimum, proven bounds, protected players, required targets, and that a timeout never yields a proof (needs z3).
+  leagues: true optimum, proven bounds, fewest moves, protected players, required targets, and that a timeout never yields a proof (needs z3).
   With `--wasm` it runs the website's own solver build (`z3-built.wasm`, as the browser does) and also checks real searches against the CLI.
 - `./deploy.sh "message"` runs the tests, versions every asset URL (GitHub Pages
   caches for 10 minutes), commits and pushes. Deploy only through this script.

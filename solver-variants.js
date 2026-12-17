@@ -231,8 +231,11 @@ function builtResult(r, secs, filtered) {
   if (r.status === "unsat") return `<div class="sv-empty"><b>No deal found</b> between ${r.model.K.join(", ")} within 8 player moves, with the players you've kept off the table${filtered ? " and your return filters" : ""}. z3 proved it, on our payroll numbers (a team whose payroll is a range could differ).</div>`;
   if (r.status !== "sat") return `<div class="sv-empty">Ran out of time (${secs}s) without a deal. Try fewer teams.</div>`;
   const opts = [{ deal: r.deal, without: [] }, ...(r.alts || [])];
+  // the deal's own worst loss (at most the search's bound): the claim "within X of the most even" uses it
+  const worst = Math.min(r.bound, r.deal.worstAll), n = r.deal.moves.length;
+  const few = r.movesProven && n > 1 ? ` ${n} players move, and z3 proved no deal with fewer keeps every team's loss within ${(r.bound / 100).toFixed(2)} wins.` : "";
   const head = r.proven
-    ? `The most even legal deal with these teams, to within ${((r.gap || 0) / 100 + 0.01).toFixed(2)} wins: no team loses more than ${(r.bound / 100).toFixed(2)} wins this season, and z3 proved no deal keeps every team's loss under ${(r.floor / 100).toFixed(2)}. The proof uses our payroll numbers and player values. Each option is re-checked by the rules engine, and tagged when it depends on a team's exact payroll or needs another move (a waiver or signing for roster limits).`
+    ? `The most even legal deal with these teams, to within ${((worst - r.floor) / 100 + 0.01).toFixed(2)} wins: no team loses more than ${(worst / 100).toFixed(2)} wins this season, and z3 proved no deal keeps every team's loss under ${(r.floor / 100).toFixed(2)}.${few} The proof uses our payroll numbers and player values. Each option is re-checked by the rules engine, and tagged when it depends on a team's exact payroll or needs another move (a waiver or signing for roster limits).`
     : `The most even deal z3 found in time (the search didn't finish, so a more even one may exist).`;
   const cards = opts.map((o, i) => {
     const v = window.SMT.verifyDeal(o.deal.moves, r.model.K);
