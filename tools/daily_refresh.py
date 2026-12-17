@@ -128,9 +128,14 @@ def main():
     except Exception:
         before = None
     fetch()
+    try:                                   # injuries are a nice-to-have: an old list is better than no refresh
+        run([PY, os.path.join(REPO, "tools", "fetch_injuries.py")], REPO)
+    except Exception as e:
+        log(f"injuries not refreshed, keeping the old list: {e}")
     run([PY, os.path.join(REPO, "tools", "build_data.py")], REPO)
     run(["node", os.path.join("tests", "engine.test.js")], REPO)
     run(["node", os.path.join("tests", "payroll.test.js")], REPO)
+    run(["node", os.path.join("tests", "machine.test.js")], REPO)      # the page itself still opens on the new data
     sanity(before)
     # the contract pages lag trades by weeks: stop (loudly) until a missed move is corrected by hand
     chk = subprocess.run([PY, os.path.join(REPO, "tools", "check_transactions.py")], cwd=REPO, capture_output=True, text=True)

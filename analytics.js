@@ -11,11 +11,12 @@
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var queue = [];
 
-  // window.capTrack(name, props): the one call the rest of the site uses.
-  window.capTrack = function (name, props) {
+  // window.capTrack(name, props, opts): the one call the rest of the site uses.
+  // opts go to posthog.capture (e.g. sendBeacon when the page is closing).
+  window.capTrack = function (name, props, opts) {
     props = Object.assign({ site: SITE }, props || {});
     if (local) { try { console.debug("[track]", name, props); } catch (_) {} return; }
-    if (window.posthog && window.posthog.__loaded) window.posthog.capture(name, props);
+    if (window.posthog && window.posthog.__loaded) window.posthog.capture(name, props, opts);
     else queue.push([name, props]);
   };
   if (!POSTHOG_KEY || local) return;

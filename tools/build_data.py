@@ -94,6 +94,7 @@ con_by = {(t, norm(c["player"])): c for t, cs in contracts.items() for c in cs}
 #   add    : a player Basketball-Reference doesn't list (skipped, with a note, once it does)
 #   remove : a player no longer under contract (retired, option declined)
 #   dead   : a waived player's dead money this season (replaces his row; he leaves the roster)
+#   decline: a later team option was turned down: the contract ends after this season
 #   trade  : move a player, contract and all, from team to "to" (moot once Basketball-Reference has him there)
 _corr_path = os.path.join(SRC, "salary_corrections_2026-27.json")
 corrections_applied, corrections_moot = [], []
@@ -128,6 +129,12 @@ if os.path.exists(_corr_path):
                     else: c["years"][0] = e["amount"]
             else:
                 contracts.setdefault(t, []).append({"player": e["player"], "years": (list(e.get("years") or [e["amount"]]) + [0.0] * 6)[:6], "options": [None] * 6, "waived": True})
+        elif op == "decline":
+            if not cr: corrections_moot.append(f"{t} {e['player']}: not on the roster any more"); continue
+            if not any(cr[0]["years"][1:]): corrections_moot.append(f"{t} {e['player']}: Basketball-Reference has the option declined now"); continue
+            for c in cr:
+                c["years"] = [c["years"][0]] + [0.0] * (len(c["years"]) - 1)
+                c["options"] = [c["options"][0]] + [None] * (len(c["options"]) - 1)
         elif op == "trade":
             to = e["to"]
             if not (rp or cr):

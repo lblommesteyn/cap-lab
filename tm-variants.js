@@ -4,11 +4,30 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ---------------- shared state ---------------- */
-const EXAMPLE = { teams: ["ATL", "BKN"], send: { "ATL|Jalen Johnson": "BKN", "BKN|Terance Mann": "ATL", "BKN|Egor Dëmin": "ATL", "BKN|Danny Wolf": "ATL" }, picks: {} };
-let ST = JSON.parse(localStorage.getItem("tmv-state") || "null") || structuredClone(EXAMPLE);
-if (!ST.picks) ST.picks = {};     // draft picks: "2028-1-ATL" -> {from, to, prot}
+const EXAMPLE = { teams: ["ATL", "BKN"], send: { "ATL|Jalen Johnson": "BKN", "ATL|Asa Newell": "BKN", "BKN|Julius Randle": "ATL", "BKN|Danny Wolf": "ATL" }, picks: {} };
+/* A saved trade (or the example) can name a player who has since been traded or waived. Drop him
+   instead of crashing the page: returns the names left out, or null if the state is unusable. */
+function cleanState(st) {
+  if (!st || !Array.isArray(st.teams) || st.teams.length < 2 || st.teams.length > 4 || new Set(st.teams).size !== st.teams.length
+    || !st.teams.every((t) => Object.hasOwn(R, t)) || !st.send || typeof st.send !== "object") return null;
+  const gone = [];
+  for (const [key, to] of Object.entries(st.send)) {
+    const i = key.indexOf("|"), t = key.slice(0, i), n = key.slice(i + 1);
+    if (st.teams.includes(t) && st.teams.includes(to) && t !== to && R[t].some((p) => p.player === n)) continue;
+    delete st.send[key]; gone.push(n);
+  }
+  if (!st.picks || typeof st.picks !== "object") st.picks = {};     // draft picks: "2028-1-ATL" -> {from, to, prot}
+  const slots = window.PICKS && window.PICKS_ENG ? new Set(window.PICKS.picks.map((p) => window.PICKS_ENG.key(p))) : null;
+  for (const [pk, v] of Object.entries(st.picks))
+    if (!v || !st.teams.includes(v.from) || !st.teams.includes(v.to) || v.from === v.to || (slots && !slots.has(pk))) delete st.picks[pk];
+  return gone;
+}
+let SHARED_NOTE = "", ST = null, GONE = null;
+try { ST = JSON.parse(localStorage.getItem("tmv-state") || "null"); } catch (e) { ST = null; }
+if (ST) GONE = cleanState(ST);
+if (GONE && GONE.length) SHARED_NOTE = `No longer on that roster, so left out of your saved trade: ${GONE.join(", ")}.`;
+if (!GONE) { ST = structuredClone(EXAMPLE); cleanState(ST); }
 /* a shared link (#t=...) opens that exact trade */
-let SHARED_NOTE = "";
 function openShared() {
   const m = location.hash.match(/[#&]t=([^&]*)/);
   if (!m) return false;
@@ -460,7 +479,39 @@ const VIEWS = {
   d: [viewD, wireD, "Drag a player onto another team to send him there (on a phone, use the menu on each card)."],
 };
 let V = (location.hash.match(/v=([abcd])/) || [])[1] || "a";
-function changed() { normCash(); save(); SHARED_NOTE = ""; if (/[#&]t=/.test(location.hash)) history.replaceState(null, "", "#v=" + V); render(); }
+/* Log the trade someone built (event "trade_built"), once they pause for 4 seconds or leave, so it
+   is one event per finished idea and not one per click. The example and repeats are skipped. */
+let logTimer = null, logEdits = 0, lastLogged = "";
+function tradeText() {
+  return SHARE.sides(ST).map((s) => {
+    const got = [...s.sends.map((p) => p.player + (ST.teams.length > 2 ? ` to ${p.to}` : "")),
+      ...Object.entries(ST.picks).filter(([, v]) => v.from === s.team).map(([pk, v]) => { const [y, r, o] = pk.split("-"); return `${y} ${o} ${r === "1" ? "1st" : "2nd"}${ST.teams.length > 2 ? ` to ${v.to}` : ""}`; }),
+      ...(cashOf(s.team) ? [`${E.fmtM(cashOf(s.team).amt)} cash`] : [])];
+    return got.length ? `${s.team} sends ${got.join(", ")}` : "";
+  }).filter(Boolean).join("; ");
+}
+function queueLog() { logEdits++; clearTimeout(logTimer); logTimer = setTimeout(logTrade, 4000); }
+function logTrade(leaving) {
+  clearTimeout(logTimer); logTimer = null;
+  try {
+    if (!logEdits || !window.capTrack) return;
+    const senders = ST.teams.filter((t) => outOf(t).length || picksOut(t).length || cashOf(t));
+    if (!senders.length) return;
+    const code = SHARE.encode(ST), ex = structuredClone(EXAMPLE); cleanState(ex);
+    if (code === lastLogged || code === SHARE.encode(ex)) return;
+    const v = SHARE.verdict(ST);
+    capTrack("trade_built", {
+      trade: tradeText(), teams: [...ST.teams].sort().join(","), team_count: ST.teams.length,
+      players: Object.keys(ST.send), picks: Object.keys(ST.picks), two_way: senders.length > 1,
+      status: v.status || (v.legal ? "legal" : "illegal"), reasons: [...new Set((v.errors || []).map((f) => f.code))],
+      edits: logEdits, view: V, code,
+    }, leaving === true ? { transport: "sendBeacon", send_instantly: true } : undefined);
+    lastLogged = code; logEdits = 0;
+  } catch (e) { /* logging must never break the page */ }
+}
+addEventListener("pagehide", () => { if (logTimer) logTrade(true); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && logTimer) logTrade(true); });
+function changed() { normCash(); save(); SHARED_NOTE = ""; if (/[#&]t=/.test(location.hash)) history.replaceState(null, "", "#v=" + V); render(); queueLog(); }
 function render(keepFocus) {
   const root = $("#vroot"), A = analyze();
   const [view, wire, blurb] = VIEWS[V];
@@ -476,7 +527,7 @@ function render(keepFocus) {
   document.querySelectorAll("#vtabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === V));
 }
 document.querySelectorAll("#vtabs button").forEach((b) => (b.onclick = () => { V = b.dataset.v; window.capTrack && capTrack("variant_switch", { page: "trade_machine", variant: V }); history.replaceState(null, "", "#v=" + V); cOpen = null; render(); }));
-$("#vExample").onclick = () => { ST = structuredClone(EXAMPLE); changed(); };
+$("#vExample").onclick = () => { ST = structuredClone(EXAMPLE); cleanState(ST); changed(); };
 $("#vReset").onclick = () => { ST = { teams: ST.teams.slice(0, 2), send: {}, picks: {} }; changed(); };
 render();
 addEventListener("hashchange", () => { if (openShared()) { cOpen = null; render(); return; } const m = location.hash.match(/v=([abcd])/); if (m && m[1] !== V) { V = m[1]; cOpen = null; render(); } });

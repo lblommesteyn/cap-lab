@@ -472,6 +472,14 @@
    "url": "https://www.basketball-reference.com/players/p/peterdr01.html",
    "checked": "2026-12-16",
    "salary": 1689256
+  },
+  {
+   "team": "UTA",
+   "op": "decline",
+   "player": "Isaiah Collier",
+   "why": "Utah declined his 2027-28 rookie-scale option (reported Nov 2, 2026), so his deal ends after this season",
+   "url": "https://sports.yahoo.com/articles/isaiah-colliers-role-shifts-utah-154035172.html",
+   "checked": "2026-12-16"
   }
  ],
  "gaps_explained": {

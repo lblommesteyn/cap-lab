@@ -27,6 +27,7 @@ const C = JSON.parse(fs.readFileSync(path.join(root, "sources", "contracts_full_
     if (e.op === "remove") C[e.team] = rows.filter((c) => nm(c.player) !== nm(e.player));
     else if (e.op === "trade") { C[e.team] = rows.filter((c) => nm(c.player) !== nm(e.player)); (C[e.to] = C[e.to] || []).push(...hit); }
     else if (e.op === "add" && !hit.length) rows.push({ player: e.player, years: e.years || [e.salary] });
+    else if (e.op === "decline") hit.forEach((c) => (c.years = c.years.map((y, i) => (i ? 0 : y))));
     else if (e.years) hit.forEach((c) => (c.years = e.years.slice()));
   }
 }
