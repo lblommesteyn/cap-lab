@@ -2,8 +2,10 @@
 // 5 players each) are small enough to try every trade, check each with the engine and find the
 // true optimum. z3's answers and the optimality claims it reports must match it:
 //   fairest mode: no deal keeps every team's loss under `floor`, the deal found reaches `bound`,
-//                 and (gainProven) nothing within `bound` is better for the acquirer;
-//   best mode:    the deal found is the acquirer's best with every other team losing <= tau;
+//                 (movesProven) no deal within `bound` moves fewer players, and (gainProven) nothing
+//                 within `bound` with that few moves is better for the acquirer;
+//   best mode:    the deal found is the acquirer's best with every other team losing <= tau,
+//                 with the fewest players moving among those;
 //   "no deal":    only when no legal trade exists;
 //   protected and kept players never move; the target always does;
 //   a solver that times out never yields a "proven" claim.
@@ -160,8 +162,12 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
         check(`${tag}: deal reaches its bound`, f.deal.worstAll <= f.bound, `${f.deal.worstAll} > ${f.bound}`);
         if (f.proven) check(`${tag}: proven floor <= true optimum <= bound`, f.floor <= T && T <= f.bound, `floor ${f.floor}, true ${T}, bound ${f.bound}`);
         else check(`${tag}: z3 small enough to finish`, false, "unproven on a tiny league");
-        const bestGain = Math.max(...all.filter((x) => x.worstAll <= f.bound).map((x) => x.dv0));
-        if (f.gainProven) check(`${tag}: gain is the true best within the bound`, f.deal.dv[0] === bestGain, `z3 ${f.deal.dv[0]}, true ${bestGain}`);
+        // within the bound: the fewest players moving, then the acquirer's best gain with that many
+        const within = all.filter((x) => x.worstAll <= f.bound), fewest = Math.min(...within.map((x) => x.moves.length));
+        if (f.movesProven) check(`${tag}: fewest moves within the bound`, f.deal.moves.length === fewest, `z3 ${f.deal.moves.length}, true ${fewest}`);
+        else check(`${tag}: fewest moves proven on a tiny league`, false);
+        const bestGain = Math.max(...within.filter((x) => x.moves.length === fewest).map((x) => x.dv0));
+        if (f.gainProven) check(`${tag}: gain is the true best within the bound at the fewest moves`, f.deal.dv[0] === bestGain, `z3 ${f.deal.dv[0]}, true ${bestGain}`);
         else check(`${tag}: gain proven on a tiny league`, false);
       }
     }
@@ -178,6 +184,8 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
         check(`${tag}: best deal within tau`, b.deal.worst <= Math.round(tau * C));
         check(`${tag}: best proven`, b.proven);
         check(`${tag}: best gain is the true optimum`, b.deal.dv[0] === top, `z3 ${b.deal.dv[0]}, true ${top}`);
+        const fewest = Math.min(...ok.filter((x) => x.dv0 === top).map((x) => x.moves.length));
+        check(`${tag}: best: fewest moves at that gain`, b.movesProven && b.deal.moves.length === fewest, `z3 ${b.deal.moves.length} (${b.movesProven ? "proven" : "unproven"}), true ${fewest}`);
       }
     }
     checked++;

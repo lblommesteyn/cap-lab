@@ -20,16 +20,19 @@
    the deal builder never adds; roster limits, hard caps a deal triggers and the poison pill, which
    are warnings, not errors. Value: rest-of-season wins from Cap Lab APM + BPM (floored at 0).
 
-   Modes
-     fairest. Binary-search the smallest W such that no other team loses more
-               than W wins (each step is a plain feasibility check on one
-               incremental context), then maximise the acquirer's gain.
-     best   . Maximise the acquirer's gain subject to every other team losing
-               at most `tau` wins.
+   Modes (every step is a plain sat/unsat question on one incremental context; no z3 optimiser)
+     fairest. First ask for a near-even deal (every team within 0.1 wins) with 1, 2, 3, 4 players
+               moving: small move counts are quick questions either way. Otherwise binary-search the
+               smallest W such that no team loses more than W wins (each step tries a compact deal
+               first). Then, within 0.1 wins of the proven floor: the fewest players moving (k = 1, 2,
+               ... until one is sat), then the acquirer's best gain with that many moves.
+     best   . Maximise the acquirer's gain subject to every other team losing at most `tau` wins
+               (ask for anything better until unsat), then the fewest players moving at that gain.
    Every result is re-verified by engine.validateTrade before it is shown, and
    a search that hit a timeout is reported as "best found", never "optimal". */
 (function (root) {
   const C = 100; // values in centi-wins (integers)
+  const TOL = 10; // the fairness search's precision: 0.1 wins
 
   function buildDeal({ acq, targets, extraTeams = [], maxMoves = 8, protect = [], keep = [], stepTimeoutMs = 4000, ret = null }) {
     const E = root.ENG, R = root.ROSTERS, S = E.S;
@@ -137,12 +140,18 @@
     });
     L.push(`(define-fun moved () Int ${sum(P.map((p) => `(ite (= d${p.i} ${p.own}) 0 1)`))})`);
     L.push(`(assert (<= moved ${maxMoves}))`);
+    // Implied facts the solver can't see for itself (they speed up its proofs, never change the answer):
+    // wins and salary only change hands, so every team's wins changes add up to zero, and so does salary
+    L.push(`(assert (= ${sum(K.map((_, j) => "dv" + j))} 0)) ; wins only change hands (implied)`);
+    L.push(`(assert (= ${sum(K.map((_, j) => "in" + j))} ${sum(K.map((_, j) => "out" + j))})) ; salary only changes hands (implied)`);
     L.push(`(declare-const worst Int) (assert (>= worst 0))`);
     K.forEach((team, j) => { if (j) L.push(`(assert (>= worst (- dv${j}))) ; worst ≥ ${team}'s loss`); });
     // fairest mode bounds every team, the acquirer included
     L.push(`(declare-const worstAll Int) (assert (>= worstAll worst)) (assert (>= worstAll (- dv0)))`);
     const vars = P.map((p) => "d" + p.i).concat(K.map((_, j) => "dv" + j));
-    return { base: L.join("\n"), vars, K, P };
+    // "at most k players move" as a cardinality constraint, for the fewest-moves search
+    const atMost = (k) => `(assert ((_ at-most ${k}) ${P.map((p) => `(not (= d${p.i} ${p.own}))`).join(" ") || "false"}))`;
+    return { base: L.join("\n"), vars, K, P, atMost };
   }
 
   function parse(output, model) {
@@ -187,76 +196,122 @@
         await evalFn(`(assert (not (and ${model.P.map((p) => `(= d${p.i} ${r.moves.find((m) => m.p === p) ? model.K.indexOf(r.moves.find((m) => m.p === p).to) : p.own})`).join(" ")})))`);
       }
     };
+    const maxK = args.maxMoves ?? 8, minK = Math.min(maxK, Math.max(1, want.size));
+    const PROBE = Math.min(4, maxK - 1);                 // "few moves" probes go up to this many players
+    // a soft time budget for the optional steps (the binary search's last steps, the acquirer's gain,
+    // alternatives): past it they stop, and whatever they would have proved is reported as unproven
+    const t0 = Date.now(), budget = args.budgetMs ?? 12000, late = () => Date.now() - t0 > budget;
+    const longer = async (f) => {
+      await evalFn(`(set-option :timeout ${args.proveTimeoutMs ?? 15000})`);
+      try { return await f(); } finally { await evalFn(`(set-option :timeout ${args.stepTimeoutMs ?? 4000})`); }
+    };
+    // Proofs found so far: noDeal[k] = the largest bound under which "at most k players move" is unsat.
+    // An unsat at (k, b) also settles every smaller k and every smaller b, so it is never asked twice.
+    const noDeal = {};
+    const settled = (f, k, b) => (noDeal[f] || []).some((x, kk) => kk >= k && x >= b);
+    const proved = (f, k, b) => { const a = (noDeal[f] ||= []); a[k] = Math.max(a[k] ?? -1, b); };
+    const fewMoves = (k) => (k >= maxK ? "" : "\n" + model.atMost(k));
+    // Is there a deal under `bound` (a constraint on `field`, at most `b`) with at most k players moving,
+    // for k = from..to? Small k are quick questions either way (few players to choose from), so this
+    // finds compact deals fast. Returns the first sat, and whether every smaller k was proved unsat.
+    const ladder = async (field, b, from, to, label, extra = "") => {
+      let all = true;
+      for (let k = from; k <= to; k++) {
+        if (settled(field, k, b)) continue;
+        const r = await ask(`${extra}(assert (<= ${field} ${b}))${fewMoves(k)}`, `${label}${k < maxK ? `, with at most ${k} players moving` : ""}?`);
+        if (r.status === "sat") return { r, proven: all };
+        if (r.status === "unsat") proved(field, k, b);
+        else all = false;                               // a timeout proves nothing: try the next k
+      }
+      return { r: null, proven: all };
+    };
+    // Best for the acquirer: ask for anything strictly better until z3 proves there's nothing (unsat).
+    // Sat answers are usually quick and few; it stops unproven on a timeout or once the time budget is spent.
+    const maxGain = async (bound, cur, ub, label) => {
+      while (cur.dv[0] < ub) {
+        if (late()) return { deal: cur, proven: false };
+        const r = await ask(`${bound}\n(assert (> dv0 ${cur.dv[0]}))`, `${label}is any deal better for you than ${(cur.dv[0] / C).toFixed(2)} wins?`);
+        if (r.status === "sat") cur = r;
+        else return { deal: cur, proven: r.status === "unsat" };
+      }
+      return { deal: cur, proven: true };              // at the ceiling: nothing can be better
+    };
     let best = null, proven = true;
     if ((args.mode || "fairest") === "fairest") {
-      best = await ask("", "is any legal deal possible?");
-      if (best.status !== "sat") return { model, log, status: best.status, proven: best.status === "unsat" };
-      let lo = 0, hi = best.worstAll;
-      for (let step = 0; step < 16 && hi - lo > 10; step++) {         // ±0.1 wins; stops as soon as it closes
-        const mid = Math.floor((lo + hi) / 2);
-        const r = await ask(`(assert (<= worstAll ${mid}))`, `can every team lose ≤ ${(mid / C).toFixed(2)} wins?`);
+      const evenQ = (b) => `can every team lose ≤ ${(b / C).toFixed(2)} wins`;
+      // 1. A near-even deal (every team within 0.1 wins) with few moves usually exists and is quick to find.
+      let lo = 0, hi = Infinity, few = null;
+      const near = await ladder("worstAll", TOL, minK, PROBE, evenQ(TOL));
+      if (near.r) { best = near.r; hi = best.worstAll; few = near; }
+      else {
+        // 2. otherwise any deal at all: a compact one first, then the full question (unsat here proves none exists)
+        best = (await ladder("worstAll", 1e9, PROBE, PROBE, "is any legal deal possible")).r;
+        if (!best) {
+          // with nothing to show yet, this question gets the longer time limit
+          best = await longer(() => ask("", "is any legal deal possible?"));
+          if (best.status !== "sat") return { model, log, status: best.status, proven: best.status === "unsat" };
+        }
+        hi = best.worstAll;
+      }
+      // 3. binary search for the most even: each step tries a compact deal first, then the full question.
+      // Only an unsat (a proof) raises the floor `lo`; a timeout just steers the next question higher.
+      // Past the time budget it stops and says "best found" (unless the search had already closed).
+      for (let step = 0, soft = lo; step < 16 && hi - Math.max(lo, soft) > TOL && !late(); step++) {
+        const mid = Math.floor((Math.max(lo, soft) + hi) / 2);
+        const probe = await ladder("worstAll", mid, PROBE, PROBE, evenQ(mid));
+        let r = probe.r;
+        // a compact probe that timed out means the full question would too, most likely: go higher
+        if (!r && !probe.proven) { soft = mid + 1; continue; }
+        if (!r) r = await ask(`(assert (<= worstAll ${mid}))`, evenQ(mid) + "?");
         if (r.status === "sat") { best = r; hi = r.worstAll; }
-        else if (r.status === "unsat") lo = mid + 1;      // only a proof moves the lower bound
-        else { proven = false; break; }                   // a timeout proves nothing: stop here
+        else if (r.status === "unsat") { lo = mid + 1; proved("worstAll", maxK, mid); }
+        else soft = mid + 1;
       }
-      // "proven" only if every step was answered and the search closed: no deal has every team
-      // losing less than `lo` centi-wins, and this one reaches `hi`. The gap is at most 0.1 wins
-      // when proven; values are rounded to 0.01 wins for the solver.
-      if (hi - lo > 10) proven = false;
-      const polish = await ask(`(assert (<= worstAll ${hi}))\n(maximize dv0)\n(minimize moved)`, "polish: best for you at that fairness");
-      if (polish.status === "sat") best = polish;
-      // explicit check that nothing at this fairness is better for you (don't trust the optimiser's word)
-      const gainProven = await confirmBest(ask, best, `(assert (<= worstAll ${hi}))`, (b) => { best = b; }, evalFn, args);
-      const alts = await alternatives(ask, model, best, `(assert (<= worstAll ${hi + 50}))`, args.alts ?? 3);
-      return { model, log, status: "sat", proven, gainProven, deal: best, bound: hi, floor: lo, gap: hi - lo, alts, rejected };
-    }
-    const tau = Math.round((args.tau ?? 1) * C);
-    let r = await ask(`(assert (<= worst ${tau}))\n(maximize dv0)\n(minimize moved)`, `best for you with others losing ≤ ${(tau / C).toFixed(2)} wins`);
-    if (r.status === "sat") proven = await confirmBest(ask, r, `(assert (<= worst ${tau}))`, (b) => { r = b; }, evalFn, args);
-    if (r.status !== "sat") {
-      const f = await ask(`(assert (<= worst ${tau}))`, "fallback: any deal within that fairness");
-      if (f.status !== "sat") return { model, log, status: f.status, proven: f.status === "unsat" };
-      r = f; proven = false;
-    }
-    return { model, log, status: "sat", proven, deal: r };
-  }
-
-  /* Independent optimality check: ask for a deal strictly better for the acquirer (dv0) under the
-     same bound. unsat proves the incumbent optimal; sat means the optimiser stopped short, so take
-     the better deal and ask again (a few times); anything else is unproven. */
-  async function confirmBest(ask, incumbent, bound, adopt, evalFn, args = {}) {
-    // a proof of "nothing better" is usually the hardest query of a search and is asked once,
-    // so it gets a longer time limit than the search steps (default 15s vs 4s)
-    await evalFn(`(set-option :timeout ${args.proveTimeoutMs ?? 15000})`);
-    try {
-      let cur = incumbent;
-      for (let k = 0; k < 5; k++) {
-        const v = cur.dv[0];
-        const r = await ask(`${bound}\n(assert (> dv0 ${v}))`, `is any deal better for you than ${(v / C).toFixed(2)} wins?`);
-        if (r.status === "unsat") return true;
-        if (r.status !== "sat") return false;
-        cur = r; adopt(r);
+      // "proven" only if the search closed on proofs: no deal has every team losing less than `lo`
+      // centi-wins (every raise of `lo` was an unsat), and one reaches `hi`. Values are rounded to 0.01 wins.
+      if (hi - lo > TOL) proven = false;
+      // 4. The polish works within the search's own precision: any deal whose worst loss is within 0.1
+      // wins of the proven floor is "most even" as far as the search can promise. In that band it finds
+      // the fewest players moving, then the best deal for the acquirer with that many moves.
+      const bound = proven ? Math.max(hi, lo + TOL) : hi, B = `(assert (<= worstAll ${bound}))`;
+      if (!few || bound !== TOL || !few.proven) {
+        const f = await ladder("worstAll", bound, minK, best.moves.length - 1, evenQ(bound));
+        few = { r: f.r || best, proven: f.proven };
       }
-      return false;
-    } finally {
-      await evalFn(`(set-option :timeout ${args.stepTimeoutMs ?? 4000})`);
+      best = few.r;
+      const gain = await maxGain(`${B}${fewMoves(best.moves.length)}`, best, (model.K.length - 1) * bound, `with ${best.moves.length} moves, `);
+      best = gain.deal;
+      const alts = await alternatives(ask, model, best, [`(assert (<= worstAll ${bound + 50}))${fewMoves(best.moves.length + 1)}`, `(assert (<= worstAll ${bound + 50}))`], args.alts ?? 3, late);
+      return { model, log, status: "sat", proven, gainProven: few.proven && gain.proven, movesProven: few.proven, deal: best, bound, floor: lo, gap: bound - lo, alts, rejected };
     }
+    const tau = Math.round((args.tau ?? 1) * C), B = `(assert (<= worst ${tau}))`;
+    const r = await ask(B, `any deal with others losing ≤ ${(tau / C).toFixed(2)} wins?`);
+    if (r.status !== "sat") return { model, log, status: r.status, proven: r.status === "unsat" };
+    // every other team loses at most tau and wins only change hands: the acquirer gains at most (n-1)·tau
+    // (with no move limit the last "nothing better" proof is the hardest question: it gets the longer limit)
+    const gain = await longer(() => maxGain(B, r, (model.K.length - 1) * tau, ""));
+    // then the fewest players moving that still give the acquirer that much
+    const f = await ladder(`(- ${gain.deal.dv[0]} dv0)`, 0, minK, gain.deal.moves.length - 1, "as good for you", B + "\n");
+    return { model, log, status: "sat", proven: gain.proven, movesProven: f.proven, deal: f.r || gain.deal };
   }
-
-  /* verify with the engine; returns {legal, findings, sides, delta} */
 
   /* Different deals, not near-copies: each alternative keeps the most valuable
      non-target player of every earlier deal where he is, then asks z3 again
      within the same fairness (+0.5 wins of slack). */
-  async function alternatives(ask, model, first, bound, n) {
+  async function alternatives(ask, model, first, bounds, n, late = () => false) {
     const E = window.ENG, alts = [], blocked = [];
     let last = first;
-    for (let k = 0; k < n && last; k++) {
+    for (let k = 0; k < n && last && !late(); k++) {
       const key = last.moves.filter((m) => !m.p.target).sort((x, y) => E.valOf(y.p.ref) - E.valOf(x.p.ref))[0];
       if (!key) break;
       blocked.push(key.p);
-      const r = await ask(`${bound}\n${blocked.map((p) => `(assert (= d${p.i} ${p.own}))`).join("\n")}`,
-        `another deal without moving ${blocked.map((p) => p.player).join(", ")}?`);
+      // a compact deal first (at most one move more than the main one), any size if there's none
+      let r = null;
+      for (const bound of bounds) {
+        r = await ask(`${bound}\n${blocked.map((p) => `(assert (= d${p.i} ${p.own}))`).join("\n")}`,
+          `another deal without moving ${blocked.map((p) => p.player).join(", ")}?`);
+        if (r.status !== "unsat") break;                 // only "none that compact" is worth a second question
+      }
       if (r.status !== "sat") break;
       alts.push({ deal: r, without: blocked.map((p) => p.player) });
       last = r;

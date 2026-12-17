@@ -244,11 +244,12 @@ function renderBuilt(res, secs) {
     const x = v.delta[t];
     return `<div class="bcol"><div class="bcol-h">${t} <span class="dchip ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}">${fmtW(x)}</span>${E.rangeTag(E.winsRange(gets, sends))}</div><div class="bl">receives</div>${list(gets)}<div class="bl">sends</div>${list(sends)}</div>`;
   }).join("");
+  const bound = res.bound === undefined ? undefined : Math.min(res.bound, res.deal.worstAll);   // this deal's own worst loss
   const proof = res.proven
-    ? (res.bound === undefined ? `<span class="real ok">proven best</span> for you within your fairness limit`
-      : res.bound === 0 ? `<span class="real ok">perfectly even</span> no team loses any wins`
-      : res.floor === 0 ? `<span class="real ok">balanced</span> no team loses more than ${(res.bound / 100).toFixed(2)} wins`
-      : `<span class="real ok">proven fairest</span> no legal deal keeps every team's loss under ${(res.floor / 100).toFixed(2)} wins; this one costs at most ${(res.bound / 100).toFixed(2)}`)
+    ? (bound === undefined ? `<span class="real ok">proven best</span> for you within your fairness limit`
+      : bound === 0 ? `<span class="real ok">perfectly even</span> no team loses any wins`
+      : res.floor === 0 ? `<span class="real ok">balanced</span> no team loses more than ${(bound / 100).toFixed(2)} wins`
+      : `<span class="real ok">proven fairest</span> no legal deal keeps every team's loss under ${(res.floor / 100).toFixed(2)} wins; this one costs at most ${(bound / 100).toFixed(2)}`)
     : `<span class="real meh">best found in time</span> some solver steps timed out, so this isn't proven optimal`;
   return `<div class="built"><div class="built-h">${proof} · <span class="real ok">engine-verified legal</span> · ${secs}s</div><div class="bcols">${cols}</div></div>${smt}`;
 }
