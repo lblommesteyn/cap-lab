@@ -50,7 +50,9 @@ console.log("state after a trade");
   let threw = false;
   try { PL.withState(s1, () => { throw new Error("x"); }); } catch (e) { threw = true; }
   check("withState restores the globals when its function throws", threw && window.ROSTERS === R && window.ROSTERS.ATL.some((p) => p.player === "CJ McCollum"));
-  check("two months clamps to the month's end", PL.addMonths("2026-12-31", 2) === "2027-02-28" && PL.addMonths("2026-12-10", 2) === "2027-02-10");
+  check("two months: same day, or the 1st of the next month when that day doesn't exist (6(j)(4)(i))",
+    PL.addMonths("2026-12-31", 2) === "2027-03-01" && PL.addMonths("2026-12-10", 2) === "2027-02-10" &&
+    PL.addMonths("2026-12-03", 2) === "2027-02-03" && PL.addMonths("2026-11-30", 2) === "2027-01-30" && PL.addMonths("2027-07-31", 2) === "2027-10-01");
 }
 
 // ---- 2. hard caps carried forward; a later step illegal only because of an earlier one ----

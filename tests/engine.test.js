@@ -46,6 +46,16 @@ const dw = P("BOS", "Derrick White"), tm = P("BKN", "Terance Mann");
 check("Mann($15.5M) for White($30.3M) illegal for BKN", E.sideLegal("BKN", [tm.salary], dw.salary) === false);
 check("minOutgoingFor(White) = $21.252M (White $30.348M - $9.096M buffer)", E.minOutgoingFor(dw.salary) === dw.salary - E.TPE_BUFFER);
 check("…and that amount is actually enough", E.sideLegal("BKN", [E.minOutgoingFor(dw.salary)], dw.salary) === true);
+// the displayed tiers (S.tiers, also in the plan certificate) are exactly matchingCap: same allowance
+// at every breakpoint and either side of it ($8,846,000 and $35,384,000 with the $9,096,000 buffer)
+{
+  const T = E.S.tiers, byTier = (o) => { const t = T.find((x) => o <= x.ub); return Math.floor(o * t.pct) + t.flat; };
+  check("tier breakpoints $8,846,000 / $35,384,000, flat $9,096,000",
+    T[0].ub === 8846000 && T[1].ub === 35384000 && T[1].flat === E.TPE_BUFFER && T[0].ub === E.TPE_BUFFER - 250000 && T[1].ub === 4 * (E.TPE_BUFFER - 250000));
+  const pts = [0, 1, 5e6, 8845999, 8846000, 8846001, 9096000, 9100000, 2e7, 35199999, 35200000, 35383999, 35384000, 35384001, 35400000, 6e7];
+  const bad = pts.filter((o) => byTier(o) !== E.matchingCap(o));
+  check("S.tiers reproduce matchingCap at and around each breakpoint", bad.length === 0, bad.join(", "));
+}
 
 // 7. every 1-player legal package for a single target really is legal both ways
 const ones = E.enumerateAcquire("BKN", [jj], 4).trades.filter((t) => t.outgoing.length === 1);

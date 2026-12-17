@@ -82,11 +82,16 @@
       if (had) window.CAP_TODAY = saved.D; else delete window.CAP_TODAY;
     }
   }
-  /* yyyy-mm-dd plus n months, the day clamped to the month's end (Dec 31 + 2 = Feb 28) */
+  /* yyyy-mm-dd plus n months: the first day the player is outside "the two (2) month period
+     preceding the trade" (6(j)(4)(i); Nov 20 -> Jan 20 in the CBA's example). A day the month
+     doesn't have rolls to the 1st of the next month (Dec 31 + 2 = Mar 1: on Feb 28 the two months
+     before reach back to Dec 28), the same day Lean's addMonths (yyyymmdd, Feb 31) allows. */
   function addMonths(iso, n) {
     const [y, m, d] = iso.split("-").map(Number), mm = m - 1 + n, yy = y + Math.floor(mm / 12), mo = ((mm % 12) + 12) % 12;
     const last = new Date(Date.UTC(yy, mo + 1, 0)).getUTCDate();
-    return `${yy}-${pad(mo + 1)}-${pad(Math.min(d, last))}`;
+    if (d <= last) return `${yy}-${pad(mo + 1)}-${pad(d)}`;
+    const nx = new Date(Date.UTC(yy, mo + 1, 1));
+    return `${nx.getUTCFullYear()}-${pad(nx.getUTCMonth() + 1)}-01`;
   }
   const recOf = (st, team, name) => (Object.hasOwn(st.rosters, team) ? st.rosters[team] : []).find((p) => p.player === name) || null;
   const tradeTeams = (trade) => {

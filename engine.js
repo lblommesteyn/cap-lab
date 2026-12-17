@@ -8,10 +8,13 @@ const S = {
   cap: 164961000, tax: 200428000, apron1: 209015000, apron2: 221686000,
   floor: 148465000,
   mleNon: 15044000, mleTax: 6064000, mleRoom: 9366000, bae: 5477000,
-  // trade-matching tiers (2026-27 breakpoints, confirmed vs Fanspo rulebook)
+  // trade-matching tiers below the first apron, for display and the plan certificate only (matching
+  // itself uses matchingCap()). The breakpoints follow from 6(j)(1)(iv) and TPE_BUFFER ($9,096,000):
+  // 200% + $250K up to $8,846,000 (buffer - $250K), outgoing + $9,096,000 up to $35,384,000
+  // (4 x (buffer - $250K)), 125% + $250K above. Popular tables round these to $9.1M and $35.4M.
   tiers: [
-    { ub: 9100000,  pct: 2.00, flat: 250000 },
-    { ub: 35200000, pct: 1.00, flat: 9100000 },
+    { ub: 8846000,  pct: 2.00, flat: 250000 },
+    { ub: 35384000, pct: 1.00, flat: 9096000 },
     { ub: Infinity, pct: 1.25, flat: 250000 },
   ],
   maxPct: [0.25, 0.30, 0.35], // 0-6, 7-9, 10+ YOS
