@@ -358,15 +358,19 @@
           const roomLeft = node.preps < spare && depth < o.maxMoves - 1;
           const cands = [], dates = datesFor(node.st, team, tgt);
           for (const date of dates) {
+            // each enumeration below can take a second: let the page paint and take clicks between them
+            await pause();
             const st = atDate(node.st, date);
             acqCands(st, team, tgt, { ...o, protect }).forEach((c) => cands.push({ ...c, kind: "acq", why: { target: need[nx].target, player: tgt.player, from: tgt.team } }));
             // trades that make room are slower to search: the first two dates only
             if (!roomLeft || dates.indexOf(date) > 1) continue;
             if (isUnder && !node.under) {
+              await pause();
               const u = underCands(st, team, goal.line, goal.level, { ...o, protect });
               if (!u.already) u.forEach((c) => cands.push({ ...c, kind: "under", why: { line: goal.line, level: goal.level } }));
             }
             for (const lv of flexLevels(st, team, tgt)) {
+              await pause();
               const u = underCands(st, team, lv.line, lv.level, { ...o, perStep: Math.max(2, Math.ceil(o.perStep / 2)), protect });
               if (!u.already) u.forEach((c) => cands.push({ ...c, kind: "flex", why: { ...lv, forTarget: tgt.player } }));
             }

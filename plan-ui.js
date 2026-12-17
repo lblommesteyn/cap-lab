@@ -1,10 +1,33 @@
 /* Trade solver, "Plan" goal: a short sequence of trades toward a goal, each checked on the league
    the earlier trades leave behind (planner.js). Loaded after solver-variants.js and before goals.js,
    which registers viewPlan / wirePlan in GOAL_VIEWS. */
-let PLQ = Object.assign({ kind: "under", team: "DEN", targets: ["BOS|Derrick White", ""], line: "apron2", stay: true, maxMoves: 2, tol: 0.5, maxOut: 3 },
-  JSON.parse(localStorage.getItem("sv-plan") || "null") || {});
+/* The built-in example (shown until someone changes the form). The old one, DEN under the 2nd apron
+   then Derrick White, stopped finding a plan as DEN's payroll moved. Each example here is "get under
+   the 1st apron, then get a player", picked on the Dec 17 data because the plan it finds clears the
+   line with room to spare: DEN ends step 1 about $3M under the 1st apron and $8.5M under after the
+   Norman Powell trade, both steps legal; the others clear it by $2M or more. Daily data drift (trades,
+   signings) can still break one, so: the page shows the first example whose team is still over its
+   line and whose target is still on the team named, and if the search for an untouched example finds
+   no plan, it moves on to the next one and says so (runPlan). The last is a plain "get a player". */
+const PLAN_EXAMPLES = [
+  { kind: "under", team: "DEN", targets: ["CHI|Norman Powell", ""], line: "apron1" },
+  { kind: "under", team: "NYK", targets: ["OKC|Aday Mara", ""], line: "apron1" },
+  { kind: "under", team: "OKC", targets: ["POR|Robert Williams", ""], line: "apron1" },
+  { kind: "under", team: "GSW", targets: ["IND|Kelly Oubre Jr.", ""], line: "apron1" },
+  { kind: "get", team: "DEN", targets: ["CHI|Norman Powell", ""], line: "apron1" },
+].map((x) => ({ stay: true, maxMoves: 2, tol: 0.5, maxOut: 3, ...x }));
+const plExampleOk = (x) => {
+  if (!R[x.team] || !x.targets[0] || !P(x.targets[0])) return false;
+  if (x.kind !== "under") return true;
+  return (x.line === "tax" ? E.teamSalary(x.team) : E.apronSalary(x.team)) > E.LINES[x.line]();
+};
+const plExampleAt = (from) => { for (let i = from; i < PLAN_EXAMPLES.length; i++) if (plExampleOk(PLAN_EXAMPLES[i])) return i; return -1; };
+let plExample = plExampleAt(0);      // index of the example on the form, or -1 once the form is changed
+const PLAN_SAVED = JSON.parse(localStorage.getItem("sv-plan") || "null");
+let PLQ = PLAN_SAVED ? Object.assign(structuredClone(PLAN_EXAMPLES[0]), PLAN_SAVED) : structuredClone(PLAN_EXAMPLES[Math.max(0, plExample)]);
+if (PLAN_SAVED) plExample = -1;
 let PLR = null, plSel = 0, plFocus = null, plCancel = false;
-const savePLQ = () => localStorage.setItem("sv-plan", JSON.stringify(PLQ));
+const savePLQ = () => { plExample = -1; localStorage.setItem("sv-plan", JSON.stringify(PLQ)); };
 const PLAN_BLURB = "Plan. A short sequence of trades toward a goal, such as getting under an apron and then trading for a player. Each trade is checked on the league the earlier trades leave behind: payroll, aprons, hard caps it triggers, exceptions used and players who can't be combined yet.";
 const plKey = () => JSON.stringify([PLQ, [...KEEP], ALLOW_CORE, window.CAP_TODAY || ""]);
 const plTargets = () => (PLQ.kind === "two" ? PLQ.targets.slice(0, 2) : PLQ.targets.slice(0, 1)).filter(Boolean);
@@ -39,7 +62,8 @@ function viewPlan() {
   if (PLR.running) return q + `<div class="sv-empty pl-prog">Searching ${PLQ.team}'s plans…</div>`;
   if (PLR.error) return q + `<div class="sv-empty">${esc(PLR.error)}</div>`;
   const res = PLR.res, stale = !PLR.shared && PLR.key !== plKey();
-  const note = stale ? `<p class="note">Your settings changed since this search. Press Find a plan to search again.</p>` : "";
+  const note = (stale ? `<p class="note">Your settings changed since this search. Press Find a plan to search again.</p>` : "")
+    + (PLR.skipped && !stale ? `<p class="note">The example (${esc(PLR.skipped)}) found no plan on today's league, so this is the next example.</p>` : "");
   const bounded = `<p class="caveat"><b>A bounded search, not a proof.</b> Up to ${res.bounds.maxMoves} trades, the ${res.bounds.perStep} cheapest options at each step and the ${res.bounds.beam} cheapest partial plans at each depth, so a cheaper plan can exist. Ranked by wins ${PLQ.team} gives up this season, trade by trade (a gain in one trade doesn't offset a loss in another), plus half a win for each trade beyond one per player. A trade that makes room is kept only when the next trade is illegal without it. Every plan shown was replayed from ${PLR.shared ? "today's" : "the starting"} league, each trade checked on the league the trades before it leave.</p>`;
   if (res.closed) return q + `<div class="sv-empty">The trade deadline (Feb 11) has passed, so there is nothing to plan until the season ends.</div>`;
   if (!res.plans.length) return q + note + `<div class="sv-empty"><b>No plan found within these limits.</b> Try 3 trades, sending more players, or letting partners give up more. ${res.stats.complete ? "" : `Checked ${res.stats.checked.toLocaleString()} trades.`}</div>` + bounded;
@@ -110,6 +134,50 @@ function stepCard(plan, i, code) {
     ${first ? "" : `<p class="note">Checked on the league after step${i > 1 ? "s 1 to " + i : " 1"}. The Trade Machine checks today's league, so later steps open as a plan link instead.</p>`}</div>`;
 }
 
+/* The search runs in plan-worker.js so the page stays responsive and Cancel stops it at once (the
+   worker is terminated). The worker sends back each plan's steps; they are replayed here with
+   PLAN.verifyPlan on the page's own snapshot of the same data and date, as search() does itself.
+   Where a worker can't start, the search runs on the page, yielding between its engine calls. */
+let plWorker = null, plWorkerBroken = false, plJob = null, plSeq = 0;
+function plWorkerGet() {
+  if (plWorker) return plWorker;
+  const w = new Worker("plan-worker.js?v=" + (window.APP_V || "1"));
+  w.onmessage = (e) => {
+    const m = e.data, j = plJob;
+    if (!j || m.id !== j.id) return;
+    if (m.type === "progress") j.onProgress({ checked: m.checked });
+    else if (m.type === "done") j.resolve(m.res);
+    else if (m.type === "error") j.reject(new Error(m.message));
+  };
+  // the script itself failed to load (importScripts or workers unsupported): run on the page instead
+  w.onerror = (e) => { e.preventDefault && e.preventDefault(); plWorkerBroken = true; plWorker = null; w.terminate(); if (plJob) plJob.reject(new Error("worker-unavailable")); };
+  return (plWorker = w);
+}
+function plViaWorker(goal, opts, today, onProgress) {
+  return new Promise((resolve, reject) => {
+    const id = ++plSeq, done = (f) => (x) => { if (plJob && plJob.id === id) plJob = null; f(x); };
+    plJob = { id, onProgress, resolve: done(resolve), reject: done(reject) };
+    let w;
+    try { w = plWorkerGet(); } catch (e) { plWorkerBroken = true; plJob.reject(new Error("worker-unavailable")); return; }
+    w.postMessage({ type: "run", id, goal, opts, today });
+  });
+}
+function plStop() {
+  plCancel = true;
+  if (plJob) { if (plWorker) { plWorker.terminate(); plWorker = null; } plJob.reject(new Error("cancelled")); }
+}
+async function plSearch(goal, opts, onProgress) {
+  const today = window.CAP_TODAY || E.today(), start = PLAN.snapshot(today);
+  if (!plWorkerBroken && typeof Worker !== "undefined") {
+    try {
+      const w = await plViaWorker(goal, opts, today, onProgress), plans = [];
+      for (const p of w.plans) { const ver = PLAN.verifyPlan(p, start); if (ver.ok) { p.verified = ver; plans.push(p); } }
+      return { ...w, plans, start };
+    } catch (e) { if (e.message !== "worker-unavailable") throw e; }
+  }
+  return PLAN.search(goal, { ...opts, start, onProgress,
+    pause: () => new Promise((r, j) => setTimeout(() => (plCancel ? j(new Error("cancelled")) : r()), 0)) });
+}
 async function runPlan() {
   const key = plKey();
   PLR = { running: true, key };
@@ -117,11 +185,20 @@ async function runPlan() {
   render();
   const t0 = performance.now();
   try {
-    const res = await PLAN.search(plGoal(), {
-      maxMoves: +PLQ.maxMoves, tol: +PLQ.tol, maxOut: +PLQ.maxOut, keep: [...KEEP], allowCore: ALLOW_CORE,
-      pause: () => new Promise((r, j) => setTimeout(() => (plCancel ? j(new Error("cancelled")) : r()), 0)),
-      onProgress: (st) => { const el = document.querySelector(".pl-prog"); if (el) el.textContent = `Searching ${PLQ.team}'s plans… ${st.checked.toLocaleString()} trades checked`; },
-    });
+    const res = await plSearch(plGoal(), { maxMoves: +PLQ.maxMoves, tol: +PLQ.tol, maxOut: +PLQ.maxOut, keep: [...KEEP], allowCore: ALLOW_CORE },
+      (st) => { const el = document.querySelector(".pl-prog"); if (el) el.textContent = `Searching ${PLQ.team}'s plans… ${st.checked.toLocaleString()} trades checked`; });
+    // an untouched example that finds nothing on today's data: show the next one that does
+    if (!res.plans.length && !res.closed && plExample >= 0 && GOAL === "plan") {
+      const next = plExampleAt(plExample + 1);
+      if (next >= 0) {
+        const was = `${PLQ.team}: ${PLQ.kind === "under" ? "get under " + E.LINE_LABEL[PLQ.line] + ", then get " : "get "}${plTargets().map((k) => k.split("|")[1]).join(" and ")}`;
+        plExample = next; PLQ = structuredClone(PLAN_EXAMPLES[next]);
+        await runPlan();
+        if (PLR && PLR.res) PLR.skipped = was;
+        if (GOAL === "plan") render();
+        return;
+      }
+    }
     PLR = { key, res };
     window.capTrack && capTrack("plan_search", { team: PLQ.team, kind: PLQ.kind, plans: res.plans.length, moves: res.plans[0] ? res.plans[0].steps.length : 0, ms: Math.round(performance.now() - t0) });
   } catch (e) {
@@ -150,7 +227,7 @@ function wirePlan(root) {
     window.FUZZ.keys(q, () => drop, (b) => b.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
   });
   const go = $(".pl-go", root); if (go) go.onclick = runPlan;
-  const stop = $(".pl-stop", root); if (stop) stop.onclick = () => { plCancel = true; stop.disabled = true; };
+  const stop = $(".pl-stop", root); if (stop) stop.onclick = () => { stop.disabled = true; plStop(); };
   root.querySelectorAll(".pl-tabs [data-plan]").forEach((b) => (b.onclick = () => { plSel = +b.dataset.plan; plFocus = null; render(); }));
   const plan = PLR && PLR.res && PLR.res.plans[Math.min(plSel, PLR.res.plans.length - 1)];
   const cert = $(".pl-cert", root);
@@ -185,6 +262,7 @@ function openSharedPlan() {
   const plan = PLAN.decode(m[1]);
   if (!plan) { PLR = { error: "This plan link can't be read." }; return; }
   const start = PLAN.snapshot(), ver = PLAN.verifyPlan(plan, start);
+  plExample = -1;
   Object.assign(PLQ, { team: plan.team, kind: plan.goal.kind, line: plan.goal.line || PLQ.line, stay: plan.goal.stay, targets: [...plan.goal.targets, "", ""].slice(0, 2) });
   if (!ver.ok) { PLR = { error: `This plan no longer works on today's league (${ver.error}). Rosters or payrolls have changed since it was shared.` }; return; }
   plan.verified = ver;
