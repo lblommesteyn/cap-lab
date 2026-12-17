@@ -59,6 +59,10 @@ Future work: the planner chains trades within this season only (up to the Feb 11
 `python3 tools/build_data.py` regenerates `data.js` and prints a match report, including a per-team table of
 rebuilt Team Salary vs the Spotrac snapshot and any off-season signing that looks like a hard-cap trigger
 (non-taxpayer MLE or bi-annual amount) for a team not in the hard-cap list.
+It also lists every rostered player with 150+ minutes this season (or 500+ last season) whose value shows as
+0.0W or -- and why (below replacement, few minutes, injured with no minutes yet), and stops before writing `data.js`
+when it looks like a matching bug: BPM minutes with no APM row (an NBA id miss), an APM id with possessions that no
+rostered player carries, or no BPM row while his team has an unclaimed row with his surname.
 
 Team Salary = every contract row this season (Basketball-Reference leaves out two-way deals) + dead money: italic
 (waived/stretched) rows, players listed on two teams (counted on the team that waived him), and `dead_money`

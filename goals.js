@@ -92,7 +92,7 @@ function offerCard(team, outs, g, mode) {
         ${t.taxSaved > 1e5 ? `<div><label>tax saved</label><b class="g">${E.fmtM(t.taxSaved)}</b></div>` : ""}
       </div>${futureNote(outs, t.incoming)}
       ${flagsFor([{ team: t.partner, players: t.incoming, gets: outs }])}<div class="shr-inline">${SHARE.button(sellSt(team, outs, t), "goal-" + mode)}</div></div>`;
-  return `<div class="ocard"><div class="oc-h"><b>${best.partner}</b>${realTag(best.fairness)}<small>${E.fmtM(E.teamSalary(best.partner))} payroll · ${E.TIER_LABEL[E.tierOfTeam(best.partner)]}</small></div>
+  return `<div class="ocard"><div class="oc-h"><b>${best.partner}</b>${realTag(best.fairness, [...outs, ...best.incoming])}<small>${E.fmtM(E.teamSalary(best.partner))} payroll · ${E.TIER_LABEL[E.tierOfTeam(best.partner)]}</small></div>
     ${line(best)}${more.length ? (open ? more.map((t) => line(t)).join("") : "") + `<button class="more" data-gopen="${best.partner}">${open ? "fewer" : `${more.length} more ${best.partner} offer${more.length > 1 ? "s" : ""}`}</button>` : ""}</div>`;
 }
 
