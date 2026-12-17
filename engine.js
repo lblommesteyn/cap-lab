@@ -284,6 +284,15 @@ function rangeTag(r) {
   return `<small class="vrg" title="Middle 80% of 2,000 simulated seasons: each player's remaining games are drawn from his share of games played and known injuries. It covers games missed only, not how well each player plays.">injuries: ${s(r.lo)} to ${s(r.hi)}W</small>`;
 }
 
+/* Players in a deal with no value at all (no minutes this season: injured or not yet debuted). The
+   wins math counts them as 0, so a deal with one is not "even" in any real sense: say so. */
+function unratedTag(ps) {
+  const u = (ps || []).filter((p) => p && typeof p.v !== "number");
+  if (!u.length) return "";
+  const names = u.map((p) => String(p.player).replace(/[&<>"]/g, "")).join(", ");
+  return `<small class="vrg" title="${names}: no minutes this season, so no value yet. The wins figures count ${u.length > 1 ? "them" : "him"} as 0, which is unknown, not zero.">no value yet: ${names}</small>`;
+}
+
 /* How a side's salary matching is done (CBA Art. VII 6(j)). Each incoming player who needs
    matching is acquired with ONE traded player exception. An exception is built from one
    outgoing player (6(j)(1)(i)) or from several combined, i.e. aggregated (6(j)(1)(ii),(iv)).
@@ -1132,6 +1141,6 @@ function enumerateUnder(team, line, opts = {}) {
 
 window.ENG = { tpeLine, tierOfTeam, tradeSalaryIn, fuzzNote, payrollBand, apronBand, incentivesUnknown, fuzzy, tierFor, tierRange, atPayrollEnd, robustVerdict, shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
   validateTrade, findAcquisition, tpesFor, hasTpeData, cashSoFar, stricter, lineVal, REG_SEASON_OPEN, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
-  sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, winsRange, rangeTag, matchingCap, headshot, initials, combosUpTo,
+  sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, winsRange, rangeTag, unratedTag, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
   keepReason, isCore, yearsLeft, owedTotal, contractNote, RET_KEYS, retActive, retOk, retTotalOk, retDealOk };

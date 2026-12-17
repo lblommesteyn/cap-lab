@@ -335,7 +335,7 @@ function viewA(A) {
       <div class="la-stats">
         <div><label>Payroll${fzTag(x)}</label><b>${E.fmtM(x.before)} → ${E.fmtM(x.after)}</b></div>
         <div><label>Tier after</label>${tierTag(x.tier, x)}</div>
-        <div><label>Wins</label>${dW(x.dW)}${E.rangeTag(x.rg)}</div>
+        <div><label>Wins</label>${dW(x.dW)}${E.rangeTag(x.rg)}${E.unratedTag([...x.inc, ...x.out])}</div>
       </div>
       <div class="la-room"><div class="la-room-t"><span>Incoming ${E.fmtM(x.inTot)}</span><span>limit ${E.fmtM(x.room)}</span></div>
         <div class="meter"><i class="${x.inTot > x.room ? "over" : ""}" style="width:${pct}%"></i></div></div>
@@ -363,7 +363,7 @@ function viewB(A) {
   }).join("");
   const panel = ST.teams.map((t) => {
     const x = A.team[t];
-    return `<div class="bp-team"><div class="bp-h"><b>${t}</b>${dW(x.dW)}${E.rangeTag(x.rg)}<span class="bp-sal">${E.fmtM(x.before)} → ${E.fmtM(x.after)}${fzTag(x)}</span></div>
+    return `<div class="bp-team"><div class="bp-h"><b>${t}</b>${dW(x.dW)}${E.rangeTag(x.rg)}${E.unratedTag([...x.inc, ...x.out])}<span class="bp-sal">${E.fmtM(x.before)} → ${E.fmtM(x.after)}${fzTag(x)}</span></div>
       ${!A.active ? "" : x.ok ? `<div class="bp-ok">✓ Legal · can take in up to ${E.fmtM(x.room)}</div>` : x.errs.map((e) => `<div class="bp-bad">✕ ${esc(shortMsg(e))}</div>`).join("") + fixList(x.fixes)}${A.active ? noteList(x) : ""}</div>`;
   }).join("");
   return `<div class="bwrap"><div class="bmain">
@@ -416,7 +416,7 @@ function viewC(A) {
     const sent = new Set(x.out.map((p) => p.player));
     const pick = cOpen === t ? `<div class="cpick">${sortRoster(t).filter((p) => !sent.has(p.player)).map((p) => `<button data-tog="${esc(k(t, p.player))}" ${restr(t, p.player)?.kind === "ban" ? "class=dim" : ""}>${av(p, 22)}<span>${esc(p.player)}</span><small>${E.fmtM(p.salary)} · ${pW(p)}</small>${rbadge(t, p.player)}</button>`).join("")}</div>` : "";
     return `<section class="crow ${A.active ? (x.ok ? "ok" : "bad") : ""}">
-      <div class="crow-h">${teamSel(i, t)}<span class="c-num">${E.fmtM(x.before)} <span>→</span> <b>${E.fmtM(x.after)}</b>${fzTag(x)}</span>${tierTag(x.tier, x)}${dW(x.dW)}${E.rangeTag(x.rg)}
+      <div class="crow-h">${teamSel(i, t)}<span class="c-num">${E.fmtM(x.before)} <span>→</span> <b>${E.fmtM(x.after)}</b>${fzTag(x)}</span>${tierTag(x.tier, x)}${dW(x.dW)}${E.rangeTag(x.rg)}${E.unratedTag([...x.inc, ...x.out])}
         ${hc ? `<span class="c-hc">hard-capped</span>` : ""}<span class="sp"></span>${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>
       ${pickStrip(t)}${gauge}
       <div class="cchips">${x.out.map((p) => chip(p, "out")).join("")}${x.inc.map((p) => chip(p, "in")).join("")}
@@ -442,7 +442,7 @@ function viewD(A) {
     const incoming = x.inc.map((p) => `<div class="dcard in" draggable="true" data-drag="${esc(k(p.team, p.player))}">${av(p, 30)}<div class="dc-t"><b>${esc(p.player)}</b><small>${E.fmtM(p.salary)} · from ${p.team}</small></div></div>`).join("");
     return `<section class="dcol ${A.active ? (x.ok ? "ok" : "bad") : ""}" data-drop="${t}">
       <div class="dcol-h">${teamSel(i, t)}${ST.teams.length > 2 ? `<button class="x" data-rmteam="${t}">×</button>` : ""}</div>${pickStrip(t)}
-      <div class="dcol-s"><span>${E.fmtM(x.after)}${fzTag(x)}</span>${tierTag(x.tier, x)}${dW(x.dW)}${E.rangeTag(x.rg)}</div>
+      <div class="dcol-s"><span>${E.fmtM(x.after)}${fzTag(x)}</span>${tierTag(x.tier, x)}${dW(x.dW)}${E.rangeTag(x.rg)}${E.unratedTag([...x.inc, ...x.out])}</div>
       <div class="dzone">${incoming || `<div class="dz-empty">Drop players here to send them to ${t}</div>`}</div>
       ${picksBlock(t, x)}
       <div class="dverd">${!A.active ? "" : x.ok ? `✓ legal · room ${E.fmtM(Math.max(0, x.room - x.inTot))}` : x.errs.map((e) => "✕ " + esc(shortMsg(e))).join("<br>") + fixList(x.fixes)}</div>

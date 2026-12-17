@@ -27,6 +27,7 @@ OUT = os.path.join(HERE, "..", "data.js")
 def norm(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
     s = re.sub(r"[^a-z0-9 ]", " ", s.lower())
+    s = re.sub(r"\b([a-z]) (?=[a-z]\b)", r"\1", s)        # initials: "A.J. Green" and "AJ Green" are one name
     s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
@@ -42,6 +43,15 @@ by_team_name, by_name = {}, {}
 for p in dun["players"]:
     by_team_name[(p["team"], norm(p["name"]))] = p
     by_name.setdefault(norm(p["name"]), []).append(p)
+
+
+def id_by_short_name(t, n):
+    """NBA id entry on team t with the same surname whose first name is a short form of the other's
+    ("Ron Holland" / "Ronald Holland II"); only when exactly one fits."""
+    f, l = n.split()[0], n.split()[-1]
+    c = [p for p in dun["players"] if p["team"] == t and norm(p["name"]).split()[-1] == l
+         and (norm(p["name"]).split()[0].startswith(f) or f.startswith(norm(p["name"]).split()[0]))]
+    return c[0] if len(c) == 1 else None
 
 # player value: Cap Lab APM (ridge, from play-by-play) averaged with BPM, turned into
 # rest-of-season wins with Basketball-Reference's VORP conversion:
@@ -205,7 +215,7 @@ for t, ps in ros.items():
     for p in ps:
         n = norm(p["player"])
         if (t, n) in dead: continue          # dead money, not a tradable player
-        d = by_team_name.get((t, n)) or (by_name.get(n, [None])[0] if len(by_name.get(n, [])) == 1 else None)
+        d = by_team_name.get((t, n)) or (by_name.get(n, [None])[0] if len(by_name.get(n, [])) == 1 else None) or id_by_short_name(t, n)
         rec = {"player": p["player"], "salary": vet_min.get((t, n), p["salary"] - split_amt.get((t, n), 0))}
         pid = (d and d.get("pid")) or ids.get(n)
         if pid: rec["id"] = int(pid)
@@ -445,6 +455,56 @@ for x in (cash_src or {}).get("trades", []):
     cash.setdefault(x["from"], {"sent": 0, "received": 0})["sent"] += x["amount"]
     cash.setdefault(x["to"], {"sent": 0, "received": 0})["received"] += x["amount"]
 
+# ---- value check: rostered players with real minutes whose value shows as 0.0W or "--" -----------
+# The site floors value at 0 (engine.js valOf) and shows "--" when there is none. Both are fine for a
+# player who hasn't played (injured) or plays at replacement level, but a name or id that fails to match
+# between the roster, the BPM table and the APM ids looks exactly the same. Those stop the build.
+VALUE_MIN_MP = 150          # this season's minutes (BPM table) that count as meaningful
+VALUE_MIN_MP_LAST = 500     # or last season's (2025-26 NBA stats: games x minutes per game)
+_last_mp = {}
+for r in rows[1:]:
+    try: _last_mp[norm(r[ni])] = int(r[rows[0].index("GP")]) * float(r[rows[0].index("MIN")].replace(",", "."))
+    except (ValueError, IndexError): pass
+_ros_names = {norm(p["player"]) for ps in teams.values() for p in ps}
+_apm_ids = {p["id"] for ps in teams.values() for p in ps if "id" in p}
+value_gaps, value_bugs = [], []
+for t, ps in teams.items():
+    for p in ps:
+        n = norm(p["player"])
+        b = bpm_n.get(n) if n in bpm_n and bpm_n[n]["team"].endswith("TM") else (bpm_tn.get((t, n)) or bpm_n.get(n))
+        mp, mp_last = (b["mp"] if b else 0), _last_mp.get(n, 0)
+        a = apm_by_id.get(str(p.get("id"))) if p.get("id") else None
+        tag = f"{t} {p['player']}"
+        # matching bugs, whatever his value: BPM minutes but no APM (an id mismatch leaves APM at 0)
+        if b and mp >= 250 and not a:
+            value_bugs.append(f"{tag}: {mp:.0f} BPM minutes but no APM row ({'no NBA id' if 'id' not in p else 'id ' + str(p['id'])})")
+        if isinstance(p.get("v"), (int, float)):
+            if p["v"] >= 0.05 or (mp < VALUE_MIN_MP and mp_last < VALUE_MIN_MP_LAST): continue
+            mpg = b["mp"] / b["g"]
+            why = ("out for the season" if p.get("gl") == 0
+                   else f"below replacement (rating {p['r']:+.2f} <= {REPL}: BPM {p['bpm']:+.1f} over {mp:.0f} min, APM {p['apm'] if 'apm' in p else 'none'})" if p["r"] <= REPL
+                   else f"few minutes ({mpg:.1f} a game on {b['team']}, rating {p['r']:+.2f})" if mpg < 12
+                   else f"near replacement (rating {p['r']:+.2f}: BPM {p['bpm']:+.1f} over {mp:.0f} min, APM {p['apm'] if 'apm' in p else 'none'})")
+            value_gaps.append(f"{tag} {p['v']:+.2f}W: {why}")
+            continue
+        if mp < VALUE_MIN_MP and mp_last < VALUE_MIN_MP_LAST: continue
+        # no value: no BPM row matched. A bug if he did play (APM) or a same-surname row on his team is unclaimed.
+        near = [r["name"] for r in val["bpm"] if r["team"] == t and norm(r["name"]) not in _ros_names
+                and norm(r["name"]).split()[-1] == n.split()[-1]]
+        if a and a.get("poss", 0) > 0: value_bugs.append(f"{tag}: APM has {a['poss']} possessions but no BPM row matched the name")
+        elif near: value_bugs.append(f"{tag}: no BPM row, but {t} has an unmatched row for {', '.join(near)}")
+        else:
+            e = inj_by.get((t, n))
+            value_gaps.append(f"{tag} --: no 2026-27 minutes ({mp_last:.0f} last season); " +
+                              (f"injured, out {'for the season' if e['out_until'] == 'season' else 'until ' + e['out_until']}" if e else "no injury listed"))
+# an APM id with real possessions that no rostered player carries: a roster name the id lookup missed
+_apm_names = {p["pid"]: p["name"] for p in dun["players"]}
+for k, a in apm_by_id.items():
+    if a.get("poss", 0) < 300 or int(k) in _apm_ids: continue
+    nm = _apm_names.get(int(k)) or next((nn for nn, i in ids.items() if i == int(k)), None)
+    if nm and norm(nm) in listed and not any((t, norm(nm)) in dead for t in listed[norm(nm)]):
+        value_bugs.append(f"{nm}: APM id {k} ({a['poss']} possessions) matches no rostered player's id")
+
 js = "// Auto-generated by tools/build_data.py. Do not edit by hand.\n"
 js += "window.ROSTERS=%s;\n" % json.dumps(teams, separators=(",", ":"))
 js += "window.ADJ=%s;\n" % json.dumps(adj_built, separators=(",", ":"))
@@ -534,6 +594,9 @@ def future_block():
             "dead": fdead, "mpg": mpg, "left": left, "avgSalary": round(avg)}
 FUTURE = future_block()
 js += "window.FUTURE=%s;\n" % json.dumps(FUTURE, separators=(",", ":"))
+if value_bugs:   # before data.js is written, so the daily refresh deploys nothing
+    sys.exit(f"ERROR: value looks mis-matched for {len(value_bugs)} player(s) (fix the name in sources/nba_ids.json or the roster):\n  "
+             + "\n  ".join(value_bugs))
 open(OUT, "w").write(js)
 
 nplayers = sum(len(v) for v in teams.values())
@@ -550,6 +613,8 @@ print(f"traded player exceptions {sum(len(v) for v in tpe.values())} on {len(tpe
       + f" | cash in trades: {len(cash)} teams" + ("" if cash_src else " (NO FILE)"))
 if unmatched: print("UNMATCHED restrictions (not on a roster here):", "; ".join(unmatched))
 if no_value: print(f"no value, no 2026-27 minutes ({len(no_value)}):", "; ".join(no_value[:25]), "..." if len(no_value) > 25 else "")
+print(f"value 0.0W or -- with {VALUE_MIN_MP}+ minutes this season or {VALUE_MIN_MP_LAST}+ last ({len(value_gaps)}; matching checked, these are real):")
+for g in value_gaps: print("  " + g)
 refs = {}
 for r in adj_src.get("reference_totals", []):
     refs.setdefault(r["team"], {})["fanspo" if "fanspo" in r["source"] else "spotrac_live"] = r
