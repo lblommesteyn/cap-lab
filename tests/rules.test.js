@@ -3,7 +3,9 @@
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 global.window = { CAP_TODAY: "2026-12-08" };
 const root = path.join(__dirname, "..");
-for (const f of ["data.js", "engine.js", "smt.js"]) eval(fs.readFileSync(path.join(root, f), "utf8"));
+// Scenario tests on frozen data (tests/fixtures/data-20261211.js): their trades name real players and
+// depend on teams' payrolls, so the daily data (trades, signings) would otherwise break them.
+for (const f of ["tests/fixtures/data-20261211.js", "engine.js", "smt.js"]) eval(fs.readFileSync(path.join(root, f), "utf8"));
 const E = window.ENG, R = window.ROSTERS, S = E.S, RULES = window.RULES, SMT = window.SMT;
 
 let pass = 0, fail = 0;

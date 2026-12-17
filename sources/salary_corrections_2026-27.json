@@ -72,6 +72,15 @@
   },
   {
    "team": "CHI",
+   "op": "dead",
+   "player": "Orlando Robinson",
+   "why": "Waived Nov 23 before his guarantee date: only days on the roster count (Nov 13 through clearing waivers Nov 25, 13 of 174 days of a 4-year minimum; years of service unverified)",
+   "url": "https://www.basketball-reference.com/leagues/NBA_2027_transactions.html",
+   "checked": "2026-12-16",
+   "amount": 196165
+  },
+  {
+   "team": "CHI",
    "op": "set",
    "player": "Nic Claxton",
    "why": "Cap hit includes a $173,011 likely incentive",
@@ -416,6 +425,53 @@
    "why": "Waived Oct 16, 2026 on a non-guaranteed contract before the season: no dead money (Fanspo shows none)",
    "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-10-16/shams-hornets-waive-pat-connaughton",
    "checked": "2026-12-09"
+  },
+  {
+   "team": "NOP",
+   "op": "trade",
+   "to": "BKN",
+   "player": "Trey Murphy III",
+   "why": "Dec 11 trade: NOP sends Murphy and Poole to BKN for Porter Jr., Mann and picks (Basketball-Reference contract pages lag; transactions page has it)",
+   "url": "https://www.espn.com/nba/story/_/id/50433531/nba-trade-tracker-deal-details-2026-27-season",
+   "checked": "2026-12-16"
+  },
+  {
+   "team": "NOP",
+   "op": "trade",
+   "to": "BKN",
+   "player": "Jordan Poole",
+   "why": "Dec 11 trade: NOP sends Murphy and Poole to BKN for Porter Jr., Mann and picks (Basketball-Reference contract pages lag; transactions page has it)",
+   "url": "https://www.espn.com/nba/story/_/id/50433531/nba-trade-tracker-deal-details-2026-27-season",
+   "checked": "2026-12-16"
+  },
+  {
+   "team": "BKN",
+   "op": "trade",
+   "to": "NOP",
+   "player": "Michael Porter Jr.",
+   "why": "Dec 11 trade: NOP sends Murphy and Poole to BKN for Porter Jr., Mann and picks (Basketball-Reference contract pages lag; transactions page has it)",
+   "url": "https://www.espn.com/nba/story/_/id/50433531/nba-trade-tracker-deal-details-2026-27-season",
+   "checked": "2026-12-16"
+  },
+  {
+   "team": "BKN",
+   "op": "trade",
+   "to": "NOP",
+   "player": "Terance Mann",
+   "why": "Dec 11 trade: NOP sends Murphy and Poole to BKN for Porter Jr., Mann and picks (Basketball-Reference contract pages lag; transactions page has it)",
+   "url": "https://www.espn.com/nba/story/_/id/50433531/nba-trade-tracker-deal-details-2026-27-season",
+   "checked": "2026-12-16"
+  },
+  {
+   "team": "CHI",
+   "op": "add",
+   "player": "Drew Peterson",
+   "bbref": "peterdr01",
+   "age": 27,
+   "why": "Signed Dec 13 to a non-guaranteed standard contract (15th spot); assumed a one-year minimum, cap hit the 2-year minimum prorated 120/174 days (his years of service unverified)",
+   "url": "https://www.basketball-reference.com/players/p/peterdr01.html",
+   "checked": "2026-12-16",
+   "salary": 1689256
   }
  ],
  "gaps_explained": {

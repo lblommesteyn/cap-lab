@@ -1010,6 +1010,7 @@ function enumerateSell(team, outgoing, opts = {}) {
    match, which caps what one partner can absorb (about $9M). The search therefore
    also splits the outgoing salary between two partners (a three-team deal).
    Per partner: up to maxOut players sent, up to maxIn taken back. */
+const UNDER_MAX = 300;
 function enumerateUnder(team, line, opts = {}) {
   const maxOut = opts.maxOut ?? 2, maxIn = opts.maxIn ?? 1, tol = opts.tol ?? 0.5, protect = new Set(opts.protect || []);
   // aprons are measured on Apron Team Salary, and a player's unlikely incentives leave with him;
@@ -1055,35 +1056,48 @@ function enumerateUnder(team, line, opts = {}) {
   }
   // 2. one leg or two legs (different partners, disjoint players) that reach the line
   // candidates that reach the line on paper; this team's own side is checked later, in ranked
-  // order, only until the list is full (partners' exceptions make for many candidates)
-  const cands = [];
+  // order, only until the list is full (partners' exceptions make for many candidates). Far over a
+  // line with 3 players per partner there are tens of millions of pairs, so a scan keeps only the
+  // best CAND_KEEP in rank order; if checking those doesn't fill the list, the next scan resumes
+  // after the last one kept (the order is total and the same on every scan).
+  const CAND_KEEP = 4000;
+  const rank = (a, b) => a.cost - b.cost || a.legs.length - b.legs.length || a.moves - b.moves || a.i - b.i;
   let closest = null;
-  const consider = (legs) => {
-    if (!retTotalOk(legs.flatMap((l) => l.incoming), opts.ret)) return;   // return filter: total salary back
-    const saved = legs.reduce((a, l) => a + l.saved, 0);
-    if (!closest || saved > closest.saved) closest = { legs, saved };
-    if (saved < need) return;
-    cands.push({ legs, i: cands.length, cost: legs.reduce((a, l) => a + l.cost, 0),
-      moves: legs.reduce((a, l) => a + l.outgoing.length + l.incoming.length, 0) });
-  };
-  for (const S of subsets) for (const o of S.front) consider([o]);
-  for (let i = 0; i < subsets.length; i++) for (let j = i + 1; j < subsets.length; j++) {
-    const A = subsets[i], B = subsets[j];
-    if ([...A.idx].some((x) => B.idx.has(x))) continue;
-    if (A.maxSaved + B.maxSaved < need) {
-      if (!closest || A.maxSaved + B.maxSaved > closest.saved) {
-        const a = A.front.find((x) => x.saved === A.maxSaved), b = B.front.filter((x) => x.partner !== a.partner).sort((x, y) => y.saved - x.saved)[0];
-        consider(b ? [a, b] : [a]);
+  const scan = (after) => {
+    let buf = [], cut = null, n = 0, dropped = false;
+    const consider = (legs) => {
+      if (!retTotalOk(legs.flatMap((l) => l.incoming), opts.ret)) return;   // return filter: total salary back
+      const saved = legs.reduce((a, l) => a + l.saved, 0);
+      if (!after && (!closest || saved > closest.saved)) closest = { legs, saved };
+      if (saved < need) return;
+      const c = { legs, i: n++, cost: legs.reduce((a, l) => a + l.cost, 0), moves: legs.reduce((a, l) => a + l.outgoing.length + l.incoming.length, 0) };
+      if (after && rank(c, after) <= 0) return;           // returned by an earlier scan
+      if (cut && rank(c, cut) >= 0) { dropped = true; return; }
+      buf.push(c);
+      if (buf.length >= 2 * CAND_KEEP) { buf.sort(rank); buf.length = CAND_KEEP; cut = buf[CAND_KEEP - 1]; dropped = true; }
+    };
+    for (const S of subsets) for (const o of S.front) consider([o]);
+    for (let i = 0; i < subsets.length; i++) for (let j = i + 1; j < subsets.length; j++) {
+      const A = subsets[i], B = subsets[j];
+      if ([...A.idx].some((x) => B.idx.has(x))) continue;
+      if (A.maxSaved + B.maxSaved < need) {
+        if (!after && (!closest || A.maxSaved + B.maxSaved > closest.saved)) {
+          const a = A.front.find((x) => x.saved === A.maxSaved), b = B.front.filter((x) => x.partner !== a.partner).sort((x, y) => y.saved - x.saved)[0];
+          consider(b ? [a, b] : [a]);
+        }
+        continue;
       }
-      continue;
+      // B's legs by salary shed, so the inner loop stops once a leg can't reach the line
+      const Bs = B.sorted || (B.sorted = B.front.slice().sort((x, y) => y.saved - x.saved));
+      for (const a of A.front) for (const b of Bs) {
+        if (a.saved + b.saved < need) break;
+        if (a.partner !== b.partner) consider([a, b]);
+      }
     }
-    // B's legs by salary shed, so the inner loop stops once a leg can't reach the line
-    const Bs = B.sorted || (B.sorted = B.front.slice().sort((x, y) => y.saved - x.saved));
-    for (const a of A.front) for (const b of Bs) {
-      if (a.saved + b.saved < need) break;
-      if (a.partner !== b.partner) consider([a, b]);
-    }
-  }
+    buf.sort(rank);
+    if (buf.length > CAND_KEEP) { buf.length = CAND_KEEP; dropped = true; }
+    return { buf, more: dropped };
+  };
   const shape = (legs) => {
     const outTot = legs.reduce((a, l) => a + l.outTot, 0), inTot = legs.reduce((a, l) => a + l.inTot, 0);
     const after = before - legs.reduce((a, l) => a + l.saved, 0);                 // on the line's own measure
@@ -1094,11 +1108,17 @@ function enumerateUnder(team, line, opts = {}) {
       moves: legs.reduce((a, l) => a + l.outgoing.length + l.incoming.length, 0) };
   };
   // same order and cut as ranking every legal deal: cheapest first, then fewer legs, fewer moves
-  cands.sort((a, b) => a.cost - b.cost || a.legs.length - b.legs.length || a.moves - b.moves || a.i - b.i);
   const found = [];
-  for (const c of cands) {
-    if (found.length === 300) break;
-    if (sideLegal(team, c.legs.flatMap((l) => l.outgoing), c.legs.flatMap((l) => l.incoming))) found.push(c.legs);   // e.g. 2nd-apron aggregation
+  let more = false;
+  for (let after = null; ;) {
+    const sc = scan(after);
+    for (const c of sc.buf) {
+      if (found.length === UNDER_MAX) { more = true; break; }
+      if (sideLegal(team, c.legs.flatMap((l) => l.outgoing), c.legs.flatMap((l) => l.incoming))) found.push(c.legs);   // e.g. 2nd-apron aggregation
+    }
+    if (found.length === UNDER_MAX) { more = more || sc.more; break; }
+    if (!sc.more || !sc.buf.length) break;
+    after = sc.buf[sc.buf.length - 1];
   }
   const trades = found.map(shape);
   // the closest attempt may reach the line on paper and still break a rule for this team (e.g. 2nd-apron aggregation)
@@ -1106,7 +1126,8 @@ function enumerateUnder(team, line, opts = {}) {
     const out = legs.flatMap((l) => l.outgoing), inTot = legs.reduce((a, l) => a + l.inTot, 0);
     return validateTrade([{ abbr: team, outgoing: out, incoming: legs.flatMap((l) => l.incoming) }], { side: true }).findings.filter((f) => f.sev === "error");
   };
-  return { trades, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
+  // more: the list stopped at UNDER_MAX, so there may be more legal deals than it shows
+  return { trades, more, before, L, need, checked, closest: trades.length ? null : closest && Object.assign(shape(closest.legs), { why: why(closest.legs) }) };
 }
 
 window.ENG = { tpeLine, tierOfTeam, tradeSalaryIn, fuzzNote, payrollBand, apronBand, incentivesUnknown, fuzzy, tierFor, tierRange, atPayrollEnd, robustVerdict, shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,

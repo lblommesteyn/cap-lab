@@ -248,8 +248,11 @@
    "y": 2027,
    "r": 1,
    "orig": "NYK",
-   "holder": "BKN",
-   "kind": "owned"
+   "holder": "NOP",
+   "kind": "owned",
+   "notes": [
+    "Traded BKN to NOP Dec 11 2026 (ESPN: top-16 protected)."
+   ]
   },
   {
    "y": 2027,
@@ -527,14 +530,15 @@
    "y": 2027,
    "r": 2,
    "orig": "LAL",
-   "holder": "BKN",
+   "holder": "NOP",
    "kind": "cond",
    "cands": [
-    "BKN",
+    "NOP",
     "UTA"
    ],
    "notes": [
-    "Conditions: BKN gets LAL\u2019s 2027 2nd-round pick only if LAL sends its 2027 1st-round pick to UTA. If not, UTA gets the 2nd-round pick instead, and BKN gets nothing"
+    "Conditions: BKN gets LAL’s 2027 2nd-round pick only if LAL sends its 2027 1st-round pick to UTA. If not, UTA gets the 2nd-round pick instead, and BKN gets nothing",
+    "BKN’s claim traded to NOP Dec 11 2026."
    ]
   },
   {
@@ -1035,8 +1039,11 @@
    "y": 2028,
    "r": 2,
    "orig": "BKN",
-   "holder": "BKN",
-   "kind": "own"
+   "holder": "NOP",
+   "kind": "owned",
+   "notes": [
+    "Traded to NOP Dec 11 2026."
+   ]
   },
   {
    "y": 2028,
@@ -1400,11 +1407,12 @@
    "holder": "HOU",
    "kind": "cond",
    "cands": [
-    "BKN",
+    "NOP",
     "HOU"
    ],
    "notes": [
-    "Conditions: HOU will receive the two most favorable of DAL, PHX, or HOU 1st round pick."
+    "Conditions: HOU will receive the two most favorable of DAL, PHX, or HOU 1st round pick.",
+    "BKN’s least favorable of HOU/PHX/DAL traded to NOP Dec 11 2026."
    ]
   },
   {
@@ -1454,11 +1462,12 @@
    "holder": "HOU",
    "kind": "cond",
    "cands": [
-    "BKN",
+    "NOP",
     "HOU"
    ],
    "notes": [
-    "Conditions: HOU will receive the two most favorable of DAL, PHX, or HOU 1st round pick."
+    "Conditions: HOU will receive the two most favorable of DAL, PHX, or HOU 1st round pick.",
+    "BKN’s least favorable of HOU/PHX/DAL traded to NOP Dec 11 2026."
    ]
   },
   {
@@ -1584,11 +1593,14 @@
    "y": 2029,
    "r": 1,
    "orig": "PHX",
-   "holder": "BKN",
+   "holder": "NOP",
    "kind": "cond",
    "cands": [
-    "BKN",
+    "NOP",
     "HOU"
+   ],
+   "notes": [
+    "BKN’s least favorable of HOU/PHX/DAL traded to NOP Dec 11 2026."
    ]
   },
   {
@@ -1714,7 +1726,7 @@
     "OKC"
    ],
    "notes": [
-    "Conditions: CHA will get DEN\u2019s 2029 second-round pick only if DEN has already sent a first-round pick to OKC by then. If not, OKC gets the pick instead, and CHA gets nothing."
+    "Conditions: CHA will get DEN’s 2029 second-round pick only if DEN has already sent a first-round pick to OKC by then. If not, OKC gets the pick instead, and CHA gets nothing."
    ]
   },
   {
@@ -2843,7 +2855,7 @@
     "WAS"
    ],
    "notes": [
-    "Swap Option Details: Memphis can swap their 2031 second-round pick for either the Pacers\u2019 or Heat\u2019s 2031 second-round pick",
+    "Swap Option Details: Memphis can swap their 2031 second-round pick for either the Pacers’ or Heat’s 2031 second-round pick",
     "Swap Option Details: MIA right to swap 2031 2nd round picks of IND/MIA"
    ]
   },
@@ -3377,7 +3389,7 @@
    "holder": "PHX",
    "kind": "swap",
    "notes": [
-    "Swap Option Details: The right to swap the less favorable of HOU's and PHX\u2019s 2032 second-round picks for the less favorable of the following two picks: ; 1. NOP 2032 second-round pick. ; 2. The more favorable of MEM's, PHI\u2019s and UTA\u2019s 2032 second-round picks.",
+    "Swap Option Details: The right to swap the less favorable of HOU's and PHX’s 2032 second-round picks for the less favorable of the following two picks: ; 1. NOP 2032 second-round pick. ; 2. The more favorable of MEM's, PHI’s and UTA’s 2032 second-round picks.",
     "Swap Option Details: MEM right to swap the most favorable 2nd round picks of MEM, PHI, UTA, or NOP"
    ]
   },

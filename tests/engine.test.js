@@ -2,7 +2,9 @@
 const fs = require("fs"), path = require("path");
 global.window = {};
 const root = path.join(__dirname, "..");
-eval(fs.readFileSync(path.join(root, "data.js"), "utf8"));
+// Scenario tests on frozen data (tests/fixtures/data-20261211.js): their trades name real players and
+// depend on teams' payrolls, so the daily data (trades, signings) would otherwise break them.
+eval(fs.readFileSync(path.join(root, "tests/fixtures/data-20261211.js"), "utf8"));
 eval(fs.readFileSync(path.join(root, "engine.js"), "utf8"));
 const E = window.ENG, R = window.ROSTERS;
 window.CAP_TODAY = "2026-12-08";   // deterministic: restrictions are date-dependent

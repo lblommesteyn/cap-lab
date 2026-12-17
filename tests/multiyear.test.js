@@ -25,6 +25,7 @@ const C = JSON.parse(fs.readFileSync(path.join(root, "sources", "contracts_full_
   for (const e of corr) {
     const rows = C[e.team] || (C[e.team] = []), hit = rows.filter((c) => nm(c.player) === nm(e.player));
     if (e.op === "remove") C[e.team] = rows.filter((c) => nm(c.player) !== nm(e.player));
+    else if (e.op === "trade") { C[e.team] = rows.filter((c) => nm(c.player) !== nm(e.player)); (C[e.to] = C[e.to] || []).push(...hit); }
     else if (e.op === "add" && !hit.length) rows.push({ player: e.player, years: e.years || [e.salary] });
     else if (e.years) hit.forEach((c) => (c.years = e.years.slice()));
   }
@@ -93,7 +94,7 @@ check("holds only lower room", TEAMS.every((t) => [1, 2, 3].every((i) => { const
 check("payroll for tax fills to 14 at the rookie minimum", TEAMS.every((t) => { const b = MY.book(t, 1); return near(b.payroll, b.committed + Math.max(0, 14 - b.players) * b.L.minRookie); }));
 
 // 4. before/after a trade
-const jj = P("ATL", "Jalen Johnson"), mann = P("BKN", "Terance Mann"), demin = P("BKN", "Egor"), wolf = P("BKN", "Danny Wolf");
+const jj = P("ATL", "Jalen Johnson"), mann = P("BKN", "Keon Ellis"), demin = P("BKN", "Egor"), wolf = P("BKN", "Danny Wolf");
 const trade = [{ abbr: "ATL", outgoing: [jj], incoming: [mann, demin, wolf] }, { abbr: "BKN", outgoing: [mann, demin, wolf], incoming: [jj] }];
 const imp = MY.tradeImpact(trade);
 const yr = (p, i) => (p.yrs && p.yrs[i]) || 0;

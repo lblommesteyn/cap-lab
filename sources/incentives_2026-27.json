@@ -147,13 +147,14 @@
    "checked": "2026-12-09"
   },
   {
-   "team": "NOP",
+   "team": "BKN",
    "player": "Jordan Poole",
    "lo": 3750000,
    "hi": 3750000,
    "source": "Fanspo player page",
    "url": "https://fanspo.com/nba/players/jordan-poole/1629673",
-   "checked": "2026-12-09"
+   "checked": "2026-12-09",
+   "note": "Traded to BKN Dec 11; his incentive goes with him."
   },
   {
    "team": "NOP",

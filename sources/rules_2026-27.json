@@ -865,6 +865,34 @@
    "until": "2027-02-03",
    "kind": "noagg",
    "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "BKN",
+   "player": "Trey Murphy III",
+   "until": "2027-02-11",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "BKN",
+   "player": "Jordan Poole",
+   "until": "2027-02-11",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "NOP",
+   "player": "Michael Porter Jr.",
+   "until": "2027-02-11",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
+  },
+  {
+   "team": "NOP",
+   "player": "Terance Mann",
+   "until": "2027-02-11",
+   "kind": "noagg",
+   "why": "recently traded: can't be aggregated"
   }
  ],
  "repeaters": [

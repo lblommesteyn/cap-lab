@@ -1,6 +1,6 @@
 {
  "season": "2026-27",
- "as_of": "2026-12-04",
+ "as_of": "2026-12-11",
  "source": "https://hoopsrumors.com/2012/02/outstanding-trade-exceptions.html (Hoops Rumors, Outstanding NBA Trade Exceptions)",
  "note": "Existing traded player exceptions. amount = what is left. prior = created during the 2025/26 regular season or earlier (italic on the page): a team above either apron can't use it, and using it hard-caps a team at the first apron. An exception can't be combined with another; it absorbs players whose salaries fit in it (plus $250K below the first apron).",
  "format": {
@@ -543,6 +543,14 @@
    "amount": 5969250,
    "from": "D’Angelo Russell (Grizzlies)",
    "expires": "2027-07-08",
+   "listed_ineligible": false,
+   "prior": false
+  },
+  {
+   "team": "NOP",
+   "amount": 11500000,
+   "from": "Trey Murphy III (Nets)",
+   "expires": "2027-12-13",
    "listed_ineligible": false,
    "prior": false
   }

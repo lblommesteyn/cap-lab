@@ -8,7 +8,9 @@ global.window = { CAP_TODAY: "2026-12-10" };
 global.btoa = (s) => Buffer.from(s, "binary").toString("base64");
 global.atob = (s) => Buffer.from(s, "base64").toString("binary");
 const root = path.join(__dirname, "..");
-for (const f of ["data.js", "engine.js", "picks.js", "planner.js", "lean-cert.js"]) eval(fs.readFileSync(path.join(root, f), "utf8"));
+// Scenario tests on frozen data (tests/fixtures/data-20261211.js): their trades name real players and
+// depend on teams' payrolls, so the daily data (trades, signings) would otherwise break them.
+for (const f of ["tests/fixtures/data-20261211.js", "engine.js", "picks.js", "planner.js", "lean-cert.js"]) eval(fs.readFileSync(path.join(root, f), "utf8"));
 const E = window.ENG, R = window.ROSTERS, LC = window.LEAN_CERT, PL = window.PLAN;
 const NT = +(process.argv[2] || 60);
 

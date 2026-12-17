@@ -14,14 +14,20 @@ const dW = (x) => `<span class="vdw ${x > 0.05 ? "up" : x < -0.05 ? "down" : ""}
 const real = (f) => (f <= 0.5 ? ["ok", "even"] : f <= 1.5 ? ["meh", "tilted"] : ["bad", "one-sided"]);
 const realTag = (f) => { const [c, l] = real(f); return `<span class="real ${c}" title="Biggest win swing for any team this season: ${f.toFixed(1)}W">${l}</span>`; };
 /* a deal that is legal on our payroll estimates but not at one end of a team's payroll range */
-const _closeMemo = new WeakMap();
-const closeTag = (t) => {
-  if (!_closeMemo.has(t)) { let v = null; try { v = SHARE.verdict(stOf(t)); } catch (e) {} _closeMemo.set(t, v); }
-  const v = _closeMemo.get(t);
+const _closeMemo = new WeakMap(), _stMemo = new Map();
+/* the same tag for any share state: goals.js (sell, dump, under) and the z3 builder use it too */
+const stTag = (st) => {
+  const k = JSON.stringify(st);
+  if (!_stMemo.has(k)) { let v = null; try { v = SHARE.verdict(st); } catch (e) {} _stMemo.set(k, v); }
+  const v = _stMemo.get(k);
   if (!v) return "";
   if (v.close) return `<span class="real meh" title="Legal on our payroll numbers, but not at one end of a team's payroll range (our total and the published ones disagree, or unlikely incentives). Check before relying on it.">close call</span>`;
-  if (v.status === "conditional") return `<span class="real cond" title="Legal, but only with another move: ${v.needs.map((n) => n.what).join(" and ")} (roster limits)">needs a move</span>`;
+  if (v.status === "conditional") return `<span class="real cond" title="Legal, but only with another move: ${esc(v.needs.map((n) => n.what).join(" and "))} (roster limits)">needs a move</span>`;
   return "";
+};
+const closeTag = (t) => {
+  if (!_closeMemo.has(t)) { let h = ""; try { h = stTag(stOf(t)); } catch (e) {} _closeMemo.set(t, h); }
+  return _closeMemo.get(t);
 };
 const EVEN_NOTE = `<p class="even-note"><b>How to read these.</b> Every deal is legal under the CBA on our payroll numbers; <span class="real meh">close call</span> marks one that depends on a team's exact payroll. <span class="real ok">even</span> means no team gives up more than half a win of value <i>this season</i>. It does not mean a team would say yes: <span class="real ok">even</span> ignores age, contract length and draft picks, so check <b>why they might say no</b>. The grey <span class="my-lt">contract</span> figure is the separate long-term view: wins over each player's remaining contract, with a simple aging curve. Click any player to keep him off the table.</p>`;
 
@@ -226,7 +232,7 @@ function builtResult(r, secs, filtered) {
   if (r.status !== "sat") return `<div class="sv-empty">Ran out of time (${secs}s) without a deal. Try fewer teams.</div>`;
   const opts = [{ deal: r.deal, without: [] }, ...(r.alts || [])];
   const head = r.proven
-    ? `The most even legal deal with these teams, to within ${((r.gap || 0) / 100 + 0.01).toFixed(2)} wins: no team loses more than ${(r.bound / 100).toFixed(2)} wins this season, and z3 proved no deal keeps every team's loss under ${(r.floor / 100).toFixed(2)}. The proof uses our payroll numbers and player values; each deal below is also checked at both ends of every payroll range.`
+    ? `The most even legal deal with these teams, to within ${((r.gap || 0) / 100 + 0.01).toFixed(2)} wins: no team loses more than ${(r.bound / 100).toFixed(2)} wins this season, and z3 proved no deal keeps every team's loss under ${(r.floor / 100).toFixed(2)}. The proof uses our payroll numbers and player values. Each option is re-checked by the rules engine, and tagged when it depends on a team's exact payroll or needs another move (a waiver or signing for roster limits).`
     : `The most even deal z3 found in time (the search didn't finish, so a more even one may exist).`;
   const cards = opts.map((o, i) => {
     const v = window.SMT.verifyDeal(o.deal.moves, r.model.K);
@@ -240,10 +246,10 @@ function builtResult(r, secs, filtered) {
       return `<div class="zcol"><div class="zcol-h"><b>${t} gets</b><span>${dW(v.delta[t])}${E.rangeTag(E.winsRange(gets.map((m) => m.p.ref), mv.filter((m) => m.from === t).map((m) => m.p.ref)))}</span></div>${gets.map((m) => prow(m.p.ref, m.from, 24, ` <em>from ${m.from}</em>`)).join("") || `<div class="of-none">nothing: ${t} only sends players</div>`}</div>`;
     }).join("");
     const gives = r.model.K.map((t) => ({ team: t, players: mv.filter((m) => m.from === t && !m.p.target).map((m) => m.p.ref), gets: mv.filter((m) => m.to === t).map((m) => m.p.ref) }));
-    return `<div class="zopt"><div class="zopt-h"><b>${i === 0 ? "Option 1" : "Option " + (i + 1)}</b>${i ? `<small>a different deal that keeps ${esc(o.without[o.without.length - 1])} where he is</small>` : `<small>${head}</small>`}</div>
+    return `<div class="zopt"><div class="zopt-h"><b>${i === 0 ? "Option 1" : "Option " + (i + 1)}</b>${stTag(SHARE.fromMoves(r.model.K, mv))}${i ? `<small>a different deal that keeps ${esc(o.without[o.without.length - 1])} where he is</small>` : `<small>${head}</small>`}</div>
       <div class="zcols">${cols}</div>${flagsFor(gives)}<div class="shr-inline">${SHARE.button(SHARE.fromMoves(r.model.K, mv), "solver-z3")}</div></div>`;
   }).join("");
-  return `<div class="zres"><div class="zres-h"><span class="real ok">every option checked legal by the engine</span>${filtered ? `<span class="real ok">matches your return filters</span>` : ""}<small>${r.cached ? "same search earlier this session" : secs + "s"}</small></div>${cards}</div>`;
+  return `<div class="zres"><div class="zres-h"><span class="real ok">every option legal under the trade rules</span>${filtered ? `<span class="real ok">matches your return filters</span>` : ""}<small>${r.cached ? "same search earlier this session" : secs + "s"}</small></div>${cards}</div>`;
 }
 
 /* ======================= A. RESULTS LIST =======================

@@ -132,6 +132,11 @@ def main():
     run(["node", os.path.join("tests", "engine.test.js")], REPO)
     run(["node", os.path.join("tests", "payroll.test.js")], REPO)
     sanity(before)
+    # the contract pages lag trades by weeks: stop (loudly) until a missed move is corrected by hand
+    chk = subprocess.run([PY, os.path.join(REPO, "tools", "check_transactions.py")], cwd=REPO, capture_output=True, text=True)
+    log(chk.stdout.strip() or chk.stderr.strip())
+    if chk.returncode:
+        raise RuntimeError("Basketball-Reference lists moves the data is missing (see above): add corrections")
     changed = subprocess.run(["git", "status", "--porcelain", "--", "data.js"], cwd=REPO, capture_output=True, text=True).stdout.strip()
     if not changed:
         log("no data changes; nothing to deploy")
