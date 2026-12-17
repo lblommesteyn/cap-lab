@@ -19,6 +19,35 @@
     if (window.posthog && window.posthog.__loaded) window.posthog.capture(name, props, opts);
     else queue.push([name, props]);
   };
+  // Every dropdown/checkbox change, with what was picked. Autocapture only records that a
+  // select was clicked, not its value. Text inputs are skipped (search boxes, masked anyway).
+  var fieldOf = function (el) {
+    var d = el.dataset || {};
+    var keys = ["g", "pl", "plc", "rf", "i", "k", "pk", "cashto"];
+    for (var j = 0; j < keys.length; j++) if (d[keys[j]] !== undefined) return keys[j] + ":" + d[keys[j]];
+    return el.id || el.getAttribute("aria-label") || (typeof el.className === "string" && el.className.trim().split(/\s+/)[0]) || el.name || "select";
+  };
+  var shown = function (el) {
+    if (el.type === "checkbox" || el.type === "radio") return el.checked;
+    var o = el.options && el.options[el.selectedIndex];
+    return o ? o.text.trim().slice(0, 80) : el.value;
+  };
+  document.addEventListener("change", function (ev) {
+    var el = ev.target;
+    if (!el || !el.tagName) return;
+    var tag = el.tagName.toLowerCase();
+    if (!(tag === "select" || (tag === "input" && /^(checkbox|radio|range|number)$/.test(el.type)))) return;
+    // the rest of the query this control belongs to, so one event tells the whole setup
+    var box = el.closest(".aq, .g-opts, .rf, .la-h, .la-col, section, main") || document.body;
+    var ctx = {};
+    box.querySelectorAll("select").forEach(function (s, n) { if (n < 12) ctx[fieldOf(s)] = shown(s); });
+    window.capTrack("control_changed", {
+      field: fieldOf(el), value: el.type === "checkbox" ? el.checked : String(el.value).slice(0, 80), label: shown(el),
+      view: (location.hash || "").slice(0, 40), context: ctx,
+      teams: Array.prototype.map.call(document.querySelectorAll("select.tsel"), function (s) { return s.value; }).join(",") || undefined,
+    });
+  }, true);
+
   if (!POSTHOG_KEY || local) return;
 
   // PostHog's official loader stub.

@@ -14,6 +14,9 @@
   }
   const hideTip = () => (tip.style.display = "none");
 
+  /* ---------- how the pieces fit: live contract count ---------- */
+  { const n = TEAMS.reduce((s, t) => s + R[t].length, 0); const b = $("#sysN"); if (b) b.textContent = n + " contracts, 30 teams"; }
+
   /* ---------- what it answers (live examples) ---------- */
   const jj = P("ATL", "Jalen Johnson"), cj = P("ATL", "CJ McCollum");
   const cards = [

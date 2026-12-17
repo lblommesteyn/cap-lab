@@ -16,15 +16,15 @@
 <meta name="twitter:image" content="https://lblommesteyn.github.io/cap-lab/og.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fonts.css?v=20261217123234">
-<link rel="stylesheet" href="styles.css?v=20261217123234">
-<link rel="stylesheet" href="rg-theme.css?v=20261217123234">
-<link rel="stylesheet" href="how.css?v=20261217123234">
-<link rel="stylesheet" href="mobile.css?v=20261217123234">
-<script src="analytics.js?v=20261217123234" defer></script>
+<link rel="stylesheet" href="fonts.css?v=20261217151932">
+<link rel="stylesheet" href="styles.css?v=20261217151932">
+<link rel="stylesheet" href="rg-theme.css?v=20261217151932">
+<link rel="stylesheet" href="how.css?v=20261217151932">
+<link rel="stylesheet" href="mobile.css?v=20261217151932">
+<script src="analytics.js?v=20261217151932" defer></script>
 </head>
 <body class="tmv">
-<script src="nav.js?v=20261217123234"></script>
+<script src="nav.js?v=20261217151932"></script>
 <main class="how2">
 
 <header class="h-hero">
@@ -37,7 +37,46 @@
   <div class="h-cards" id="hAnswers"></div>
 </section>
 
-<section>
+<section id="system">
+  <h2>How the pieces fit</h2>
+  <p>Every answer on the site goes through one rules engine. The searches only propose trades; the engine decides what's legal, and a Lean certificate can check that decision. Player value is the one part that's an estimate, so it sits in its own lane.</p>
+  <div class="h-panel h-sys">
+    <div class="sys-row">
+      <div class="sys-col">
+        <div class="sys-k">1 · Data, rebuilt daily</div>
+        <div class="sys-box"><b id="sysN">Every contract</b><span>contracts and transactions from Basketball-Reference, checked against Fanspo and SalarySwish</span></div>
+        <div class="sys-box"><b>Picks, exceptions, restrictions</b><span>who owns which pick, traded player exceptions, who can't be traded or combined yet</span></div>
+        <div class="sys-gate">The build stops if a reported trade is missing</div>
+      </div>
+      <div class="sys-arr" aria-hidden="true"></div>
+      <a class="sys-col sys-core" href="#match">
+        <div class="sys-k">2 · Rules engine</div>
+        <div class="sys-box sys-big"><b>Is this trade legal?</b>
+          <ul><li>Salary matching</li><li>Aprons and hard caps</li><li>Trade restrictions</li><li>Exceptions, picks, cash, rosters</li></ul>
+          <span>Each "no" names the rule that blocks it</span></div>
+      </a>
+      <div class="sys-arr" aria-hidden="true"></div>
+      <div class="sys-col">
+        <div class="sys-k">3 · Searches</div>
+        <a class="sys-box" href="#find"><b>Every legal trade</b><span>every package of up to four players for a target</span></a>
+        <a class="sys-box" href="index.html#g=plan"><b>Plans</b><span>a sequence of trades toward a goal, each on the league the last one leaves</span></a>
+        <a class="sys-box" href="#z3"><b>Multi-team deals</b><span>z3 solves for the most even legal deal across up to four teams</span></a>
+      </div>
+      <div class="sys-arr" aria-hidden="true"></div>
+      <a class="sys-col" href="#verified">
+        <div class="sys-k">4 · Proof</div>
+        <div class="sys-box sys-proof"><b>Lean certificate</b><span>download any trade or plan as a Lean file; Lean checks the verdict on our numbers</span></div>
+      </a>
+    </div>
+    <a class="sys-est" href="#value">
+      <div class="sys-k">Estimate, not a rule</div>
+      <div class="sys-flow"><span>Box score impact<br><small>Basketball-Reference BPM</small></span><i>+</i><span>Lineup impact<br><small>in-house APM from play-by-play</small></span><i>→</i><span>Rating × minutes ×<br>availability × games left</span><i>→</i><span><b>Wins left this season</b><br><small>ranks deals by how even they are</small></span></div>
+    </a>
+    <div class="sys-legend"><span><i class="l-rule"></i>rules: tested, and the core is proved in Lean</span><span><i class="l-est"></i>estimate: a model, can be wrong</span></div>
+  </div>
+</section>
+
+<section id="match">
   <h2>Is a trade legal? Salary matching</h2>
   <p>A team over the cap can't just take on salary. Below the first apron it may take back the greater of 125% of what it sends plus $250K, or the lesser of 200% plus $250K and what it sends plus $9.1M. Once a trade would put it over the first apron, only 100%. Players on minimum contracts come in under their own exception and don't need matching. A trade can also be matched in pieces: each player sent can cover a player coming back on his own, which often allows more than adding everything up. Cap Lab tries every way of splitting a trade like this.</p>
   <div class="h-panel">
@@ -56,13 +95,13 @@
   <div class="h-zones" id="hZones"></div>
 </section>
 
-<section>
+<section id="find">
   <h2>How it finds every trade</h2>
   <p>For a target player, Cap Lab lists every package of up to four players the buying team could send, checks every team's side of each one with the same rules as above, then ranks the legal ones by how even they are. The <b>Teams</b> view does this for all 29 other teams at once.</p>
   <div class="h-funnel" id="hFunnel"></div>
 </section>
 
-<section>
+<section id="z3">
   <h2>Multi-team deals: z3</h2>
   <p>Enumeration only lets the buyer send players. To let players move in every direction between up to four teams, Cap Lab gives every player a destination and writes the whole problem as logic for <b>z3</b>, a constraint solver from Microsoft Research, compiled to run in your browser. With four teams that is about 4<sup>55</sup> possible deals, far too many to list.</p>
   <div class="h-panel h-ladder">
@@ -81,7 +120,7 @@
   <p>Each step is a yes-or-no question. A <b>no</b> is a proof, not a guess: no legal deal exists under that limit. z3 works with the same rules as the engine, including matching in separate pieces. Values go to z3 rounded to 0.01 wins, so "most even" is exact to within about 0.1 wins. Within that margin z3 then looks for the deal that moves the fewest players, so a three-player deal beats an eight-player one that is a hundredth of a win more even. It also asks small deals first (one player moving, two, three, four), since those questions are quick to answer either way. If a step runs out of time, the result says <i>best found</i> instead of claiming it's the most even. Every deal z3 returns is re-checked by the same rules engine before it's shown.</p>
 </section>
 
-<section>
+<section id="value">
   <h2>Player value, and why a team might say no</h2>
   <div id="hValue"></div>
 </section>
@@ -93,7 +132,7 @@
   <p class="h-note" id="hRep"></p>
 </section>
 
-<section>
+<section id="verified">
   <h2>What's verified</h2>
   <p>The Lean repository proves the salary-matching rules, not every feature here. This is what each part rests on.</p>
   <div class="h-panel cov-wrap"><table class="cov-t"><thead><tr><th>Rule</th><th>Formal proof</th><th>Checked by</th><th>Notes</th></tr></thead><tbody><tr><td>Salary matching (separate groups, 100% / expanded / +$250K)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">Lean proves its checker exactly matches its spec; 300 real trades and 200 synthetic cases agree with the site</td></tr><tr><td>Aggregation limits (second apron, recently acquired, minimum contracts)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Existing hard caps and the aprons, with unlikely incentives</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">incentives move with the player</td></tr><tr><td>Matching certificates</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">a checked plan proves a trade legal without the search (legal_iff_cert)</td></tr><tr><td>Lean certificate for any trade or plan</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">download one from Share in the Trade Machine or from a plan; Lean checks it on our books (point estimates, not payroll ranges)</td></tr><tr><td>Trade calendar (deadline, season over, expiring contracts, trade dates)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Existing traded player exceptions</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">never combined; used up across a plan. New exceptions a trade creates aren't modelled</td></tr><tr><td>Hard caps a trade triggers</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">Lean carries them into later trades in a date-ordered sequence (a prototype); the site shows them per trade</td></tr><tr><td>Poison pill (rookie scale extensions)</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">enforced in matching and cap room</td></tr><tr><td>Draft picks: Stepien, seven-year limit, frozen picks, protections</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">swaps and conditional picks can't be traded; their effect on Stepien is our reading, carried as data</td></tr><tr><td>Cash limits</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n"></td></tr><tr><td>Roster limits</td><td><span class="cov p">Lean proof</span></td><td><span class="cov t">tests</span></td><td class="cov-n">a trade needing a waiver shows as 'legal with a move'; Lean proves they never make a trade illegal</td></tr><tr><td>Payroll and apron salary</td><td></td><td><span class="cov d">sourced data</span></td><td class="cov-n">ranges where sources disagree; incentives checked Dec 9</td></tr><tr><td>Future books, cap holds, contract wins</td><td></td><td><span class="cov e">estimate</span></td><td class="cov-n">assumptions listed below</td></tr><tr><td>Player value and pick value</td><td></td><td><span class="cov e">estimate</span></td><td class="cov-n">a model, not a rule</td></tr><tr><td>Optimal deals (z3)</td><td></td><td><span class="cov t">tests</span></td><td class="cov-n">proofs hold on our payroll numbers and values; the engine re-checks every deal</td></tr></tbody></table></div>
@@ -103,14 +142,14 @@
   <ul class="h-limits" id="hLimits"></ul>
 </section>
 
-<section>
+<section id="data">
   <h2>Data</h2>
   <ul class="h-data" id="hData"></ul>
 </section>
 </main>
 <div class="h-tip" id="hTip" role="tooltip"></div>
-<script src="data.js?v=20261217123234"></script>
-<script src="engine.js?v=20261217123234"></script>
-<script src="how.js?v=20261217123234"></script>
+<script src="data.js?v=20261217151932"></script>
+<script src="engine.js?v=20261217151932"></script>
+<script src="how.js?v=20261217151932"></script>
 </body>
 </html>
