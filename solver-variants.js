@@ -118,14 +118,16 @@ function wireRF(root) {
   root.querySelectorAll(".rf-x").forEach((b) => (b.onclick = () => { RF = {}; upd(); }));
 }
 
+/* one set of filters for a team's acquire deals: the Teams grid counts and the deals listed both use it */
+const protectOf = (team) => [...KEEP].filter((k) => k.startsWith(team + "|")).map((k) => k.split("|")[1]);
+const acqOpts = (team) => ({ maxOut: Q.maxOut, sort: "fair", protect: protectOf(team) });
 let cache = null;
 function solve() {
   const key = JSON.stringify(Q) + (window.CAP_TODAY || "") + [...KEEP].join();
   if (cache && cache.key === key) return cache.res;
   const res = memo("acq" + key, () => {
     const t0 = performance.now();
-    const protect = [...KEEP].filter((k) => k.startsWith(Q.acq + "|")).map((k) => k.split("|")[1]);
-    const r = E.enumerateAcquire(Q.acq, targets(), { maxOut: Q.maxOut, sort: "fair", protect });
+    const r = E.enumerateAcquire(Q.acq, targets(), acqOpts(Q.acq));
     r.ms = Math.round(performance.now() - t0);
     return r;
   });
@@ -214,7 +216,7 @@ function wireBuilder(root) {
         mod = await import("./trader.js?v=" + (window.APP_V || "1"));
         const tk = new Set(Q.targets);
         const keep = [...KEEP, ...(ALLOW_CORE ? [] : TEAMS.filter((t) => t !== Q.acq).flatMap((t) => R[t].filter((p) => E.isCore(t, p)).map((p) => keepKey(t, p))))].filter((k) => !tk.has(k) && !k.startsWith(Q.acq + "|"));
-        const protect = [...KEEP].filter((k) => k.startsWith(Q.acq + "|")).map((k) => k.split("|")[1]);
+        const protect = protectOf(Q.acq);
         const r = await mod.buildDeal({ acq: Q.acq, targets: targets(), extraTeams: [...new Set(extra)], mode: "fairest", maxMoves: 8, protect, keep, ret: retF() }, step);
         out.innerHTML = builtResult(r, ((performance.now() - t0) / 1000).toFixed(1), !!retF());
         window.capTrack && capTrack("z3_build", { acq: Q.acq, teams: r.model.K.join(","), status: r.status, proven: !!r.proven, options: 1 + (r.alts || []).length, page: "solver" });
@@ -378,7 +380,7 @@ function viewD() {
   const hero = tg.length ? `<div class="d-hero">${tg.map((p) => `<div class="d-pl">${av(p, 64)}<div><b>${esc(p.player)}</b><small>${p.team} · ${E.fmtM(p.salary)} · ${pW(p)} this season</small></div><button class="x" data-rmt="${esc(p.team + "|" + p.player)}">×</button></div>`).join("")}${searchBox("+ package another player")}</div>`
     : `<div class="d-hero">${searchBox("Who do you want to trade for?")}</div>`;
   if (!tg.length) return hero;
-  const key = JSON.stringify(Q.targets) + Q.maxOut + (window.CAP_TODAY || "");
+  const key = JSON.stringify(Q.targets) + Q.maxOut + (window.CAP_TODAY || "") + [...KEEP].join();
   if (!dGrid || dGrid.key !== key) { dGrid = { key, rows: MEMO.get("grid" + key) || null }; if (!dGrid.rows) setTimeout(computeGrid, 30); }
   const tiles = dGrid.rows ? dGrid.rows.map((r) => {
     const cls = r.blocked ? "blk" : !r.n ? "none" : real(r.fair)[0];
@@ -403,7 +405,7 @@ function computeGrid() {
     if (!dGrid || dGrid.key !== key) return;                  // query changed, abandon
     const t0 = performance.now();
     while (todo.length && performance.now() - t0 < 30) {      // ~30ms slices keep phones responsive
-      const t = todo.shift(), r = E.enumerateAcquire(t, tg, { maxOut: Q.maxOut, sort: "fair" });
+      const t = todo.shift(), r = E.enumerateAcquire(t, tg, acqOpts(t));
       rows.push({ t, n: r.trades.length, fair: r.trades[0]?.fairness ?? 99, blocked: !!r.blocked });
     }
     if (todo.length) { dGrid.progress = rows.length; requestAnimationFrame(step); if (V === "d" && GOAL === "get" && rows.length % 6 === 0) { const p = document.querySelector(".d-prog"); if (p) p.textContent = `Checking all ${TEAMS.length - src.size} teams… ${rows.length}`; } return; }
