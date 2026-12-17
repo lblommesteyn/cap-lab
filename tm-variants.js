@@ -97,7 +97,7 @@ const pkVal = (refs) => (PE ? refs.reduce((a, p) => a + PE.pickValue(p).value, 0
    as two players: one filling an exception (amount, or amount + $250K below the 1st apron) and
    the rest matched. */
 function maxIn(t, outTot) {
-  const fills = [...new Set(E.tpesFor(t).flatMap((x) => [x.amount, x.amount + 250000]))];
+  const fills = [...new Set(E.usableTpesFor(t).flatMap((x) => [x.amount, x.amount + 250000]))];
   const bad = (inc) => E.validateTrade([{ abbr: t, outgoing: outTot ? [{ salary: outTot }] : [], ...inc }], { side: true })
     .findings.some((f) => f.sev === "error" && (f.code === "TRADE_MATCH" || f.code === "HARD_CAP"));
   const ok = (x) => !bad({ incomingTotal: x }) || fills.some((r) => r < x && !bad({ incoming: [{ salary: x - r }, { salary: r }] }));

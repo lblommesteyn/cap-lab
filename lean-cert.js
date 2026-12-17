@@ -253,7 +253,7 @@ ${fn("cashReceived", (b) => b.cash.received, "0")}
       const pt = v.perTeam.find((x) => x.abbr === t), outN = sd.outgoing.map((p) => p.player), inN = sd.incoming.map((p) => p.player);
       const G = Math.min(outN.length, inN.length), og = outN.map(() => G), ig = inN.map(() => G);
       // the exceptions Lean's side can use: not expired today, and not one whose hard cap the team ends above
-      const usable = E().tpesFor(t).filter((x) => !x.line || pt.afterApron <= E().lineVal(x.line));
+      const usable = (E().usableTpesFor || E().tpesFor)(t).filter((x) => !x.line || pt.afterApron <= E().lineVal(x.line));
       // names map back to positions; a repeated name takes the next unlabelled position
       const put = (lab, names, name, g, lim) => { const i = names.findIndex((x, j) => x === name && lab[j] === G); if (i < 0 || g > lim) throw new Error(`bad group for ${name}`); lab[i] = g; };
       let gi = 0;

@@ -162,6 +162,17 @@ withState({ adj: { BKN: S.tax - 5e6 }, tpe: { BKN: [X({ prior: true, expires: "2
   const r = side("BKN", [], [10e6]);
   check("...and using one below it hard-caps the team at the 1st apron", r.legal && r.findings.some((f) => f.code === "HARD_CAP_NEW" && f.line === S.apron1 && /after the end of the regular season/.test(f.msg)), show(r));
 });
+{ // taxpayer MLE: no row A-F transactions (2(e)(2)(iii)(B)), so no prior-year exception (row F)
+  const savedT = RULES.taxpayerMLE; RULES.taxpayerMLE = [...(savedT || []), "BKN"];
+  try {
+    withState({ adj: { BKN: S.tax - 5e6 }, tpe: { BKN: [X({ prior: true, expires: "2027-02-05" })] } }, () => {
+      check("a taxpayer-MLE team can't use a prior-year exception", !side("BKN", [], [10e6]).legal && E.usableTpesFor("BKN").length === 0);
+    });
+    withState({ adj: { BKN: S.tax - 5e6 }, tpe: { BKN: [X()] } }, () => {
+      check("...but can use one created this season", side("BKN", [], [10e6]).legal && E.usableTpesFor("BKN").length === 1);
+    });
+  } finally { RULES.taxpayerMLE = savedT; }
+}
 withState({ adj: { BKN: S.apron2 - 5e6 }, tpe: { BKN: [X({ sign_and_trade: true })] } }, () => {
   const r = side("BKN", [], [4e6]);
   check("a sign-and-trade exception: usable under the 2nd apron, and hard-caps the team there", r.legal && r.perTeam[0].hardCapAfter === "apron2", show(r));

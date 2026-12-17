@@ -283,7 +283,7 @@
       if (ap > S.apron1) out.push({ line: "apron1", why: "apron1" });
       const H = E().hardCapLine(team);
       if (H && sal) { const lv = H - Math.round(0.2 * sal + 250000); if (room(lv)) out.push({ line: "apron2", level: lv, why: "hardcap" }); }
-      for (const t of E().tpesFor(team)) if (sal && t.amount >= sal) {
+      for (const t of (E().usableTpesFor || E().tpesFor)(team)) if (sal && t.amount >= sal) {
         const lv = (t.line ? E().lineVal(t.line) : S.apron2) - sal;
         if (room(lv) && !out.some((x) => x.level === lv)) out.push({ line: "apron2", level: lv, why: "tpe", tpe: t.from });
       }

@@ -239,6 +239,13 @@ function tpeLine(t, d = today()) {
   return stricter(late ? "apron1" : null, t.sign_and_trade ? "apron2" : null);
 }
 let _tpe = null;
+/* the exceptions a team may use at all: a team that signed someone with the taxpayer MLE can't
+   do anything in rows A to F of the Transaction Restrictions Table (2(e)(2)(iii)(B)), so not an
+   exception covered by row F (one whose use hard-caps at the first apron) */
+function usableTpesFor(team) {
+  const tm = usedTaxpayerMLE(team);
+  return tpesFor(team).filter((t) => !(tm && t.line === "apron1"));
+}
 function tpesFor(team) {
   const all = window.RULES && window.RULES.tpe;
   if (!all || !Object.hasOwn(all, team)) return [];
@@ -571,7 +578,7 @@ function validateTrade(sidesIn, opts = {}) {
     if (outTot > before || outTot > beforeApron) err("OVER_PAYROLL", side.abbr, `${side.abbr} sends out more salary than it has.`);
     // existing traded player exceptions this team may use in this trade (6(j)(1)): one whose use
     // would hard-cap the team at a line it ends above is out (2(e))
-    const tp = tpesFor(side.abbr).filter((t) => !t.line || afterApron <= lineVal(t.line));
+    const tp = usableTpesFor(side.abbr).filter((t) => !t.line || afterApron <= lineVal(t.line));
     const tpRoom = (list) => list.map((t) => ({ room: t.amount + (apron1 ? 0 : 250000) }));
     let groups = null, plan = null;
     if (!absorbs && inSals.length) {
@@ -1143,7 +1150,7 @@ function enumerateUnder(team, line, opts = {}) {
 }
 
 window.ENG = { tpeLine, tierOfTeam, tradeSalaryIn, fuzzNote, payrollBand, apronBand, incentivesUnknown, fuzzy, tierFor, tierRange, atPayrollEnd, robustVerdict, shapeProblem, S, fmt, fmtM, teamSalary, rosterSum, deadMoney, APRON_NOTE, tierOf, TIER_LABEL,
-  validateTrade, findAcquisition, tpesFor, hasTpeData, cashSoFar, stricter, lineVal, REG_SEASON_OPEN, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
+  validateTrade, findAcquisition, tpesFor, usableTpesFor, hasTpeData, cashSoFar, stricter, lineVal, REG_SEASON_OPEN, enumerateTwoTeam, TPE_BUFFER, ROOM_CUSHION, fitsWithoutAggregation, findMatching, apronSalary, seasonOver, usedTaxpayerMLE, canonical, enumerateAcquire,
   sideLegal, routePackage, minOutgoingFor, today, niceDate, restrictionFor, hardCapLine, valOf, winsRange, rangeTag, unratedTag, matchingCap, headshot, initials, combosUpTo,
   taxBill, teamTax, isRepeater, enumerateSell, enumerateUnder, LINES, LINE_LABEL,
   keepReason, isCore, yearsLeft, owedTotal, contractNote, RET_KEYS, retActive, retOk, retTotalOk, retDealOk };

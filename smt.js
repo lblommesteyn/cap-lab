@@ -81,7 +81,7 @@
     // at most min(out, in) groups per team can receive anyone, and out + in ≤ maxMoves
     const G = Math.max(1, Math.floor(maxMoves / 2));
     const minRule = !(d >= "2026-12-15" && d <= "2027-02-11");
-    const TP = K.map((t) => E.tpesFor(t)), maxT = Math.max(0, ...TP.map((x) => x.length));
+    const TP = K.map((t) => E.usableTpesFor(t)), maxT = Math.max(0, ...TP.map((x) => x.length));
     P.forEach((p) => {
       // g = -1: sent out but not part of any matching group (Lean's "unused" label)
       L.push(`(declare-const g${p.i} Int) (assert (and (>= g${p.i} -1) (< g${p.i} ${G})))`);
