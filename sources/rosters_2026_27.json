@@ -129,16 +129,16 @@
   ],
   "BKN": [
    {
-    "player": "Michael Porter Jr.",
-    "salary": 40806150.0
+    "player": "Jordan Poole",
+    "salary": 34044642.0
    },
    {
     "player": "Julius Randle",
     "salary": 33333334.0
    },
    {
-    "player": "Terance Mann",
-    "salary": 15500000.0
+    "player": "Trey Murphy III",
+    "salary": 27000000.0
    },
    {
     "player": "Day'Ron Sharpe",
@@ -319,6 +319,10 @@
    {
     "player": "Leonard Miller",
     "salary": 2406205.0
+   },
+   {
+    "player": "Drew Peterson",
+    "salary": 1750018.0
    }
   ],
   "CLE": [
@@ -1193,16 +1197,16 @@
     "salary": 42166510.0
    },
    {
+    "player": "Michael Porter Jr.",
+    "salary": 40806150.0
+   },
+   {
     "player": "Jalen Green",
     "salary": 36251166.0
    },
    {
-    "player": "Jordan Poole",
-    "salary": 34044642.0
-   },
-   {
-    "player": "Trey Murphy III",
-    "salary": 27000000.0
+    "player": "Terance Mann",
+    "salary": 15500000.0
    },
    {
     "player": "Herbert Jones",

@@ -1,6 +1,6 @@
 {
  "source": "Basketball-Reference /contracts/ and /draft/ pages",
- "fetched": "2026-12-15",
+ "fetched": "2026-12-17",
  "seasons": [
   "2026-27",
   "2027-28",
@@ -716,11 +716,11 @@
   ],
   "BKN": [
    {
-    "player": "Michael Porter Jr.",
-    "bbref": "portemi01",
-    "age": 28,
+    "player": "Jordan Poole",
+    "bbref": "poolejo01",
+    "age": 27,
     "years": [
-     40806150.0,
+     34044642.0,
      0.0,
      0.0,
      0.0,
@@ -760,13 +760,13 @@
     "waived": false
    },
    {
-    "player": "Terance Mann",
-    "bbref": "mannte01",
-    "age": 30,
+    "player": "Trey Murphy III",
+    "bbref": "murphtr02",
+    "age": 26,
     "years": [
-     15500000.0,
-     16000000.0,
-     0.0,
+     27000000.0,
+     29000000.0,
+     31000000.0,
      0.0,
      0.0,
      0.0
@@ -1652,7 +1652,7 @@
    {
     "player": "Buddy Hield",
     "bbref": "hieldbu01",
-    "age": 33,
+    "age": 34,
     "years": [
      9658536.0,
      10097560.0,
@@ -1840,6 +1840,28 @@
      "year": 2023,
      "pick": 33
     }
+   },
+   {
+    "player": "Drew Peterson",
+    "bbref": "peterdr01",
+    "age": 27,
+    "years": [
+     1750018.0,
+     2756912.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     "team",
+     null,
+     null,
+     null,
+     null
+    ],
+    "waived": false
    }
   ],
   "CLE": [
@@ -5400,7 +5422,7 @@
    {
     "player": "GG Jackson II",
     "bbref": "jacksgg01",
-    "age": 21,
+    "age": 22,
     "years": [
      2406205.0,
      0.0,
@@ -6776,6 +6798,28 @@
     "waived": false
    },
    {
+    "player": "Michael Porter Jr.",
+    "bbref": "portemi01",
+    "age": 28,
+    "years": [
+     40806150.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "options": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "waived": false
+   },
+   {
     "player": "Jalen Green",
     "bbref": "greenja05",
     "age": 24,
@@ -6798,35 +6842,13 @@
     "waived": false
    },
    {
-    "player": "Jordan Poole",
-    "bbref": "poolejo01",
-    "age": 27,
+    "player": "Terance Mann",
+    "bbref": "mannte01",
+    "age": 30,
     "years": [
-     34044642.0,
+     15500000.0,
+     16000000.0,
      0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "options": [
-     null,
-     null,
-     null,
-     null,
-     null,
-     null
-    ],
-    "waived": false
-   },
-   {
-    "player": "Trey Murphy III",
-    "bbref": "murphtr02",
-    "age": 26,
-    "years": [
-     27000000.0,
-     29000000.0,
-     31000000.0,
      0.0,
      0.0,
      0.0
@@ -8436,7 +8458,7 @@
    {
     "player": "Justin Edwards",
     "bbref": "edwarju01",
-    "age": 22,
+    "age": 23,
     "years": [
      2411090.0,
      2616754.0,
@@ -8574,7 +8596,7 @@
    {
     "player": "Mark Williams",
     "bbref": "willima07",
-    "age": 24,
+    "age": 25,
     "years": [
      11728395.0,
      12666667.0,

@@ -1,9 +1,9 @@
 {
  "note": "Known injuries that override a player's availability for the rest of the 2026-27 regular season. One entry per player: team (abbr), player (as on the roster), out_until (ISO date the player is expected back, or \"season\" for out for the season), injury, updated (date of the source's last update). tools/build_data.py uses an entry only when the player is out at least min_days past the value file's build date (games are counted through that date), so entries whose return has passed drop out; shorter absences are already priced into the games-played rate. Games missed are estimated from calendar days (no schedule): games left x days from out_until to season_end / days from the build date to season_end. An overridden player's availability after his return is the 0.85 prior or his own rate, whichever is higher. Player names must match the roster spelling; the build warns when only the surname matches.",
- "as_of": "2026-12-16",
+ "as_of": "2026-12-17",
  "season_end": "2027-04-11",
  "min_days": 14,
- "source": "https://www.cbssports.com/nba/injuries/ (read 2026-12-16; \"Expected to be out until at least\" dates and \"Out for the season\" as written there)",
+ "source": "https://www.cbssports.com/nba/injuries/ (read 2026-12-17; \"Expected to be out until at least\" dates and \"Out for the season\" as written there)",
  "injuries": [
   {
    "team": "ATL",
@@ -41,34 +41,6 @@
    "updated": "2026-09-21"
   },
   {
-   "team": "BOS",
-   "player": "Derrick White",
-   "out_until": "2026-12-18",
-   "injury": "Rest",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "BOS",
-   "player": "Payton Pritchard",
-   "out_until": "2026-12-18",
-   "injury": "Personal",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "BOS",
-   "player": "Paul George",
-   "out_until": "2026-12-18",
-   "injury": "Knee",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "BKN",
-   "player": "Moritz Wagner",
-   "out_until": "2026-12-18",
-   "injury": "Knee",
-   "updated": "2026-12-09"
-  },
-  {
    "team": "BKN",
    "player": "Nolan Traoré",
    "out_until": "2027-01-27",
@@ -78,9 +50,9 @@
   {
    "team": "CHA",
    "player": "Kon Knueppel",
-   "out_until": "2026-12-18",
+   "out_until": "2026-12-21",
    "injury": "Hamstring",
-   "updated": "2026-12-10"
+   "updated": "2026-12-17"
   },
   {
    "team": "CHI",
@@ -98,30 +70,9 @@
   },
   {
    "team": "DAL",
-   "player": "Jett Howard",
-   "out_until": "2026-12-17",
-   "injury": "Knee",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "DAL",
    "player": "P.J. Washington",
    "out_until": "2026-12-26",
    "injury": "Finger",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "DAL",
-   "player": "Tobi Lawal",
-   "out_until": "2026-12-17",
-   "injury": "Ankle",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "DAL",
-   "player": "Sergio de Larrea",
-   "out_until": "2026-12-17",
-   "injury": "Knee",
    "updated": "2026-12-16"
   },
   {
@@ -147,27 +98,6 @@
   },
   {
    "team": "DET",
-   "player": "Isaiah Joe",
-   "out_until": "2026-12-18",
-   "injury": "Illness",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "DET",
-   "player": "Paul Reed",
-   "out_until": "2026-12-18",
-   "injury": "Ankle",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "DET",
-   "player": "Javonte Green",
-   "out_until": "2026-12-18",
-   "injury": "Groin",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "DET",
    "player": "Taurean Prince",
    "out_until": "2026-12-27",
    "injury": "Knee",
@@ -182,17 +112,10 @@
   },
   {
    "team": "GSW",
-   "player": "De'Anthony Melton",
-   "out_until": "2026-12-18",
+   "player": "Jimmy Butler",
+   "out_until": "2027-01-15",
    "injury": "Knee",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "GSW",
-   "player": "Stephen Curry",
-   "out_until": "2026-12-18",
-   "injury": "Elbow",
-   "updated": "2026-12-16"
+   "updated": "2026-12-10"
   },
   {
    "team": "GSW",
@@ -203,24 +126,10 @@
   },
   {
    "team": "GSW",
-   "player": "Jimmy Butler",
-   "out_until": "2027-01-15",
-   "injury": "Knee",
-   "updated": "2026-12-10"
-  },
-  {
-   "team": "GSW",
    "player": "Kristaps Porziņģis",
    "out_until": "2027-01-02",
    "injury": "Illness",
    "updated": "2026-11-06"
-  },
-  {
-   "team": "IND",
-   "player": "Johnny Furphy",
-   "out_until": "2026-12-17",
-   "injury": "Knee",
-   "updated": "2026-12-15"
   },
   {
    "team": "IND",
@@ -238,13 +147,6 @@
   },
   {
    "team": "LAC",
-   "player": "Yanic Konan Niederhäuser",
-   "out_until": "2026-12-18",
-   "injury": "Toe",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "LAC",
    "player": "Bradley Beal",
    "out_until": "2026-12-31",
    "injury": "Knee",
@@ -256,27 +158,6 @@
    "out_until": "2027-03-02",
    "injury": "Shoulder",
    "updated": "2026-10-19"
-  },
-  {
-   "team": "LAL",
-   "player": "Cameron Carr",
-   "out_until": "2026-12-18",
-   "injury": "Illness",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "LAL",
-   "player": "Bronny James",
-   "out_until": "2026-12-18",
-   "injury": "Illness",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "MEM",
-   "player": "Quinten Post",
-   "out_until": "2026-12-18",
-   "injury": "Ankle",
-   "updated": "2026-12-16"
   },
   {
    "team": "MEM",
@@ -315,52 +196,10 @@
   },
   {
    "team": "MIL",
-   "player": "Nate Ament",
-   "out_until": "2026-12-18",
-   "injury": "Back",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "MIL",
-   "player": "Kyle Kuzma",
-   "out_until": "2026-12-18",
-   "injury": "Groin",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "MIL",
-   "player": "Kasparas Jakučionis",
-   "out_until": "2026-12-18",
-   "injury": "Not Injury Related",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "MIL",
-   "player": "Jaime Jaquez Jr.",
-   "out_until": "2026-12-18",
-   "injury": "Ankle",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "MIL",
    "player": "Myles Turner",
    "out_until": "2027-01-12",
    "injury": "Knee",
    "updated": "2026-11-30"
-  },
-  {
-   "team": "MIN",
-   "player": "Terrence Shannon Jr.",
-   "out_until": "2026-12-18",
-   "injury": "Wrist",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "MIN",
-   "player": "Bones Hyland",
-   "out_until": "2026-12-18",
-   "injury": "Lower Leg",
-   "updated": "2026-12-16"
   },
   {
    "team": "MIN",
@@ -384,45 +223,10 @@
    "updated": "2026-10-27"
   },
   {
-   "team": "NOP",
-   "player": "Karlo Matković",
-   "out_until": "2026-12-18",
-   "injury": "Achilles",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "NOP",
-   "player": "Bennedict Mathurin",
-   "out_until": "2026-12-18",
-   "injury": "Foot",
-   "updated": "2026-12-15"
-  },
-  {
    "team": "NYK",
    "player": "Jordan Clarkson",
    "out_until": "2026-12-23",
    "injury": "Foot",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "NYK",
-   "player": "Mohamed Diawara",
-   "out_until": "2026-12-18",
-   "injury": "Calf",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "NYK",
-   "player": "Miles McBride",
-   "out_until": "2026-12-18",
-   "injury": "Groin",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "OKC",
-   "player": "Isaiah Hartenstein",
-   "out_until": "2026-12-18",
-   "injury": "Back",
    "updated": "2026-12-16"
   },
   {
@@ -497,27 +301,6 @@
   },
   {
    "team": "PHX",
-   "player": "Luke Kennard",
-   "out_until": "2026-12-18",
-   "injury": "Back",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "PHX",
-   "player": "Koa Peat",
-   "out_until": "2026-12-18",
-   "injury": "Ankle",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "PHX",
-   "player": "Collin Gillespie",
-   "out_until": "2026-12-18",
-   "injury": "Ankle",
-   "updated": "2026-12-15"
-  },
-  {
-   "team": "PHX",
    "player": "Mark Williams",
    "out_until": "2027-02-03",
    "injury": "Shoulder",
@@ -560,20 +343,6 @@
   },
   {
    "team": "SAS",
-   "player": "Tobias Harris",
-   "out_until": "2026-12-18",
-   "injury": "Calf",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "SAS",
-   "player": "Luke Kornet",
-   "out_until": "2026-12-18",
-   "injury": "Personal",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "SAS",
    "player": "De'Aaron Fox",
    "out_until": "2027-01-06",
    "injury": "Hamstring",
@@ -592,20 +361,6 @@
    "out_until": "2027-01-01",
    "injury": "Hamstring",
    "updated": "2026-12-10"
-  },
-  {
-   "team": "TOR",
-   "player": "Collin Murray-Boyles",
-   "out_until": "2026-12-18",
-   "injury": "Lower Leg",
-   "updated": "2026-12-16"
-  },
-  {
-   "team": "TOR",
-   "player": "Jamison Battle",
-   "out_until": "2026-12-18",
-   "injury": "Back",
-   "updated": "2026-12-16"
   },
   {
    "team": "TOR",
