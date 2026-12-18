@@ -50,15 +50,30 @@ check("a team with title odds of 10%+ contends", L.filter((p) => p.sim.title >= 
 const before = JSON.stringify(Object.fromEntries(T.map((t) => [t, R[t].map((p) => p.player)])));
 const adj0 = E.teamSalary("DEN");
 const mv = (player, from, to) => ({ player, from, to });
-const den = TV.evaluateHistoric({ moves: [mv("Aaron Gordon", "DEN", "LAC"), mv("Zeke Nnaji", "DEN", "LAC"), mv("Rui Hachimura", "LAC", "DEN"), mv("Derrick Jones Jr.", "LAC", "DEN"), mv("Kris Dunn", "LAC", "DEN")],
-  picks: [{ y: 2031, r: 1, orig: "CLE", from: "DEN", to: "LAC", label: "2031 CLE 1st" }, { y: 2032, r: 2, orig: "SAC", from: "DEN", to: "LAC", label: "2032 SAC 2nd" }] });
+const DEN_TRADE = { moves: [mv("Aaron Gordon", "DEN", "LAC"), mv("Zeke Nnaji", "DEN", "LAC"), mv("Rui Hachimura", "LAC", "DEN"), mv("Derrick Jones Jr.", "LAC", "DEN"), mv("Kris Dunn", "LAC", "DEN")],
+  picks: [{ y: 2031, r: 1, orig: "CLE", from: "DEN", to: "LAC", label: "2031 CLE 1st" }, { y: 2032, r: 2, orig: "SAC", from: "DEN", to: "LAC", label: "2032 SAC 2nd" }], date: "2026-12-16" };
+const den = TV.evaluateHistoric(DEN_TRADE, {}, { LAC: "keep" });
 check("Denver: 2nd apron to 1st apron", den.DEN.D.tools.raw.tier0 === "second_apron" && den.DEN.D.tools.raw.tier1 === "first_apron", JSON.stringify(den.DEN.D.tools.raw));
 check("Denver saves tax", den.DEN.D.money.raw.dTax < -20e6, den.DEN.D.money.raw.dTax);
 check("wins this season are zero-sum between the two teams", near(den.DEN.D.now.we + den.LAC.D.now.we, 0, 0.15));
 check("the pick moves value from Denver to the Clippers", den.DEN.D.picks.raw.traded < 0 && near(den.DEN.D.picks.raw.traded, -den.LAC.D.picks.raw.traded, 1e-9));
 check("rosters and payroll restored after a rewind", JSON.stringify(Object.fromEntries(T.map((t) => [t, R[t].map((p) => p.player)]))) === before && E.teamSalary("DEN") === adj0 && window.ROSTERS === R);
 
-// 6. the score: weights scale it, and the break-even weight really flips the answer
+// 6. history and intermediary trades
+const hd = TV.history("DEN", "2026-12-16"), hn = TV.history("DEN");
+check("history stops before the trade being scored", hn.list.length === hd.list.length + 1 && !hd.list.some((e) => e.date === "2026-12-16"));
+check("Denver sent a first in the Gordon trade (history sees it)", hn.H.firstsOut >= 1);
+check("Charlotte (5 firsts in) reads as selling", TV.history("CHA").lean === "selling");
+check("Miami (3 firsts out for Giannis) reads as buying", TV.history("MIA").lean === "buying");
+const flip = TV.evaluateHistoric(DEN_TRADE, {}, { LAC: "auto" });
+check("a retooling Clippers flips Gordon by default", flip.LAC.D.plan.fl.some((p) => p.player === "Aaron Gordon"));
+check("flipping takes Gordon's later salary off the Clippers' books", flip.LAC.D.money.raw.dPay < den.LAC.D.money.raw.dPay - 40e6);
+check("a flip has a resale row with a named buyer", flip.LAC.D.resale.raw.length && flip.LAC.D.resale.raw[0].r.team);
+check("keep and flip give Denver the same score", near(flip.DEN.S.total, den.DEN.S.total, 1e-9));
+const lev = T.map((t) => TV.leverage(t));
+check("leverage is never negative", lev.every((x) => x >= -0.05), Math.min(...lev));
+
+// 7. the score: weights scale it, and the break-even weight really flips the answer
 const lac = den.LAC;
 if (lac.S.flip && lac.S.flip.at >= 0) {
   const P = { ...lac.P, w: { ...lac.P.w, [lac.S.flip.k]: lac.S.flip.at - 1e-6 } };

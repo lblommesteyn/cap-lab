@@ -1,0 +1,993 @@
+{
+ "source": "Basketball-Reference transactions; ESPN trade tracker for trades it lists without names",
+ "url": "https://www.basketball-reference.com/leagues/NBA_2027_transactions.html",
+ "fetched": "2026-12-18",
+ "missing": [
+  "2026-09-27",
+  "2026-09-22",
+  "2026-09-14",
+  "2026-09-08",
+  "2026-08-29"
+ ],
+ "trades": [
+  {
+   "date": "2026-12-16",
+   "moves": [
+    {
+     "from": "DEN",
+     "to": "LAC",
+     "players": [
+      "Aaron Gordon",
+      "Zeke Nnaji"
+     ],
+     "picks": [
+      {
+       "y": 2031,
+       "r": 1,
+       "orig": "CLE"
+      },
+      {
+       "y": 2032,
+       "r": 2,
+       "orig": "SAC"
+      }
+     ],
+     "cash": false
+    },
+    {
+     "from": "LAC",
+     "to": "DEN",
+     "players": [
+      "Rui Hachimura",
+      "Derrick Jones Jr.",
+      "Kris Dunn"
+     ],
+     "picks": [],
+     "cash": false
+    }
+   ],
+   "text": "The  traded  to the  for .  Denver received multiple trade exceptions",
+   "src": "espn"
+  },
+  {
+   "date": "2026-12-11",
+   "moves": [
+    {
+     "from": "NOP",
+     "to": "BKN",
+     "players": [
+      "Trey Murphy III",
+      "Jordan Poole"
+     ],
+     "picks": [],
+     "cash": false
+    },
+    {
+     "from": "BKN",
+     "to": "NOP",
+     "players": [
+      "Michael Porter Jr.",
+      "Terance Mann"
+     ],
+     "picks": [
+      {
+       "y": 2027,
+       "r": 1,
+       "orig": "NYK"
+      },
+      {
+       "y": 2029,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2027,
+       "r": 2,
+       "orig": "LAL"
+      },
+      {
+       "y": 2028,
+       "r": 2,
+       "orig": "BKN"
+      }
+     ],
+     "cash": false
+    }
+   ],
+   "text": "The  traded  to the  for .  2029 1st-rd pick is a swap 2027 1st-rd pick is NYK own 2027 2nd-rd pick is LAL own 2028 2nd-rd pick is BRK own New Orleans received a trade exception",
+   "src": "espn"
+  },
+  {
+   "date": "2026-12-03",
+   "moves": [
+    {
+     "from": "PHX",
+     "to": "NOP",
+     "players": [
+      "Jalen Green"
+     ],
+     "picks": [],
+     "cash": false
+    },
+    {
+     "from": "NOP",
+     "to": "PHX",
+     "players": [
+      "Dejounte Murray"
+     ],
+     "picks": [
+      {
+       "y": 2033,
+       "r": 2,
+       "orig": "NOP"
+      },
+      {
+       "y": 2032,
+       "r": 2,
+       "orig": null,
+       "swap": true
+      }
+     ],
+     "cash": false
+    }
+   ],
+   "text": "The  traded  to the  for .  2032 2nd-rd pick is a swap 2033 2nd-rd pick is NOP own Phoenix received a trade exception",
+   "src": "espn"
+  },
+  {
+   "date": "2026-11-08",
+   "moves": [
+    {
+     "from": "SAC",
+     "to": "OKC",
+     "players": [
+      "Nique Clifford"
+     ],
+     "picks": [],
+     "cash": false
+    },
+    {
+     "from": "OKC",
+     "to": "SAC",
+     "players": [],
+     "picks": [
+      {
+       "y": 2028,
+       "r": 2,
+       "orig": "UTA"
+      },
+      {
+       "y": 2030,
+       "r": 2,
+       "orig": "MIN"
+      }
+     ],
+     "cash": false
+    }
+   ],
+   "text": "The  traded  to the  for .  Sacramento received a trade exception 2028 2nd-rd pick is UTA own 2030 2nd-rd pick is MIN own",
+   "src": "espn"
+  },
+  {
+   "date": "2026-09-27",
+   "moves": null,
+   "text": "The  traded  to the  for .  Charlotte received a trade exception",
+   "src": "missing"
+  },
+  {
+   "date": "2026-09-22",
+   "moves": null,
+   "text": "The  traded  and  to the  for  and .  Atlanta received a trade exception Charlotte received a trade exception",
+   "src": "missing"
+  },
+  {
+   "date": "2026-09-14",
+   "moves": null,
+   "text": "The  traded  to the  for .  Los Angeles received a trade exception",
+   "src": "missing"
+  },
+  {
+   "date": "2026-09-08",
+   "moves": null,
+   "text": "The  traded  to the  for .  New Orleans received a trade exception",
+   "src": "missing"
+  },
+  {
+   "date": "2026-08-29",
+   "moves": null,
+   "text": "The  traded  to the  for .  Minnesota received a trade exception",
+   "src": "missing"
+  },
+  {
+   "date": "2026-08-20",
+   "moves": [
+    {
+     "players": [
+      "Tre Mann"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "CHA",
+     "to": "WAS"
+    },
+    {
+     "players": [
+      "Dennis Schroder"
+     ],
+     "picks": [],
+     "cash": true,
+     "from": "CLE",
+     "to": "CHA"
+    },
+    {
+     "players": [
+      "Max Strus"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "CLE",
+     "to": "LAC"
+    },
+    {
+     "players": [],
+     "picks": [],
+     "cash": true,
+     "from": "CLE",
+     "to": "WAS"
+    },
+    {
+     "players": [
+      "Peyton Watson"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "DEN",
+     "to": "CLE"
+    },
+    {
+     "players": [
+      "Ismael Kamagate"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "LAC",
+     "to": "CLE"
+    },
+    {
+     "players": [
+      "Cam Whitmore"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "WAS",
+     "to": "CLE"
+    },
+    {
+     "players": [
+      "Julian Reese"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "WAS",
+     "to": "DEN"
+    }
+   ],
+   "text": "In a 5-team trade, the  traded  and  to the ; the [CHO] traded Tre Mann to the [WAS]; the [CLE] traded cash and Dennis Schroder to the [CHO]; the [CLE] traded Max Strus to the [LAC]; the [CLE] traded cash to the [WAS]; the [DEN] traded Peyton Watson to the [CLE]; the [LAC] traded Ismael Kamagate to the [CLE]; the [WAS] traded Cam Whitmore to the [CLE]; and  the [WAS] traded Julian Reese to the [DE",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-28",
+   "moves": [
+    {
+     "players": [],
+     "picks": [],
+     "cash": true,
+     "from": "LAC",
+     "to": "PHI"
+    },
+    {
+     "players": [
+      "Johni Broome"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "PHI",
+     "to": "LAC"
+    }
+   ],
+   "text": "The [LAC] traded cash to the [PHI] for Johni Broome.  Philadelphia received a trade exception.",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-19",
+   "moves": [
+    {
+     "players": [
+      "Zaccharie Risacher"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "ATL",
+     "to": "DAL"
+    },
+    {
+     "players": [
+      "Ryan Nembhard"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "DAL",
+     "to": "ATL"
+    },
+    {
+     "players": [
+      "Luguentz Dort"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "OKC",
+     "to": "ATL"
+    }
+   ],
+   "text": "In a 3-team trade, the [ATL] traded Zaccharie Risacher to the [DAL]; the [DAL] traded Ryan Nembhard to the [ATL]; and  the [OKC] traded Luguentz Dort to the [ATL].  Dallas received a trade exception. Oklahoma City received a trade exception.",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-13",
+   "moves": [
+    {
+     "players": [
+      "Miles Bridges"
+     ],
+     "picks": [
+      {
+       "y": 2027,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "CHA",
+     "to": "PHX"
+    },
+    {
+     "players": [
+      "Grayson Allen",
+      "Royce O'Neale"
+     ],
+     "picks": [
+      {
+       "y": 2033,
+       "r": 1,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "PHX",
+     "to": "CHA"
+    }
+   ],
+   "text": "The [CHO] traded Miles Bridges and a 2027 2nd round draft pick to the [PHO] for Grayson Allen, Royce O'Neale and a 2033 1st round draft pick.  2027 2nd-rd pick is least favorable 2033 1st-rd pick is PHO own",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-10",
+   "moves": [
+    {
+     "players": [
+      "Nicolas Claxton"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "BKN",
+     "to": "CHI"
+    },
+    {
+     "players": [
+      "Isaiah Evans"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "BKN",
+     "to": "MIN"
+    },
+    {
+     "players": [
+      "Mouhamadou Gueye"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "CHI",
+     "to": "CHA"
+    },
+    {
+     "players": [
+      "LaMelo Ball",
+      "Josh Green"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "CHA",
+     "to": "MIN"
+    },
+    {
+     "players": [
+      "Joshua Jefferson",
+      "Julius Randle"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "MIN",
+     "to": "BKN"
+    },
+    {
+     "players": [
+      "Naz Reid",
+      "Matteo Spagnolo"
+     ],
+     "picks": [
+      {
+       "y": 2028,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2029,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2029,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2030,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2032,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2033,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2033,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "MIN",
+     "to": "CHA"
+    }
+   ],
+   "text": "In a 4-team trade, the [BRK] traded Nicolas Claxton to the [CHI]; the [BRK] traded Isaiah Evans to the [MIN]; the [CHI] traded Mouhamadou Gueye to the [CHO]; the [CHO] traded LaMelo Ball and Josh Green to the [MIN]; the [MIN] traded Joshua Jefferson and Julius Randle to the [BRK]; and  the [MIN] traded Naz Reid, Matteo Spagnolo, a 2028 1st round draft pick, a 2029 1st round draft pick, a 2029 2nd ",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-08",
+   "moves": [
+    {
+     "players": [],
+     "picks": [
+      {
+       "y": 2028,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2030,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2031,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2033,
+       "r": 1,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "LAL",
+     "to": "UTA"
+    },
+    {
+     "players": [
+      "Walker Kessler"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "UTA",
+     "to": "LAL"
+    }
+   ],
+   "text": "The [LAL] traded a 2028 1st round draft pick, a 2030 1st round draft pick, a 2031 1st round draft pick and a 2033 1st round draft pick to the [UTA] for Walker Kessler.  2028 1st-rd pick is a swap 2030 1st-rd pick is a swap 2031 1st-rd pick is LAL own 2033 1st-rd pick is LAL own Utah received a trade exception",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-08",
+   "moves": [
+    {
+     "players": [
+      "A.J. Johnson"
+     ],
+     "picks": [
+      {
+       "y": 2029,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2030,
+       "r": 1,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "DAL",
+     "to": "MEM"
+    },
+    {
+     "players": [
+      "Khris Middleton"
+     ],
+     "picks": [
+      {
+       "y": 2033,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "DAL",
+     "to": "WAS"
+    },
+    {
+     "players": [
+      "Marcus Sasser"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "DET",
+     "to": "DAL"
+    },
+    {
+     "players": [],
+     "picks": [
+      {
+       "y": 2028,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "DET",
+     "to": "LAC"
+    },
+    {
+     "players": [
+      "Isaiah Stewart"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "DET",
+     "to": "MEM"
+    },
+    {
+     "players": [
+      "Caris LeVert"
+     ],
+     "picks": [
+      {
+       "y": 2027,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "DET",
+     "to": "MIL"
+    },
+    {
+     "players": [
+      "John Collins"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "LAC",
+     "to": "DET"
+    },
+    {
+     "players": [],
+     "picks": [],
+     "cash": true,
+     "from": "LAC",
+     "to": "MIL"
+    },
+    {
+     "players": [
+      "Santi Aldama",
+      "Tarik Biberovic"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "MEM",
+     "to": "DAL"
+    },
+    {
+     "players": [],
+     "picks": [
+      {
+       "y": 2029,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2031,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2032,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "MEM",
+     "to": "DET"
+    },
+    {
+     "players": [
+      "Gary Harris",
+      "Taurean Prince"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "MIL",
+     "to": "DET"
+    },
+    {
+     "players": [
+      "D'Angelo Russell"
+     ],
+     "picks": [
+      {
+       "y": 2029,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2032,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2033,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "WAS",
+     "to": "MEM"
+    }
+   ],
+   "text": "In a 6-team trade, the [DAL] traded A.J. Johnson, a 2029 2nd round draft pick and a 2030 1st round draft pick to the [MEM]; the [DAL] traded Khris Middleton and a 2033 2nd round draft pick to the [WAS]; the [DET] traded Marcus Sasser to the [DAL]; the [DET] traded a 2028 2nd round draft pick to the [LAC]; the [DET] traded Isaiah Stewart to the [MEM]; the [DET] traded Caris LeVert and a 2027 2nd ro",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-07",
+   "moves": [
+    {
+     "players": [
+      "Deandre Ayton"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "LAL",
+     "to": "WAS"
+    },
+    {
+     "players": [
+      "Jaden Hardy"
+     ],
+     "picks": [
+      {
+       "y": 2031,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2032,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "WAS",
+     "to": "LAL"
+    }
+   ],
+   "text": "The [LAL] traded Deandre Ayton to the [WAS] for Jaden Hardy, a 2031 2nd round draft pick and a 2032 2nd round draft pick.  2031 2nd-rd pick is WAS own 2032 2nd-rd pick is WAS own Los Angeles received a trade exception.",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-06",
+   "moves": [
+    {
+     "players": [],
+     "picks": [
+      {
+       "y": 2033,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "CHA",
+     "to": "HOU"
+    },
+    {
+     "players": [
+      "Dorian Finney-Smith"
+     ],
+     "picks": [
+      {
+       "y": 2027,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2028,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2033,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "HOU",
+     "to": "CHA"
+    }
+   ],
+   "text": "The [CHO] traded a 2033 2nd round draft pick (cash was later selected) to the [HOU] for Dorian Finney-Smith, a 2027 2nd round draft pick, a 2028 2nd round draft pick and a 2033 2nd round draft pick.  2027 2nd-rd pick is MEM own 2028 2nd-rd pick is HOU own 2033 2nd-rd pick is HOU own Houston received a trade exception.",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-06",
+   "moves": [
+    {
+     "players": [],
+     "picks": [
+      {
+       "y": 2030,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2031,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "DET",
+     "to": "OKC"
+    },
+    {
+     "players": [
+      "Isaiah Joe"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "OKC",
+     "to": "DET"
+    }
+   ],
+   "text": "The [DET] traded a 2030 2nd round draft pick and a 2031 2nd round draft pick to the [OKC] for Isaiah Joe.  2030 2nd-rd pick is MIN own 2030 2nd-rd pick is DET own Oklahoma City received a trade exception.",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-06",
+   "moves": [
+    {
+     "players": [
+      "Jaylen Brown"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "BOS",
+     "to": "PHI"
+    },
+    {
+     "players": [
+      "Paul George"
+     ],
+     "picks": [
+      {
+       "y": 2028,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2028,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2030,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2031,
+       "r": 1,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "PHI",
+     "to": "BOS"
+    }
+   ],
+   "text": "The [BOS] traded Jaylen Brown to the [PHI] for Paul George, a 2028 1st round draft pick, a 2028 2nd round draft pick, a 2030 2nd round draft pick and a 2031 1st round draft pick.  2028 1st-rd pick is PHI own 2028 2nd-rd pick is more favorable 2030 2nd-rd pick is more favorable 2031 1st-rd pick is more favorable Boston received a trade exception.",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-06",
+   "moves": [
+    {
+     "players": [
+      "Nate Ament",
+      "Tyler Herro",
+      "Kasparas Jakucionis",
+      "Jaime Jaquez Jr.",
+      "Kel'el Ware"
+     ],
+     "picks": [
+      {
+       "y": 2030,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2031,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2033,
+       "r": 1,
+       "orig": null
+      },
+      {
+       "y": 2033,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "MIA",
+     "to": "MIL"
+    },
+    {
+     "players": [
+      "Giannis Antetokounmpo",
+      "Bobby Portis"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "MIL",
+     "to": "MIA"
+    }
+   ],
+   "text": "The [MIA] traded Nate Ament, Tyler Herro, Kasparas Jakucionis, Jaime Jaquez Jr., Kel'el Ware, a 2030 1st round draft pick, a 2031 1st round draft pick, a 2033 1st round draft pick and a 2033 2nd round draft pick to the [MIL] for Giannis Antetokounmpo and Bobby Portis.  2030 1st-rd pick is a swap 2031 1st-rd pick is MIA own 2033 1st-rd pick is MIA own 2033 2nd-rd pick is MIA own Milwaukee received ",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-07-06",
+   "moves": [
+    {
+     "players": [],
+     "picks": [
+      {
+       "y": 2030,
+       "r": 2,
+       "orig": null
+      },
+      {
+       "y": 2032,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "ATL",
+     "to": "OKC"
+    },
+    {
+     "players": [
+      "Aaron Wiggins"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "OKC",
+     "to": "ATL"
+    }
+   ],
+   "text": "The [ATL] traded a 2030 2nd round draft pick and a 2032 2nd round draft pick to the [OKC] for Aaron Wiggins.  2030 2nd-rd pick is ATL own 2032 2nd-rd pick is least favorable Oklahoma City received a trade exception.",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-06-30",
+   "moves": [
+    {
+     "players": [
+      "Alpha Kaba"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "ATL",
+     "to": "SAC"
+    },
+    {
+     "players": [
+      "Devin Carter"
+     ],
+     "picks": [
+      {
+       "y": 2033,
+       "r": 2,
+       "orig": null
+      }
+     ],
+     "cash": false,
+     "from": "SAC",
+     "to": "ATL"
+    }
+   ],
+   "text": "The [ATL] traded Alpha Kaba to the [SAC] for Devin Carter and a 2033 2nd round draft pick.  2033 2nd-rd pick is SAC own Sacramento received a trade exception.",
+   "src": "bbref"
+  },
+  {
+   "date": "2026-06-29",
+   "moves": [
+    {
+     "players": [
+      "Ja Morant"
+     ],
+     "picks": [],
+     "cash": true,
+     "from": "MEM",
+     "to": "POR"
+    },
+    {
+     "players": [
+      "Jerami Grant",
+      "Kris Murray"
+     ],
+     "picks": [],
+     "cash": false,
+     "from": "POR",
+     "to": "MEM"
+    }
+   ],
+   "text": "The [MEM] traded Ja Morant and cash to the [POR] for Jerami Grant and Kris Murray.  Memphis received a trade exception. Portland received a trade exception.",
+   "src": "bbref"
+  }
+ ]
+}

@@ -522,6 +522,12 @@ _st = os.path.join(SRC, "standings_2026-27.json")
 if os.path.exists(_st):
     _sj = json.load(open(_st, encoding="utf-8"))
     js += "window.STANDINGS=%s;\n" % json.dumps({"fetched": _sj["fetched"], "url": _sj["url"], "teams": _sj["teams"]}, separators=(",", ":"))
+# this season's trades for the team-value model's history, from tools/fetch_trades.py
+_tr = os.path.join(SRC, "trades_2026-27.json")
+if os.path.exists(_tr):
+    _tj = json.load(open(_tr, encoding="utf-8"))
+    js += "window.TRADES=%s;\n" % json.dumps({"fetched": _tj["fetched"], "missing": _tj["missing"], "trades": [
+        {"date": t["date"], "src": t["src"], "moves": t["moves"]} for t in _tj["trades"]]}, separators=(",", ":"))
 js += "window.DATA_META=%s;\n" % json.dumps({
     "season": "2026-27",
     "value": {"model": "Cap Lab APM + BPM", "through": val["built"], "file": os.path.basename(val_file),

@@ -99,3 +99,15 @@
 .tv-card header select{flex:none;width:auto}
 .tv-card header>div{flex:1;min-width:0}
 .tv-rec{display:block;white-space:nowrap}
+.tv-plan{margin-top:12px;background:#f4f5f8;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.tv-plan label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.tv-plan select{font-size:13px;padding:6px 8px;background:#fff;max-width:100%}
+.tv-plan span{font-size:12px;color:var(--mut)}
+.tv-hist{margin-top:10px;font-size:13px}
+.tv-hist summary{cursor:pointer;font-weight:700;list-style-position:inside}
+.tv-hist summary em{font-style:normal;font-weight:400;color:var(--mut);font-size:12.5px;margin-left:4px}
+.tv-hist ul{margin:8px 0 0;padding-left:18px;color:#3c4150;line-height:1.5}
+.tv-hist li i{font-style:normal;color:#a8461a;font-weight:600}
+.tv-hist p{font-size:12px!important;color:#9ba1ad!important;margin:6px 0 0!important}
+.tv-lean{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#eceef2;color:#6b7180}
+.l-buying{background:#e6ecfd;color:#2f52bd}.l-selling{background:#fbebe2;color:#a8461a}

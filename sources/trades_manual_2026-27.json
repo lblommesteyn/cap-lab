@@ -1,0 +1,15 @@
+{
+ "note": "Trades Basketball-Reference's transactions page lists without names (its text is filled in by script). From ESPN's trade tracker; picks as ESPN states them.",
+ "url": "https://www.espn.com/nba/story/_/id/50433531/nba-trade-tracker-deal-details-2026-27-season",
+ "checked": "2026-12-18",
+ "trades": [
+  {"date": "2026-12-16", "gets": {"LAC": {"players": ["Aaron Gordon", "Zeke Nnaji"], "picks": [{"y": 2031, "r": 1, "orig": "CLE"}, {"y": 2032, "r": 2, "orig": "SAC"}]},
+                                  "DEN": {"players": ["Rui Hachimura", "Derrick Jones Jr.", "Kris Dunn"], "picks": []}}},
+  {"date": "2026-12-11", "gets": {"BKN": {"players": ["Trey Murphy III", "Jordan Poole"], "picks": []},
+                                  "NOP": {"players": ["Michael Porter Jr.", "Terance Mann"], "picks": [{"y": 2027, "r": 1, "orig": "NYK"}, {"y": 2029, "r": 1, "orig": null}, {"y": 2027, "r": 2, "orig": "LAL"}, {"y": 2028, "r": 2, "orig": "BKN"}]}}},
+  {"date": "2026-12-03", "gets": {"NOP": {"players": ["Jalen Green"], "picks": []},
+                                  "PHX": {"players": ["Dejounte Murray"], "picks": [{"y": 2033, "r": 2, "orig": "NOP"}, {"y": 2032, "r": 2, "orig": null, "swap": true}]}}},
+  {"date": "2026-11-08", "gets": {"OKC": {"players": ["Nique Clifford"], "picks": []},
+                                  "SAC": {"players": [], "picks": [{"y": 2028, "r": 2, "orig": "UTA"}, {"y": 2030, "r": 2, "orig": "MIN"}]}}}
+ ]
+}

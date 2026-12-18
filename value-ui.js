@@ -14,17 +14,17 @@
      day before (teamvalue.js rewind). Sources: sources/salary_corrections_2026-27.json, picks.json. */
   const EXAMPLES = {
     den: { note: "Scored as of Dec 15, the day before the trade: players and picks are moved back first. Denver got under the 2nd apron; the Clippers took Gordon's contract and two picks, and are reported to be planning to flip him.",
-      trade: { moves: [mv("Aaron Gordon", "DEN", "LAC"), mv("Zeke Nnaji", "DEN", "LAC"), mv("Rui Hachimura", "LAC", "DEN"), mv("Derrick Jones Jr.", "LAC", "DEN"), mv("Kris Dunn", "LAC", "DEN")],
+      trade: { date: "2026-12-16", moves: [mv("Aaron Gordon", "DEN", "LAC"), mv("Zeke Nnaji", "DEN", "LAC"), mv("Rui Hachimura", "LAC", "DEN"), mv("Derrick Jones Jr.", "LAC", "DEN"), mv("Kris Dunn", "LAC", "DEN")],
         picks: [{ y: 2031, r: 1, orig: "CLE", from: "DEN", to: "LAC", label: "2031 CLE 1st" }, { y: 2032, r: 2, orig: "SAC", from: "DEN", to: "LAC", label: "2032 SAC 2nd" }] } },
     bkn: { note: "Scored as of Dec 10, the day before the trade. Brooklyn took Murphy's three years and Poole's money; New Orleans got Porter's expiring deal, Mann and four picks.",
-      trade: { moves: [mv("Trey Murphy III", "NOP", "BKN"), mv("Jordan Poole", "NOP", "BKN"), mv("Michael Porter Jr.", "BKN", "NOP"), mv("Terance Mann", "BKN", "NOP")],
+      trade: { date: "2026-12-11", moves: [mv("Trey Murphy III", "NOP", "BKN"), mv("Jordan Poole", "NOP", "BKN"), mv("Michael Porter Jr.", "BKN", "NOP"), mv("Terance Mann", "BKN", "NOP")],
         picks: [{ y: 2027, r: 1, orig: "NYK", from: "BKN", to: "NOP", label: "2027 NYK 1st (top-16 prot.)", prot: { lo: 1, hi: 16, roll: [], conv: "none" } },
           { y: 2027, r: 2, orig: "LAL", from: "BKN", to: "NOP", label: "2027 LAL 2nd (conditional)" },
           { y: 2028, r: 2, orig: "BKN", from: "BKN", to: "NOP", label: "2028 BKN 2nd" },
           { y: 2029, r: 1, orig: "PHX", anyOf: ["HOU", "PHX", "DAL"], from: "BKN", to: "NOP", label: "2029 1st, worst of HOU/PHX/DAL" }] } },
   };
 
-  const state = { ex: "den", modes: {}, w: {}, custom: { a: "LAL", b: "UTA", out: { a: new Set(), b: new Set() }, picks: { a: new Set(), b: new Set() } } };
+  const state = { ex: "den", modes: {}, w: {}, plans: {}, custom: { a: "LAL", b: "UTA", out: { a: new Set(), b: new Set() }, picks: { a: new Set(), b: new Set() } } };
 
   /* ---- formatting ---- */
   const sgn = (x, d = 1) => (x > 0.005 ? "+" : x < -0.005 ? "−" : "±") + Math.abs(x).toFixed(d);
@@ -76,9 +76,9 @@
         if (!sides[0].outgoing.length && !sides[1].outgoing.length && !sides[0].picksOut.length && !sides[1].picksOut.length) {
           $("tvCards").innerHTML = `<p class="tv-empty">Pick players or picks on either side.</p>`; $("tvSummary").innerHTML = ""; $("tvStatus").textContent = ""; return;
         }
-        res = TV.evaluate(sides, weightsFor());
+        res = TV.evaluate(sides, weightsFor(), state.plans);
         try { legal = E.validateTrade(sides.map((s) => ({ abbr: s.abbr, outgoing: s.outgoing, incoming: s.incoming }))); } catch (e) { legal = null; }
-      } else res = TV.evaluateHistoric(EXAMPLES[state.ex].trade, weightsFor());
+      } else res = TV.evaluateHistoric(EXAMPLES[state.ex].trade, weightsFor(), state.plans);
       render(res, legal);
       $("tvStatus").textContent = `${TV.A.nsim.toLocaleString()} seasons simulated · ${Math.round(performance.now() - t0)} ms`;
     }, 30);
@@ -90,7 +90,7 @@
     const worst = teams.reduce((a, t) => (res[t].S.total < res[a].S.total ? t : a), teams[0]);
     const allYes = teams.every((t) => res[t].S.yes);
     $("tvSummary").innerHTML = `<div class="tv-verdict ${allYes ? "yes" : "no"}"><b>${allYes ? "Every team says yes" : teams.filter((t) => !res[t].S.yes).map((t) => NAMES[t]).join(" and ") + " would say no"}</b>
-      <span>Worst-off team: ${NAMES[worst]} at ${sgn(res[worst].S.total)}. Old Cap Lab view: ${teams.map((t) => `${t} ${sgn(res[t].D.now.we)} wins`).join(", ")}.</span>
+      <span>Worst-off team: ${NAMES[worst]} at ${sgn(res[worst].S.total)}. Old Cap Lab view: ${teams.map((t) => `${t} ${sgn(res[t].D.old)} wins`).join(", ")}.</span>
       ${legal ? `<span class="tv-legal ${legal.legal ? "ok" : "bad"}">${legal.legal ? "Legal under the CBA" : "Not legal: " + esc((legal.findings.find((f) => f.sev === "error") || {}).msg || "see the Trade Machine")}</span>` : ""}</div>`;
     $("tvCards").innerHTML = teams.map((t) => card(t, res[t], maxAbs)).join("");
   }
@@ -120,8 +120,30 @@
       <div class="tv-total ${S.yes ? "yes" : "no"}"><b>${sgn(S.total)}</b><span>${S.yes ? "says yes" : "says no"}</span></div>
       <div class="tv-dims">${rows}</div>
       ${flip ? `<p class="tv-flip">${flip}</p>` : ""}
+      ${planBox(t, x)}
+      ${histBox(P.hist)}
       <p class="tv-old">Window: later seasons count ×${P.disc} per year.${Object.hasOwn(state.w, t) ? ` <button data-reset="${t}">Reset weights</button>` : ""}</p>
     </article>`;
+  }
+
+  /* ---- plan for incoming players, and this season's trades ---- */
+  function planBox(t, x) {
+    const pl = x.D.plan, v = state.plans[t] || "auto";
+    const auto = pl.plan === "auto" ? (pl.fl.length ? `flips ${pl.fl.map((p) => p.player).join(", ")}` : "keeps everyone") : "";
+    return `<div class="tv-plan"><label>Incoming players <select data-plan="${t}">
+      <option value="auto"${v === "auto" ? " selected" : ""}>Auto${auto ? `: ${esc(auto)}` : ""}</option>
+      <option value="keep"${v === "keep" ? " selected" : ""}>Keep them (endpoint trade)</option>
+      <option value="flip"${v === "flip" ? " selected" : ""}>Flip them at the deadline (a step)</option></select></label>
+      <span>Auto flips players 27 and older when the team is retooling or rebuilding.</span></div>`;
+  }
+  function histBox(H) {
+    if (!H) return "";
+    const pk = (ps) => ps.map((r) => `${r.y} ${r.r === 1 ? "1st" : "2nd"}`).join(", ");
+    const side = (o) => [o.players.join(", "), pk(o.picks)].filter(Boolean).join("; ") || "cash or nothing";
+    const lean = { buying: "buying", selling: "selling", mixed: "mixed", quiet: "quiet" }[H.lean];
+    return `<details class="tv-hist"><summary>This season's trades <span class="tv-lean l-${H.lean}">${lean}</span> <em>${esc(H.summary)}</em></summary>
+      ${H.list.length ? `<ul>${H.list.slice().reverse().map((e) => `<li><b>${e.date.slice(5)}</b> with ${e.partners.join(", ")}: got ${esc(side(e.got))}; sent ${esc(side(e.sent))}${e.through.length ? ` <i>passed on ${esc(e.through.join(", "))}</i>` : ""}</li>`).join("")}</ul>` : ""}
+      ${H.missing.length ? `<p>${H.missing.length} trade${H.missing.length > 1 ? "s" : ""} league-wide (${H.missing.join(", ")}) have no details in either source and aren't counted.</p>` : ""}</details>`;
   }
 
   /* ---- league table ---- */
@@ -130,12 +152,12 @@
     const L = TV.league().sort((a, b) => b.sim.w - a.sim.w);
     const F1 = TV.firsts2027();
     const bar = (x) => `<span class="tv-pb"><i style="width:${Math.round(x * 100)}%"></i></span>${pct(x)}`;
-    $("tvLeague").innerHTML = `<thead><tr><th>Team</th><th>Record</th><th>Proj. wins</th><th>Playoffs</th><th>Title</th><th>2027 1st</th><th>Core age</th><th>Payroll</th><th>Mode</th></tr></thead><tbody>` +
+    $("tvLeague").innerHTML = `<thead><tr><th>Team</th><th>Record</th><th>Proj. wins</th><th>Playoffs</th><th>Title</th><th>2027 1st</th><th>Core age</th><th>Payroll</th><th>Trades</th><th>Mode</th></tr></thead><tbody>` +
       L.map((p) => {
         const f = F1[p.team], own = !f || f.holder === p.team;
         return `<tr><td><b>${p.team}</b> ${NAMES[p.team]}</td><td>${p.rec.w}-${p.rec.l}</td><td>${p.sim.w.toFixed(1)}</td><td>${bar(p.sim.playoff)}</td><td>${pct(p.sim.title)}</td>
           <td>${own ? "own" : `${f.holder}${f.kind === "swap" ? " (swap)" : f.kind === "cond" ? " (cond.)" : f.kind === "prot" ? ` (top-${f.hi} prot.)` : ""}`}</td>
-          <td>${p.age.toFixed(1)}</td><td>${E.TIER_LABEL[p.tier]}</td><td><span class="tv-mode m-${p.mode}">${p.label}</span></td></tr>`;
+          <td>${p.age.toFixed(1)}</td><td>${E.TIER_LABEL[p.tier]}</td><td><span class="tv-lean l-${p.hist.lean}" title="${esc(p.hist.summary)}">${p.hist.lean}</span></td><td><span class="tv-mode m-${p.mode}">${p.label}</span></td></tr>`;
       }).join("") + "</tbody>";
   }
 
@@ -152,9 +174,11 @@
       <dt>Money</dt><dd>Change in payroll and luxury tax through 2029-30, at the league's price of a win: <b>${M(TV.perWin())}</b> (salary above the minimum ÷ wins above replacement, every rated player). This season only payroll above the salary floor counts.</dd>
       <dt>Access to tools</dt><dd>${A.tools.apron2} wins for being under the 2nd apron, ${A.tools.apron1} more for being under the 1st (aggregation, sign-and-trades, the full MLE, buyout signings, unfrozen picks). Next season's line counts half.</dd>
       <dt>Flexibility</dt><dd>2027-28 cap room at ${Math.round(A.roomShare * 100)}% of the price of a win, expiring salary (matching money for later trades) at ${Math.round(A.expShare * 100)}%.</dd>
+      <dt>Resale (flip)</dt><dd>A team that isn't trying to win now may take a player to trade him on. Then he counts at what the best contend or push team would value him at (its own weights, its odds leverage, his salary and its tax), with the holder keeping ${Math.round(A.flipShare * 100)}% of that surplus. With no buyer above zero, moving him costs the shortfall. He plays for the holder until the Feb 11 deadline, and his later salary leaves its books.</dd>
+      <dt>Trade history</dt><dd>This season's trades (Basketball-Reference, plus ESPN where that page has no names) show which way a team has been moving: picks and young players in means selling, the reverse means buying. A bubble team that has been buying is treated as all in; one that has been selling, as retooling. A player a team got and then sent on marks that earlier trade as a step.</dd>
       <dt>Fit, risk, context</dt><dd>Not built yet (design doc phases 5 and 7).</dd></dl>`;
     const fields = [["titleWE", "Title worth (wins)", 1], ["playoffWE", "Playoff berth worth (wins)", 0.5], ["tools.apron2", "Under the 2nd apron (wins)", 0.5],
-      ["tools.apron1", "Under the 1st apron (wins)", 0.5], ["roomShare", "Cap room, share of a win's price", 0.05], ["blend", "Strength from roster (vs record)", 0.05]];
+      ["tools.apron1", "Under the 1st apron (wins)", 0.5], ["roomShare", "Cap room, share of a win's price", 0.05], ["flipShare", "Resale: share the seller keeps", 0.05], ["history", "Use trade history (1 on, 0 off)", 1], ["blend", "Strength from roster (vs record)", 0.05]];
     const get = (k) => k.split(".").reduce((o, x) => o[x], A);
     $("tvAssume").innerHTML = fields.map(([k, l, st]) => `<label>${l}<input type="number" step="${st}" value="${get(k)}" data-a="${k}"></label>`).join("");
   }
@@ -163,7 +187,7 @@
   document.addEventListener("change", (e) => {
     const el = e.target;
     if (el.id === "tvTrade") {
-      state.ex = el.value; state.modes = {}; state.w = {};
+      state.ex = el.value; state.modes = {}; state.w = {}; state.plans = {};
       $("tvBuilder").hidden = state.ex !== "custom";
       $("tvNote").textContent = state.ex === "custom" ? "Scored against today's rosters. Players' wins are this season's Cap Lab values." : EXAMPLES[state.ex].note;
       if (state.ex === "custom") builder();
@@ -176,6 +200,8 @@
       const s = state.custom.picks[el.dataset.pk]; el.checked ? s.add(el.dataset.key) : s.delete(el.dataset.key); run();
     } else if (el.type === "range" && el.dataset.t) {
       (state.w[el.dataset.t] = state.w[el.dataset.t] || {})[el.dataset.k] = parseFloat(el.value); run();
+    } else if (el.dataset.plan) {
+      state.plans[el.dataset.plan] = el.value; run();
     } else if (el.dataset.mode) {
       state.modes[el.dataset.mode] = el.value; delete state.w[el.dataset.mode]; run();
     } else if (el.dataset.a) {

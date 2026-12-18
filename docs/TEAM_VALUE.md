@@ -172,6 +172,35 @@ Every completed trade was acceptable to both teams. That is revealed preference:
 
 This is also publishable on its own.
 
+## Trade history and intermediary trades
+
+A trade is not always an endpoint. Two things change how one should be read:
+
+- **History.** A team's earlier trades this season show its direction better than its record
+  does: firsts and young players coming in means selling, the reverse means buying.
+  `tools/fetch_trades.py` builds `sources/trades_2026-27.json` from Basketball-Reference's
+  transactions page (ESPN's tracker for the trades that page lists without names; five offseason
+  trades are in neither and are listed as missing). In the prototype a bubble team that has been
+  buying is treated as all in (contend), one that has been selling as retooling, and a retooling
+  team that has been buying as pushing. A contender that sold stays a contender. A player a team
+  received and later sent on marks the earlier trade as a step.
+- **Intermediary trades.** A team that isn't trying to win now may take a player to trade him on.
+  Then he is worth what a buyer would give, not what he does on the floor: the best contend or push
+  team's own weighted value for him (its weights, its simulated odds leverage, his salary and its
+  tax), of which the holder keeps a share (50% by default). If no buyer comes out ahead, moving him
+  costs the shortfall. He plays for the holder until the deadline and his later salary leaves its
+  books. Each side has a plan: keep, flip, or auto (retool and rebuild teams flip incoming players
+  27 and older).
+
+On the Gordon trade this moves the Clippers from -8.3 (keep) to -0.5 (flip): the salary leaves
+their books, but no contender values Gordon above zero on current ratings, so they would have to
+attach something to move him. The remaining gap is a question about Gordon's rating (phase 1), not
+about the Clippers' plan.
+
+Next: score a sequence of trades as one plan (Cap Lab's Plans already chain trades), so a step is
+judged by where the sequence ends; and count resale value only when the player can actually be
+moved in time (aggregation limits and trade restrictions from `rules_2026-27.json`).
+
 ## Phases
 
 1. **Ratings.** Court-model ratings as the prior, with uncertainty, in the daily build. Re-check

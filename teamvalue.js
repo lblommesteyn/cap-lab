@@ -16,7 +16,8 @@
      strength around that estimate (win% per game). tools: value of being under each apron (WE).
      roomShare / expShare: share of market value a dollar of cap room / expiring salary is worth. */
   const A = { titleWE: 30, playoffWE: 4, recK: 25, blend: 0.5, sd: 0.035, nsim: 4000,
-    tools: { apron2: 4, apron1: 2 }, roomShare: 0.5, expShare: 0.1 };
+    tools: { apron2: 4, apron1: 2 }, roomShare: 0.5, expShare: 0.1,
+    flipShare: 0.5, deadline: "2027-02-11", seasonEnd: "2027-04-12", history: 1 };
 
   const DIMS = [
     { k: "now", name: "Wins this season", unit: "wins", built: true },
@@ -26,6 +27,7 @@
     { k: "money", name: "Money", unit: "salary + tax", built: true },
     { k: "tools", name: "Access to tools", unit: "apron lines", built: true },
     { k: "flex", name: "Flexibility", unit: "cap room, expiring salary", built: true },
+    { k: "resale", name: "Resale (flip)", unit: "what a buyer would give", built: true },
     { k: "fit", name: "Fit", unit: "minutes", built: false },
     { k: "risk", name: "Risk", unit: "spread", built: false },
     { k: "context", name: "Context", unit: "reporting", built: false },
@@ -35,13 +37,13 @@
   /* ---- modes: weights by dimension, and how far ahead the team looks ------------------------
      disc: weight on each later season's wins (season i counts disc^i). */
   const MODES = {
-    contend: { label: "Contend", w: { now: 1, odds: 1, future: 1, picks: 0.5, money: 0.4, tools: 1, flex: 0.3 }, disc: 0.7,
+    contend: { label: "Contend", w: { now: 1, odds: 1, future: 1, picks: 0.5, money: 0.4, tools: 1, flex: 0.3, resale: 1 }, disc: 0.7,
       blurb: "wins now matter most, title odds above all; picks and money are currency" },
-    push: { label: "Push", w: { now: 1, odds: 1, future: 1, picks: 0.8, money: 0.7, tools: 0.7, flex: 0.6 }, disc: 0.8,
+    push: { label: "Push", w: { now: 1, odds: 1, future: 1, picks: 0.8, money: 0.7, tools: 0.7, flex: 0.6, resale: 1 }, disc: 0.8,
       blurb: "on the playoff line: wins that move the odds matter, but not at any price" },
-    retool: { label: "Retool", w: { now: 0.4, odds: 0.5, future: 1, picks: 1, money: 1, tools: 0.4, flex: 1 }, disc: 0.9,
+    retool: { label: "Retool", w: { now: 0.4, odds: 0.5, future: 1, picks: 1, money: 1, tools: 0.4, flex: 1, resale: 1 }, disc: 0.9,
       blurb: "not winning this year, no lottery payoff either: values the next core and flexibility" },
-    rebuild: { label: "Rebuild", w: { now: 0.1, odds: 0.2, future: 1, picks: 1.2, money: 1, tools: 0.2, flex: 1 }, disc: 1,
+    rebuild: { label: "Rebuild", w: { now: 0.1, odds: 0.2, future: 1, picks: 1.2, money: 1, tools: 0.2, flex: 1, resale: 1 }, disc: 1,
       blurb: "owns its pick: losing helps, so picks, young players and room matter most" },
   };
 
@@ -123,15 +125,16 @@
      2027 lottery (2019 odds, top four drawn) for the 14 non-playoff teams. */
   const LOTTO = [140, 140, 140, 125, 105, 90, 75, 60, 45, 30, 20, 15, 10, 5];
   let _draws = null;
-  function draws() {
-    const n = A.nsim, per = 30 * 5 + 6 + 15 + 4;
+  function draws(n = A.nsim) {
+    const per = 30 * 5 + 6 + 15 + 4;
     if (_draws && _draws.n === n) return _draws;
+    if (_draws && _draws.n > n) return _draws;   // a prefix of a longer run is the same draws
     const u = rng(2027), d = new Float64Array(n * per);
     for (let i = 0; i < n * per; i++) d[i] = u();
     return (_draws = { n, per, d });
   }
-  function simulate(shift = {}) {
-    const B = base(), T = B.T, N = T.length, F1 = firsts2027(), D = draws();
+  function simulate(shift = {}, nsim = A.nsim) {
+    const B = base(), T = B.T, N = T.length, F1 = firsts2027(), D0 = draws(nsim), D = { ...D0, n: Math.min(nsim, D0.n) };
     const idx = Object.fromEntries(T.map((t, i) => [t, i]));
     const p = T.map((t) => Math.min(0.9, Math.max(0.1, B.p[t] + (shift[t] || 0) / B.left[t])));
     const acc = T.map(() => ({ w: 0, playoff: 0, r2: 0, cf: 0, finals: 0, title: 0, pick: 0, slot: 0 }));
@@ -201,6 +204,48 @@
     const w = sum(top, (p) => Math.max(0.1, E.valOf(p)));
     return w ? sum(top, (p) => p.age * Math.max(0.1, E.valOf(p))) / w : 27;
   }
+  /* ---- trade history -------------------------------------------------------------------------
+     This season's trades (window.TRADES, tools/fetch_trades.py) before asOf, from team t's side:
+     what it got and sent, and which way that points. Direction: +1 per first-round pick gained,
+     +0.3 per second, +0.5 per veteran (29+) sent or young player (24 and under) received; the
+     opposite for the reverse. A player received and later sent on is a pass-through: that earlier
+     trade was a step, not an endpoint. Ages are today's, for players still on a roster. */
+  let _asOf = null;
+  function playerIndex() {
+    const m = new Map();
+    for (const t of teams()) for (const p of roster(t)) m.set(p.player, { ...p, team: t });
+    return m;
+  }
+  function history(t, asOf = _asOf) {
+    const TR = (window.TRADES && window.TRADES.trades) || [], idx = playerIndex();
+    const list = [], H = { firstsIn: 0, firstsOut: 0, secondsIn: 0, secondsOut: 0, vetsIn: 0, vetsOut: 0, youngIn: 0, youngOut: 0, unknown: 0 };
+    const got = new Map();
+    for (const tr of TR.slice().sort((a, b) => (a.date < b.date ? -1 : 1))) {
+      if (asOf && tr.date >= asOf) continue;
+      if (!tr.moves) continue;
+      const inn = tr.moves.filter((m) => m.to === t), outm = tr.moves.filter((m) => m.from === t);
+      if (!inn.length && !outm.length) continue;
+      const e = { date: tr.date, src: tr.src, got: { players: [], picks: [] }, sent: { players: [], picks: [] }, partners: [...new Set([...inn.map((m) => m.from), ...outm.map((m) => m.to)])], through: [] };
+      for (const m of inn) { e.got.players.push(...m.players); e.got.picks.push(...m.picks); }
+      for (const m of outm) { e.sent.players.push(...m.players); e.sent.picks.push(...m.picks); }
+      for (const r of e.got.picks) r.r === 1 ? H.firstsIn++ : H.secondsIn++;
+      for (const r of e.sent.picks) r.r === 1 ? H.firstsOut++ : H.secondsOut++;
+      const age = (n) => (idx.get(n) || {}).age;
+      for (const n of e.got.players) { const a = age(n); if (a >= 29) H.vetsIn++; else if (a <= 24) H.youngIn++; got.set(n, tr.date); }
+      for (const n of e.sent.players) { const a = age(n); if (a >= 29) H.vetsOut++; else if (a <= 24) H.youngOut++; if (got.has(n)) e.through.push(`${n} (got ${got.get(n)})`); }
+      list.push(e);
+    }
+    const missing = ((window.TRADES && window.TRADES.missing) || []).filter((d) => !asOf || d < asOf);
+    const dir = H.firstsIn - H.firstsOut + 0.3 * (H.secondsIn - H.secondsOut) + 0.5 * (H.vetsOut - H.vetsIn + H.youngIn - H.youngOut);
+    const lean = dir >= 1 ? "selling" : dir <= -1 ? "buying" : list.length ? "mixed" : "quiet";
+    const parts = [];
+    const n = (k, w) => (H[k] ? `${H[k]} ${w}${H[k] > 1 ? "s" : ""}` : "");
+    const gotTxt = [n("firstsIn", "first"), n("secondsIn", "second"), n("vetsIn", "veteran"), n("youngIn", "young player")].filter(Boolean).join(", ");
+    const sentTxt = [n("firstsOut", "first"), n("secondsOut", "second"), n("vetsOut", "veteran"), n("youngOut", "young player")].filter(Boolean).join(", ");
+    if (gotTxt) parts.push("got " + gotTxt); if (sentTxt) parts.push("sent " + sentTxt);
+    return { list, H, dir, lean, missing, summary: list.length ? `${list.length} trade${list.length > 1 ? "s" : ""} this season: ${parts.join("; ") || "players only"}` : "no trades this season" };
+  }
+
   function profile(t) {
     const S = sim0()[t], B = base(), f = firsts2027()[t], rec = B.rec[t];
     const owns = !f || (f.holder === t);
@@ -218,6 +263,14 @@
       mode = "retool"; why.push(`playoff odds ${pct(S.playoff)}`);
       why.push(owns ? `core is older (${age.toFixed(1)}), so not a full teardown` : `${f.holder} holds its 2027 first${f.kind === "swap" ? " (swap)" : f.kind === "cond" ? " (conditional)" : f.kind === "prot" ? ` (top-${f.hi} protected)` : ""}, so losing buys it nothing`);
     }
+    // history nudges the mode one step: a bubble team that has been buying is all in; one that has
+    // been selling is already retooling; a retooling team that has been buying is pushing. A
+    // contender that sold (picks for a re-shuffle) stays a contender: its odds say so.
+    const hist = history(t);
+    if (A.history && hist.lean === "buying" && mode === "push") { mode = "contend"; why.push(`has been buying (${hist.summary}), so treated as all in`); }
+    else if (A.history && hist.lean === "selling" && mode === "push") { mode = "retool"; why.push(`has been selling (${hist.summary}), so already retooling`); }
+    else if (A.history && hist.lean === "buying" && mode === "retool") { mode = "push"; why.push(`has been buying (${hist.summary}), so still pushing`); }
+    else if (hist.list.length) why.push(hist.summary);
     const M = MODES[mode];
     let disc = M.disc;
     if (mode === "contend" && age >= 29) { disc = 0.55; why.push(`short window: core age ${age.toFixed(1)}`); }
@@ -225,7 +278,7 @@
     const w = { ...M.w };
     if (rep) { w.money = +(w.money * 0.7).toFixed(2); why.push("repeat taxpayer: has paid tax before, so money weighs less"); }
     if (tier === "second_apron" || tier === "first_apron") why.push(`over the ${tier === "second_apron" ? "2nd" : "1st"} apron`);
-    return { team: t, mode, inferred: mode, label: M.label, blurb: M.blurb, w, disc, why, owns, age, tier, rec, sim: S, repeater: rep, first: f };
+    return { team: t, mode, inferred: mode, label: M.label, blurb: M.blurb, w, disc, why, owns, age, tier, rec, sim: S, repeater: rep, first: f, hist };
   }
   function presetProfile(t, mode) {
     const P = profile(t);
@@ -251,14 +304,68 @@
     if (ref.anyOf) return Math.min(...ref.anyOf.map((o) => PE.valueOf(ref.y, ref.r, o, null).value));
     return PE.valueOf(ref.y, ref.r, ref.orig, ref.prot || null).value;
   }
-  function deltas(sides) {
-    const shift = {};
-    for (const s of sides) shift[s.abbr] = sum(s.incoming || [], E.valOf) - sum(s.outgoing || [], E.valOf);
+  /* ---- resale: an intermediary trade -------------------------------------------------------
+     A team that isn't trying to win now may take a player to trade him on, not to play him. Then
+     what he is worth to it is what a buyer would give. A buyer is any contend or push team; its
+     value for the player is its own weighted sum (wins, odds via its leverage, later seasons,
+     salary and this season's tax at its money weight), before whatever it sends back. The holder
+     keeps flipShare of the best buyer's surplus; with no buyer above zero, moving him costs the
+     shortfall (a sweetener). Leverage: a team's odds value per win of added talent, simulated. */
+  const _lev = new Map();
+  function leverage(T) {
+    if (_lev.has(T)) return _lev.get(T);
+    const n = 1500;
+    if (!_lev.has("_base")) _lev.set("_base", simulate({}, n));
+    const a = _lev.get("_base")[T], b = simulate({ [T]: 2 }, n)[T];
+    const v = (A.playoffWE * (b.playoff - a.playoff) + A.titleWE * (b.title - a.title)) / 2;
+    _lev.set(T, v); return v;
+  }
+  function buyerValue(T, p) {
+    const P = profile(T), PW = perWin(), lt = MY.longTerm(p, mpgTeam(p)), v = E.valOf(p);
+    const fut = sum(lt.wins, (x, i) => (i ? x * P.disc ** i : 0));
+    const left = base().left[T], ts = E.teamSalary(T);
+    const cost = p.salary * left / 82 + sum((p.yrs || []).slice(1), (x) => x || 0) + (E.teamTax(T, ts + p.salary) - E.teamTax(T, ts));
+    return P.w.now * v + P.w.odds * leverage(T) * v + P.w.future * fut - P.w.money * cost / PW;
+  }
+  function resale(p, excl = []) {
+    let best = { team: null, val: -Infinity };
+    for (const T of teams()) {
+      if (excl.includes(T)) continue;
+      const m = profile(T).mode;
+      if (m !== "contend" && m !== "push") continue;
+      const val = buyerValue(T, p);
+      if (val > best.val) best = { team: T, val };
+    }
+    return best;
+  }
+  // share of the rest of the season left at the trade deadline (by calendar days)
+  function beforeDeadline() {
+    const d = (x) => new Date(x + "T12:00:00Z").getTime(), now = d(_asOf || E.today());
+    return Math.max(0, Math.min(1, (d(A.deadline) - now) / (d(A.seasonEnd) - now)));
+  }
+  /* plan per team: "keep" (every incoming player stays), "flip" (every incoming player is traded on
+     at the deadline) or "auto" (a retool or rebuild team flips incoming players 27 and older) */
+  function flipped(t, inc, plan) {
+    if (plan === "keep") return [];
+    if (plan === "flip") return inc.slice();
+    const m = profile(t).mode;
+    return m === "retool" || m === "rebuild" ? inc.filter((p) => (p.age || 0) >= 27) : [];
+  }
+
+  function deltas(sides, plans = {}) {
+    const shift = {}, FL = {}, fDL = beforeDeadline();
+    for (const s of sides) {
+      const fl = flipped(s.abbr, s.incoming || [], plans[s.abbr] || "auto"), names = new Set(fl.map((p) => p.player));
+      FL[s.abbr] = { plan: plans[s.abbr] || "auto", fl, keep: (s.incoming || []).filter((p) => !names.has(p.player)) };
+      // flipped players play for the team until the deadline only
+      shift[s.abbr] = sum(FL[s.abbr].keep, E.valOf) + fDL * sum(fl, E.valOf) - sum(s.outgoing || [], E.valOf);
+    }
     const S0 = sim0(), S1 = simulate(shift), PW = perWin();
-    const trade = sides.map((s) => ({ abbr: s.abbr, outgoing: s.outgoing || [], incoming: s.incoming || [] }));
+    const trade = sides.map((s) => ({ abbr: s.abbr, outgoing: s.outgoing || [], incoming: FL[s.abbr].keep }));
+    const parties = sides.map((s) => s.abbr);
     const out = {};
     for (const s of sides) {
-      const t = s.abbr, inc = s.incoming || [], og = s.outgoing || [], P = profile(t);
+      const t = s.abbr, inc = FL[s.abbr].keep, fl = FL[s.abbr].fl, og = s.outgoing || [], P = profile(t);
       const a = S0[t], b = S1[t];
       // later seasons: each player's projected wins (multiyear.longTerm), by season index
       const later = (ps) => { const v = [0, 0, 0, 0, 0, 0]; for (const p of ps) MY.longTerm(p, mpgTeam(p)).wins.forEach((x, i) => { if (i) v[i] += x; }); return v; };
@@ -270,7 +377,8 @@
       // Later seasons count every committed dollar: those books are mostly unsigned, so the floor
       // would make almost any salary look free.
       const paid = (bk) => bk.map((x, i) => (i === 0 ? Math.max(x.committed, x.L.floor) * left / 82 : x.committed));
-      const p0 = paid(bb), p1 = paid(ba), dPay = sum(p1, (x, i) => x - p0[i]);
+      const p0 = paid(bb), p1 = paid(ba), dPay = sum(p1, (x, i) => x - p0[i]) + sum(fl, (p) => p.salary) * left / 82 * fDL;
+      const rs = fl.map((p) => { const r = resale(p, parties); return { p, r, val: r.val > 0 ? A.flipShare * r.val : r.val }; });
       const dTax = sum(ba, (x) => x.tax) - sum(bb, (x) => x.tax);
       const dSal = sum(inc, (p) => p.salary) - sum(og, (p) => p.salary);
       const tier0 = E.tierOfTeam(t), tier1 = E.tierOfTeam(t, E.teamSalary(t) + dSal);
@@ -295,6 +403,11 @@
           detail: tier0 === tier1 && nx0 === nx1 ? `no line crossed (${E.TIER_LABEL[tier0]})` : `${E.TIER_LABEL[tier0]} → ${E.TIER_LABEL[tier1]} this season` + (nx0 !== nx1 ? `; 2027-28 ${E.TIER_LABEL[nx0]} → ${E.TIER_LABEL[nx1]}` : "") },
         flex: { raw: { room0, room1, dExp }, we: (A.roomShare * (room1 - room0) + A.expShare * dExp) / PW,
           detail: `2027-28 cap room ${room0 > 0 ? M(room0) : "none"} → ${room1 > 0 ? M(room1) : "none"}; expiring salary ${dm(dExp)}` },
+        resale: { raw: rs, we: sum(rs, (x) => x.val),
+          detail: rs.length ? rs.map((x) => x.r.team ? `${x.p.player}: best buyer ${x.r.team} ${x.r.val >= 0 ? "+" : "−"}${Math.abs(x.r.val).toFixed(1)}${x.r.val > 0 ? `, keeps ${Math.round(A.flipShare * 100)}%` : ", needs a sweetener"}` : `${x.p.player}: no buyer`).join("; ") + ` (played until the deadline: ${Math.round(fDL * 100)}% of the rest of the season)`
+            : (inc.length ? "keeps every incoming player" : "nothing to flip") },
+        plan: FL[s.abbr],
+        old: sum(s.incoming || [], E.valOf) - sum(og, E.valOf),     // today's Cap Lab number: rest-of-season wins in minus out
       };
     }
     return out;
@@ -354,17 +467,18 @@
       picksOut: (trade.picks || []).filter((x) => x.from === t), picksIn: (trade.picks || []).filter((x) => x.to === t) }));
     return { R, P, ADJ, sides };
   }
-  function evaluate(sides, modes = {}) {
-    const D = deltas(sides), out = {};
+  function evaluate(sides, modes = {}, plans = {}) {
+    const D = deltas(sides, plans), out = {};
     for (const s of sides) { const P = presetProfile(s.abbr, modes[s.abbr]); if (modes["w:" + s.abbr]) P.w = { ...P.w, ...modes["w:" + s.abbr] }; out[s.abbr] = { P, D: D[s.abbr], S: score(D[s.abbr], P) }; }
     return out;
   }
-  function evaluateHistoric(trade, modes = {}) {
-    const w = rewind(trade);
-    return withWorld(w, () => evaluate(w.sides, modes));
+  function evaluateHistoric(trade, modes = {}, plans = {}) {
+    const w = rewind(trade), a0 = _asOf;
+    _asOf = trade.date || null;
+    try { return withWorld(w, () => evaluate(w.sides, modes, plans)); } finally { _asOf = a0; window.TV.reset(); }
   }
   function league() { return teams().map((t) => profile(t)); }
 
-  window.TV = { A, DIMS, BUILT, MODES, base, simulate, sim0, profile, presetProfile, deltas, score, evaluate, evaluateHistoric, rewind, withWorld, league, mpgTeam, perWin, firsts2027, coreAge, pickVal,
-    reset() { _base = null; _sim0 = null; _draws = null; } };
+  window.TV = { A, DIMS, BUILT, MODES, base, simulate, sim0, profile, presetProfile, deltas, score, evaluate, history, resale, buyerValue, leverage, beforeDeadline, evaluateHistoric, rewind, withWorld, league, mpgTeam, perWin, firsts2027, coreAge, pickVal,
+    reset() { _base = null; _sim0 = null; _lev.clear(); } };
 })();
