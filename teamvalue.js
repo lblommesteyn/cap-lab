@@ -274,6 +274,22 @@
       summary: events.length ? `${trades.length} trade${trades.length === 1 ? "" : "s"}, ${sigs.length} multi-year signing${sigs.length === 1 ? "" : "s"}; net ${dir >= 0 ? "+" : "−"}${Math.abs(dir).toFixed(1)} toward ${dir >= 0 ? "building" : "winning now"}` : "no trades or multi-year signings this season" };
   }
 
+  /* ---- where a team stands: picks left and who it pays ----------------------------------------
+     History is what a team did this season; this is what it is now. Firsts out: its own firsts
+     2027-2033 held by other teams (a swap, protected or conditional pick counts half). Firsts in:
+     other teams' firsts it holds (same rule). Vet share: the share of this season's salary on
+     players 29 and older. all-in = (firsts out - firsts in) + 4 x (vet share - 0.4); >= 3 means a
+     team has spent its future on a veteran roster: it has nothing to tank for, so it is playing
+     for now. A stash (3+ net firsts in) with a vet share under 0.4 means building. */
+  function standing(t) {
+    const P = window.PICKS ? window.PICKS.picks.filter((p) => p.r === 1) : [];
+    const half = (p) => (p.kind === "swap" || p.kind === "cond" || p.kind === "prot" ? 0.5 : 1);
+    const out = sum(P.filter((p) => p.orig === t && p.holder !== t), half), inn = sum(P.filter((p) => p.orig !== t && p.holder === t), half);
+    const R = roster(t), tot = sum(R, (p) => p.salary) || 1, vet = sum(R.filter((p) => (p.age || 0) >= 29), (p) => p.salary) / tot;
+    const allIn = out - inn + 4 * (vet - 0.4);
+    return { out, inn, net: inn - out, vet, allIn, isAllIn: allIn >= 3, stash: inn - out >= 3 && vet < 0.4 };
+  }
+
   function profile(t) {
     const S = sim0()[t], B = base(), f = firsts2027()[t], rec = B.rec[t];
     const owns = !f || (f.holder === t);
@@ -297,21 +313,32 @@
     // contender that sold (picks for a re-shuffle) stays a contender: its odds say so.
     const hist = history(t);
     const bigTxt = hist.big ? `; biggest: ${hist.bigText}` : "";
-    if (A.history && hist.lean === "buying" && mode === "push") { mode = "contend"; why.push(`has been buying${bigTxt}, so treated as all in`); }
-    else if (A.history && hist.lean === "selling" && mode === "push") { mode = "retool"; why.push(`has been building${bigTxt}, so already retooling`); }
-    else if (A.history && hist.lean === "buying" && mode === "retool" && S.playoff >= 0.15) { mode = "push"; why.push(`has been buying${bigTxt}, so still pushing`); }
-    else if (hist.big) why.push(`biggest move: ${hist.bigText}`);
+    const st = standing(t);
+    const fx = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
+    const stTxt = `owes ${fx(st.out)} of its next 7 firsts${st.inn ? `, holds ${fx(st.inn)} from others` : ""}, ${Math.round(st.vet * 100)}% of its salary on players 29+`;
+    const buyH = A.history && hist.lean === "buying", buyS = A.history && st.isAllIn;
+    const sellH = A.history && hist.lean === "selling", sellS = A.history && st.stash;
+    if ((buyH || buyS) && mode === "push") {
+      mode = "contend"; why.push(buyS ? `all in: ${stTxt}` : `has been buying${bigTxt}`, "so treated as contending");
+    } else if ((buyS || (buyH && S.playoff >= 0.15)) && mode === "retool") {
+      mode = "push"; why.push(buyS ? `all in: ${stTxt}; with no picks to rebuild with, it plays for now` : `has been buying${bigTxt}, so still pushing`);
+    } else if ((sellH || sellS) && !buyS && mode === "push") {
+      mode = "retool"; why.push(sellS ? `building: ${stTxt}` : `has been building${bigTxt}`, "so already retooling");
+    } else {
+      if (st.isAllIn || st.stash) why.push(`${st.isAllIn ? "all in" : "building"}: ${stTxt}`);
+      if (hist.big) why.push(`biggest move: ${hist.bigText}`);
+    }
     // a team that just committed big money to winning now has shown it will pay: money weighs less
-    const spent = hist.events.some((e) => e.w > 0.5 && e.dir < 0 && e.mag >= 6);
+    const spent = hist.events.some((e) => e.w > 0.5 && e.dir < 0 && e.mag >= 6) || st.isAllIn;
     const M = MODES[mode];
     let disc = M.disc;
     if (mode === "contend" && age >= 29) { disc = 0.55; why.push(`short window: core age ${age.toFixed(1)}`); }
     if ((mode === "rebuild" || mode === "retool") && age <= 25) why.push(`young core (${age.toFixed(1)})`);
     const w = { ...M.w };
     if (rep) { w.money = +(w.money * 0.7).toFixed(2); why.push("repeat taxpayer: has paid tax before, so money weighs less"); }
-    if (A.history && spent && mode !== "rebuild") { w.money = +(w.money * 0.8).toFixed(2); why.push("made a big win-now move in the last ~3 months, so money weighs less"); }
+    if (A.history && spent && mode !== "rebuild") { w.money = +(w.money * 0.8).toFixed(2); why.push(st.isAllIn ? "has already spent its future on this roster, so money weighs less" : "made a big win-now move in the last ~3 months, so money weighs less"); }
     if (tier === "second_apron" || tier === "first_apron") why.push(`over the ${tier === "second_apron" ? "2nd" : "1st"} apron`);
-    return { team: t, mode, inferred: mode, label: M.label, blurb: M.blurb, w, disc, why, owns, age, tier, rec, sim: S, repeater: rep, first: f, hist };
+    return { team: t, mode, inferred: mode, label: M.label, blurb: M.blurb, w, disc, why, owns, age, tier, rec, sim: S, repeater: rep, first: f, hist, st };
   }
   function presetProfile(t, mode) {
     const P = profile(t);
@@ -512,6 +539,6 @@
   }
   function league() { return teams().map((t) => profile(t)); }
 
-  window.TV = { A, DIMS, BUILT, MODES, base, simulate, sim0, profile, presetProfile, deltas, score, evaluate, history, resale, buyerValue, leverage, beforeDeadline, evaluateHistoric, rewind, withWorld, league, mpgTeam, perWin, firsts2027, coreAge, pickVal,
+  window.TV = { A, DIMS, BUILT, MODES, base, simulate, sim0, profile, presetProfile, deltas, score, evaluate, history, standing, resale, buyerValue, leverage, beforeDeadline, evaluateHistoric, rewind, withWorld, league, mpgTeam, perWin, firsts2027, coreAge, pickVal,
     reset() { _base = null; _sim0 = null; _lev.clear(); } };
 })();

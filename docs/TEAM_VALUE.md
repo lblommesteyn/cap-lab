@@ -193,6 +193,14 @@ A trade is not always an endpoint. Two things change how one should be read:
   of the season at size 29, but at July it now counts x0.25; Denver's and the Clippers' Dec 16
   trade counts x0.98). A big win-now move in the last few months lowers the money weight: the
   owner has shown it will pay. The retool-to-push nudge needs 15%+ playoff odds.
+- **Where a team stands.** History is a flow; the state matters too. A team that has already
+  traded its future firsts and pays veterans is committed whatever it did this month. Firsts out
+  (own 2027-2033 firsts held elsewhere, swaps and protected picks at half), firsts in, and the
+  share of salary on players 29+ give all-in = out - in + 4 x (vet share - 0.4). At 3 or more a team
+  moves up a step (retool to push, push to contend) regardless of odds: with no picks there is
+  nothing to tank for. Today: Knicks 5.6, Miami 4.7, Phoenix 3.9 (11% playoff odds, now push),
+  Denver and Minnesota 3.4. A stash of 3+ net firsts with a younger payroll reads as building
+  (Charlotte, Memphis, Brooklyn).
 - **Intermediary trades.** A team that isn't trying to win now may take a player to trade him on.
   Then he is worth what a buyer would give, not what he does on the floor: the best contend or push
   team's own weighted value for him (its weights, its simulated odds leverage, his salary and its

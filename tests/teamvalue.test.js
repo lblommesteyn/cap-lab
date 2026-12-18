@@ -82,6 +82,12 @@ check("keep and flip give Denver the same score", near(flip.DEN.S.total, den.DEN
 const lev = T.map((t) => TV.leverage(t));
 check("leverage is never negative", lev.every((x) => x >= -0.05), Math.min(...lev));
 
+const stOf = Object.fromEntries(all.map((p) => [p.team, p]));
+check("Knicks (3.5 firsts out, 90%+ pay on 29+) read all in", stOf.NYK.st.isAllIn && stOf.NYK.st.vet > 0.9);
+check("an all-in team is never left retooling or rebuilding", all.filter((p) => p.st.isAllIn).every((p) => p.mode === "push" || p.mode === "contend"));
+check("Phoenix (no picks, vets, 11% odds) is pushing, not retooling", stOf.PHX.mode === "push");
+check("Charlotte (4.5 firsts in) reads as a stash", stOf.CHA.st.stash);
+
 // 7. the score: weights scale it, and the break-even weight really flips the answer
 const lac = den.LAC;
 if (lac.S.flip && lac.S.flip.at >= 0) {
