@@ -204,46 +204,74 @@
     const w = sum(top, (p) => Math.max(0.1, E.valOf(p)));
     return w ? sum(top, (p) => p.age * Math.max(0.1, E.valOf(p))) / w : 27;
   }
-  /* ---- trade history -------------------------------------------------------------------------
-     This season's trades (window.TRADES, tools/fetch_trades.py) before asOf, from team t's side:
-     what it got and sent, and which way that points. Direction: +1 per first-round pick gained,
-     +0.3 per second, +0.5 per veteran (29+) sent or young player (24 and under) received; the
-     opposite for the reverse. A player received and later sent on is a pass-through: that earlier
-     trade was a step, not an endpoint. Ages are today's, for players still on a roster. */
+  /* ---- trade and signing history ---------------------------------------------------------------
+     This season's trades and multi-year signings (window.TRADES, tools/fetch_trades.py) before
+     asOf, from team t's side. Every move is sized and points a way:
+       size of a player = his full-season wins above replacement (at least 0.5), of a pick = its
+         expected value (picks.js; a pick whose origin the source doesn't give is valued as the
+         sender's own);
+       lean of a player = his age: 29+ points to winning now (-1), 24 and under to building (+1),
+         in between neither; a pick points to building (+1).
+     A move's direction is sum(lean x size) over what came in minus what went out; its magnitude is
+     the total size moved. Signings (multi-year deals and extensions) count half: keeping or adding
+     a player is a weaker signal than trading for one. Recency: a move counts exp(-days / 120), so
+     one from four months ago counts about a third. Sum >= +3: building; <= -3: buying; else mixed.
+     A player received and later sent on is a pass-through: that earlier trade was a step.
+     Ages and values are today's, for players still on a roster; others count 0.5 with no lean. */
   let _asOf = null;
   function playerIndex() {
     const m = new Map();
     for (const t of teams()) for (const p of roster(t)) m.set(p.player, { ...p, team: t });
     return m;
   }
+  const DAY = 864e5, dnum = (x) => new Date(x + "T12:00:00Z").getTime();
   function history(t, asOf = _asOf) {
-    const TR = (window.TRADES && window.TRADES.trades) || [], idx = playerIndex();
-    const list = [], H = { firstsIn: 0, firstsOut: 0, secondsIn: 0, secondsOut: 0, vetsIn: 0, vetsOut: 0, youngIn: 0, youngOut: 0, unknown: 0 };
-    const got = new Map();
-    for (const tr of TR.slice().sort((a, b) => (a.date < b.date ? -1 : 1))) {
+    const TR = window.TRADES || {}, idx = playerIndex(), ref = dnum(asOf || E.today());
+    const left = (tm) => (base().left[tm] || 57);
+    const pinfo = (n) => {
+      const p = idx.get(n);
+      if (!p) return { n, size: 0.5, lean: 0, age: null };
+      const size = Math.max(0.5, E.valOf(p) * 82 / left(p.team));
+      return { n, size, lean: p.age >= 29 ? -1 : p.age <= 24 ? 1 : 0, age: p.age };
+    };
+    const pval = (r, from) => { try { return Math.max(0.2, PE.valueOf(r.y, r.r, r.orig || from, null).value); } catch (e) { return r.r === 1 ? 3 : 0.5; } };
+    const events = [], got = new Map();
+    for (const tr of (TR.trades || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1))) {
       if (asOf && tr.date >= asOf) continue;
       if (!tr.moves) continue;
       const inn = tr.moves.filter((m) => m.to === t), outm = tr.moves.filter((m) => m.from === t);
       if (!inn.length && !outm.length) continue;
-      const e = { date: tr.date, src: tr.src, got: { players: [], picks: [] }, sent: { players: [], picks: [] }, partners: [...new Set([...inn.map((m) => m.from), ...outm.map((m) => m.to)])], through: [] };
-      for (const m of inn) { e.got.players.push(...m.players); e.got.picks.push(...m.picks); }
-      for (const m of outm) { e.sent.players.push(...m.players); e.sent.picks.push(...m.picks); }
-      for (const r of e.got.picks) r.r === 1 ? H.firstsIn++ : H.secondsIn++;
-      for (const r of e.sent.picks) r.r === 1 ? H.firstsOut++ : H.secondsOut++;
-      const age = (n) => (idx.get(n) || {}).age;
-      for (const n of e.got.players) { const a = age(n); if (a >= 29) H.vetsIn++; else if (a <= 24) H.youngIn++; got.set(n, tr.date); }
-      for (const n of e.sent.players) { const a = age(n); if (a >= 29) H.vetsOut++; else if (a <= 24) H.youngOut++; if (got.has(n)) e.through.push(`${n} (got ${got.get(n)})`); }
-      list.push(e);
+      const e = { kind: "trade", date: tr.date, src: tr.src, got: { players: [], picks: [] }, sent: { players: [], picks: [] }, partners: [...new Set([...inn.map((m) => m.from), ...outm.map((m) => m.to)])], through: [] };
+      let dir = 0, mag = 0;
+      for (const m of inn) {
+        for (const n of m.players) { const x = pinfo(n); e.got.players.push(x); dir += x.lean * x.size; mag += x.size; got.set(n, tr.date); }
+        for (const r of m.picks) { const v = pval(r, m.from); e.got.picks.push({ ...r, v }); dir += v; mag += v; }
+      }
+      for (const m of outm) {
+        for (const n of m.players) { const x = pinfo(n); e.sent.players.push(x); dir -= x.lean * x.size; mag += x.size; if (got.has(n)) e.through.push(`${n} (got ${got.get(n)})`); }
+        for (const r of m.picks) { const v = pval(r, t); e.sent.picks.push({ ...r, v }); dir -= v; mag += v; }
+      }
+      Object.assign(e, { dir, mag });
+      events.push(e);
     }
-    const missing = ((window.TRADES && window.TRADES.missing) || []).filter((d) => !asOf || d < asOf);
-    const dir = H.firstsIn - H.firstsOut + 0.3 * (H.secondsIn - H.secondsOut) + 0.5 * (H.vetsOut - H.vetsIn + H.youngIn - H.youngOut);
-    const lean = dir >= 1 ? "selling" : dir <= -1 ? "buying" : list.length ? "mixed" : "quiet";
-    const parts = [];
-    const n = (k, w) => (H[k] ? `${H[k]} ${w}${H[k] > 1 ? "s" : ""}` : "");
-    const gotTxt = [n("firstsIn", "first"), n("secondsIn", "second"), n("vetsIn", "veteran"), n("youngIn", "young player")].filter(Boolean).join(", ");
-    const sentTxt = [n("firstsOut", "first"), n("secondsOut", "second"), n("vetsOut", "veteran"), n("youngOut", "young player")].filter(Boolean).join(", ");
-    if (gotTxt) parts.push("got " + gotTxt); if (sentTxt) parts.push("sent " + sentTxt);
-    return { list, H, dir, lean, missing, summary: list.length ? `${list.length} trade${list.length > 1 ? "s" : ""} this season: ${parts.join("; ") || "players only"}` : "no trades this season" };
+    for (const sg of TR.signings || []) {
+      if (sg.team !== t || (asOf && sg.date >= asOf)) continue;
+      const x = pinfo(sg.player);
+      events.push({ kind: sg.kind, date: sg.date, player: x, dir: 0.5 * x.lean * x.size, mag: 0.5 * x.size });
+    }
+    for (const e of events) e.w = Math.exp(-Math.max(0, ref - dnum(e.date)) / DAY / 120);
+    const dir = sum(events, (e) => e.w * e.dir);
+    const trades = events.filter((e) => e.kind === "trade"), sigs = events.filter((e) => e.kind !== "trade");
+    const lean = dir >= 3 ? "selling" : dir <= -3 ? "buying" : events.length ? "mixed" : "quiet";
+    const big = events.slice().sort((a, b) => b.w * b.mag - a.w * a.mag)[0] || null;
+    const names = (ps) => ps.map((x) => x.n);
+    const pk = (ps) => { const f = ps.filter((r) => r.r === 1).length, s2 = ps.length - f; return [f ? `${f} first${f > 1 ? "s" : ""}` : "", s2 ? `${s2} second${s2 > 1 ? "s" : ""}` : ""].filter(Boolean).join(" and "); };
+    const say = (e) => e.kind === "trade"
+      ? `got ${[names(e.got.players).slice(0, 3).join(", ") + (e.got.players.length > 3 ? ` +${e.got.players.length - 3}` : ""), pk(e.got.picks)].filter(Boolean).join(", ") || "cash"} for ${[names(e.sent.players).slice(0, 3).join(", ") + (e.sent.players.length > 3 ? ` +${e.sent.players.length - 3}` : ""), pk(e.sent.picks)].filter(Boolean).join(", ") || "cash"}`
+      : `${e.kind === "extension" ? "extended" : "signed"} ${e.player.n}`;
+    const missing = (TR.missing || []).filter((d) => !asOf || d < asOf);
+    return { list: trades.slice().reverse(), events, sigs, dir, lean, big, bigText: big ? `${say(big)} (${big.date.slice(5)})` : "", say, missing,
+      summary: events.length ? `${trades.length} trade${trades.length === 1 ? "" : "s"}, ${sigs.length} multi-year signing${sigs.length === 1 ? "" : "s"}; net ${dir >= 0 ? "+" : "−"}${Math.abs(dir).toFixed(1)} toward ${dir >= 0 ? "building" : "winning now"}` : "no trades or multi-year signings this season" };
   }
 
   function profile(t) {
@@ -264,19 +292,24 @@
       why.push(owns ? `core is older (${age.toFixed(1)}), so not a full teardown` : `${f.holder} holds its 2027 first${f.kind === "swap" ? " (swap)" : f.kind === "cond" ? " (conditional)" : f.kind === "prot" ? ` (top-${f.hi} protected)` : ""}, so losing buys it nothing`);
     }
     // history nudges the mode one step: a bubble team that has been buying is all in; one that has
-    // been selling is already retooling; a retooling team that has been buying is pushing. A
+    // been selling is already retooling; a retooling team that has been buying is pushing, if it
+    // still has a real shot (15%+ playoff odds). A
     // contender that sold (picks for a re-shuffle) stays a contender: its odds say so.
     const hist = history(t);
-    if (A.history && hist.lean === "buying" && mode === "push") { mode = "contend"; why.push(`has been buying (${hist.summary}), so treated as all in`); }
-    else if (A.history && hist.lean === "selling" && mode === "push") { mode = "retool"; why.push(`has been selling (${hist.summary}), so already retooling`); }
-    else if (A.history && hist.lean === "buying" && mode === "retool") { mode = "push"; why.push(`has been buying (${hist.summary}), so still pushing`); }
-    else if (hist.list.length) why.push(hist.summary);
+    const bigTxt = hist.big ? `; biggest: ${hist.bigText}` : "";
+    if (A.history && hist.lean === "buying" && mode === "push") { mode = "contend"; why.push(`has been buying${bigTxt}, so treated as all in`); }
+    else if (A.history && hist.lean === "selling" && mode === "push") { mode = "retool"; why.push(`has been building${bigTxt}, so already retooling`); }
+    else if (A.history && hist.lean === "buying" && mode === "retool" && S.playoff >= 0.15) { mode = "push"; why.push(`has been buying${bigTxt}, so still pushing`); }
+    else if (hist.big) why.push(`biggest move: ${hist.bigText}`);
+    // a team that just committed big money to winning now has shown it will pay: money weighs less
+    const spent = hist.events.some((e) => e.w > 0.5 && e.dir < 0 && e.mag >= 6);
     const M = MODES[mode];
     let disc = M.disc;
     if (mode === "contend" && age >= 29) { disc = 0.55; why.push(`short window: core age ${age.toFixed(1)}`); }
     if ((mode === "rebuild" || mode === "retool") && age <= 25) why.push(`young core (${age.toFixed(1)})`);
     const w = { ...M.w };
     if (rep) { w.money = +(w.money * 0.7).toFixed(2); why.push("repeat taxpayer: has paid tax before, so money weighs less"); }
+    if (A.history && spent && mode !== "rebuild") { w.money = +(w.money * 0.8).toFixed(2); why.push("made a big win-now move in the last ~3 months, so money weighs less"); }
     if (tier === "second_apron" || tier === "first_apron") why.push(`over the ${tier === "second_apron" ? "2nd" : "1st"} apron`);
     return { team: t, mode, inferred: mode, label: M.label, blurb: M.blurb, w, disc, why, owns, age, tier, rec, sim: S, repeater: rep, first: f, hist };
   }

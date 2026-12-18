@@ -84,7 +84,18 @@ if __name__ == "__main__":
                                  "cash": m["gets"][k].get("cash", False)} for i, k in enumerate(ts)], "src": "espn", "date": m["date"]})
         else:
             t["src"] = "missing"; missing.append(t["date"])
+    # multi-year signings and extensions (sources/signings_2026_27.json, Basketball-Reference text)
+    st = json.load(open(os.path.join(SRC, "standings_2026-27.json"), encoding="utf-8"))
+    names = {}
+    for m in re.finditer(r'<a [^>]*href="/teams/([A-Z]{3})/2027.html">([^<]+)</a>', page):
+        names[html.unescape(m.group(2))] = FIX.get(m.group(1), m.group(1))
+    sig = []
+    for x in json.load(open(os.path.join(SRC, "signings_2026_27.json"), encoding="utf-8")):
+        m = re.match(r"The (.+?) signed (.+?) to a (multi-year contract|contract extension)", x["text"])
+        if m and m.group(1) in names:
+            sig.append({"date": x["date"], "team": names[m.group(1)], "player": m.group(2),
+                        "kind": "extension" if "extension" in m.group(3) else "multi-year"})
     out = {"source": "Basketball-Reference transactions; ESPN trade tracker for trades it lists without names", "url": URL,
-           "fetched": datetime.date.today().isoformat(), "missing": missing, "trades": trades}
+           "fetched": datetime.date.today().isoformat(), "missing": missing, "trades": trades, "signings": sig}
     json.dump(out, open(os.path.join(SRC, "trades_2026-27.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    print("trades: %d (%d without details: %s)" % (len(trades), len(missing), ", ".join(missing)))
+    print("trades: %d (%d without details: %s) | multi-year signings and extensions: %d" % (len(trades), len(missing), ", ".join(missing), len(sig)))

@@ -138,11 +138,18 @@
   }
   function histBox(H) {
     if (!H) return "";
-    const pk = (ps) => ps.map((r) => `${r.y} ${r.r === 1 ? "1st" : "2nd"}`).join(", ");
-    const side = (o) => [o.players.join(", "), pk(o.picks)].filter(Boolean).join("; ") || "cash or nothing";
-    const lean = { buying: "buying", selling: "selling", mixed: "mixed", quiet: "quiet" }[H.lean];
-    return `<details class="tv-hist"><summary>This season's trades <span class="tv-lean l-${H.lean}">${lean}</span> <em>${esc(H.summary)}</em></summary>
-      ${H.list.length ? `<ul>${H.list.slice().reverse().map((e) => `<li><b>${e.date.slice(5)}</b> with ${e.partners.join(", ")}: got ${esc(side(e.got))}; sent ${esc(side(e.sent))}${e.through.length ? ` <i>passed on ${esc(e.through.join(", "))}</i>` : ""}</li>`).join("")}</ul>` : ""}
+    const max = Math.max(1, ...H.events.map((e) => e.mag));
+    const rows = H.events.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((e) => {
+      const big = e === H.big, dirTxt = Math.abs(e.dir) < 0.3 ? "neutral" : e.dir < 0 ? "win-now" : "building";
+      return `<li class="${big ? "big" : ""}"><span class="tv-hbar"><i style="width:${Math.round((e.mag / max) * 100)}%;opacity:${(0.35 + 0.65 * e.w).toFixed(2)}"></i></span>
+        <b>${e.date.slice(5)}</b> ${esc(H.say(e))}${e.kind === "trade" ? ` <em>with ${e.partners.join(", ")}</em>` : ""}
+        <span class="tv-hdir d-${dirTxt}">${dirTxt}</span><em>size ${e.mag.toFixed(1)} · counts ×${e.w.toFixed(2)}</em>${big ? ` <span class="tv-hbig">biggest</span>` : ""}
+        ${e.through && e.through.length ? ` <i>passed on ${esc(e.through.join(", "))}</i>` : ""}</li>`;
+    }).join("");
+    const lean = { buying: "buying", selling: "building", mixed: "mixed", quiet: "quiet" }[H.lean];
+    return `<details class="tv-hist"><summary>Trades and signings this season <span class="tv-lean l-${H.lean}">${lean}</span> <em>${esc(H.summary)}</em></summary>
+      ${rows ? `<ul>${rows}</ul>` : ""}
+      <p>Size: wins moved plus pick value. Bar opacity and "counts" are recency (a move four months old counts about a third). Signings count half.</p>
       ${H.missing.length ? `<p>${H.missing.length} trade${H.missing.length > 1 ? "s" : ""} league-wide (${H.missing.join(", ")}) have no details in either source and aren't counted.</p>` : ""}</details>`;
   }
 
@@ -152,12 +159,12 @@
     const L = TV.league().sort((a, b) => b.sim.w - a.sim.w);
     const F1 = TV.firsts2027();
     const bar = (x) => `<span class="tv-pb"><i style="width:${Math.round(x * 100)}%"></i></span>${pct(x)}`;
-    $("tvLeague").innerHTML = `<thead><tr><th>Team</th><th>Record</th><th>Proj. wins</th><th>Playoffs</th><th>Title</th><th>2027 1st</th><th>Core age</th><th>Payroll</th><th>Trades</th><th>Mode</th></tr></thead><tbody>` +
+    $("tvLeague").innerHTML = `<thead><tr><th>Team</th><th>Record</th><th>Proj. wins</th><th>Playoffs</th><th>Title</th><th>2027 1st</th><th>Core age</th><th>Payroll</th><th>Moves</th><th>Mode</th></tr></thead><tbody>` +
       L.map((p) => {
         const f = F1[p.team], own = !f || f.holder === p.team;
         return `<tr><td><b>${p.team}</b> ${NAMES[p.team]}</td><td>${p.rec.w}-${p.rec.l}</td><td>${p.sim.w.toFixed(1)}</td><td>${bar(p.sim.playoff)}</td><td>${pct(p.sim.title)}</td>
           <td>${own ? "own" : `${f.holder}${f.kind === "swap" ? " (swap)" : f.kind === "cond" ? " (cond.)" : f.kind === "prot" ? ` (top-${f.hi} prot.)` : ""}`}</td>
-          <td>${p.age.toFixed(1)}</td><td>${E.TIER_LABEL[p.tier]}</td><td><span class="tv-lean l-${p.hist.lean}" title="${esc(p.hist.summary)}">${p.hist.lean}</span></td><td><span class="tv-mode m-${p.mode}">${p.label}</span></td></tr>`;
+          <td>${p.age.toFixed(1)}</td><td>${E.TIER_LABEL[p.tier]}</td><td><span class="tv-lean l-${p.hist.lean}" title="${esc(p.hist.bigText)}">${{ buying: "buying", selling: "building", mixed: "mixed", quiet: "quiet" }[p.hist.lean]}</span></td><td><span class="tv-mode m-${p.mode}">${p.label}</span></td></tr>`;
       }).join("") + "</tbody>";
   }
 
@@ -175,7 +182,7 @@
       <dt>Access to tools</dt><dd>${A.tools.apron2} wins for being under the 2nd apron, ${A.tools.apron1} more for being under the 1st (aggregation, sign-and-trades, the full MLE, buyout signings, unfrozen picks). Next season's line counts half.</dd>
       <dt>Flexibility</dt><dd>2027-28 cap room at ${Math.round(A.roomShare * 100)}% of the price of a win, expiring salary (matching money for later trades) at ${Math.round(A.expShare * 100)}%.</dd>
       <dt>Resale (flip)</dt><dd>A team that isn't trying to win now may take a player to trade him on. Then he counts at what the best contend or push team would value him at (its own weights, its odds leverage, his salary and its tax), with the holder keeping ${Math.round(A.flipShare * 100)}% of that surplus. With no buyer above zero, moving him costs the shortfall. He plays for the holder until the Feb 11 deadline, and his later salary leaves its books.</dd>
-      <dt>Trade history</dt><dd>This season's trades (Basketball-Reference, plus ESPN where that page has no names) show which way a team has been moving: picks and young players in means selling, the reverse means buying. A bubble team that has been buying is treated as all in; one that has been selling, as retooling. A player a team got and then sent on marks that earlier trade as a step.</dd>
+      <dt>Trades and signings</dt><dd>This season's trades (Basketball-Reference, plus ESPN where that page has no names) and multi-year signings and extensions. Each move is sized (wins moved plus pick value) and points a way by age: veterans 29+ toward winning now, players 24 and under and picks toward building. Bigger and more recent moves count more (a move four months old counts about a third); signings count half. A bubble team that has been buying is treated as all in; one that has been building, as retooling. A big win-now move in the last few months lowers the weight on money: the team has shown it will pay.</dd>
       <dt>Fit, risk, context</dt><dd>Not built yet (design doc phases 5 and 7).</dd></dl>`;
     const fields = [["titleWE", "Title worth (wins)", 1], ["playoffWE", "Playoff berth worth (wins)", 0.5], ["tools.apron2", "Under the 2nd apron (wins)", 0.5],
       ["tools.apron1", "Under the 1st apron (wins)", 0.5], ["roomShare", "Cap room, share of a win's price", 0.05], ["flipShare", "Resale: share the seller keeps", 0.05], ["history", "Use trade history (1 on, 0 off)", 1], ["blend", "Strength from roster (vs record)", 0.05]];

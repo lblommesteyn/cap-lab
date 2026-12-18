@@ -184,6 +184,15 @@ A trade is not always an endpoint. Two things change how one should be read:
   buying is treated as all in (contend), one that has been selling as retooling, and a retooling
   team that has been buying as pushing. A contender that sold stays a contender. A player a team
   received and later sent on marks the earlier trade as a step.
+- **Size and recency.** Not every move says the same amount. Each trade and multi-year signing
+  (signings and extensions from `sources/signings_2026_27.json`) is sized by the wins and pick
+  value it moves, and points a way by age: veterans 29+ toward winning now, players 24 and under
+  and picks toward building. A move counts exp(-days / 120) (four months old: about a third);
+  signings count half, since keeping or adding a player is a weaker signal than trading for one.
+  The largest recency-weighted move is each team's headline (Miami's Giannis trade is the biggest
+  of the season at size 29, but at July it now counts x0.25; Denver's and the Clippers' Dec 16
+  trade counts x0.98). A big win-now move in the last few months lowers the money weight: the
+  owner has shown it will pay. The retool-to-push nudge needs 15%+ playoff odds.
 - **Intermediary trades.** A team that isn't trying to win now may take a player to trade him on.
   Then he is worth what a buyer would give, not what he does on the floor: the best contend or push
   team's own weighted value for him (its weights, its simulated odds leverage, his salary and its

@@ -989,5 +989,577 @@
    "text": "The [MEM] traded Ja Morant and cash to the [POR] for Jerami Grant and Kris Murray.  Memphis received a trade exception. Portland received a trade exception.",
    "src": "bbref"
   }
+ ],
+ "signings": [
+  {
+   "date": "2026-11-04",
+   "team": "OKC",
+   "player": "Dalen Terry",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-10-19",
+   "team": "OKC",
+   "player": "Cason Wallace",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-10-19",
+   "team": "MIN",
+   "player": "Jaden McDaniels",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-10-19",
+   "team": "CHA",
+   "player": "Brandon Miller",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-10-19",
+   "team": "PHX",
+   "player": "Oso Ighodaro",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-10-16",
+   "team": "BOS",
+   "player": "Payton Pritchard",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-10-10",
+   "team": "GSW",
+   "player": "Brandin Podziemski",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-10-02",
+   "team": "DET",
+   "player": "Jalen Duren",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-10-01",
+   "team": "TOR",
+   "player": "Jamal Shead",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-09-25",
+   "team": "GSW",
+   "player": "Steph Curry",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-09-22",
+   "team": "TOR",
+   "player": "Kawhi Leonard",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-09-22",
+   "team": "MIA",
+   "player": "Pelle Larsson",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-09-22",
+   "team": "DET",
+   "player": "Ausar Thompson",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-09-18",
+   "team": "UTA",
+   "player": "Keyonte George",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-09-17",
+   "team": "NOP",
+   "player": "Saddiq Bey",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-09-08",
+   "team": "CLE",
+   "player": "James Harden",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-09-03",
+   "team": "MIN",
+   "player": "Jonathan Kuminga",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-09-03",
+   "team": "HOU",
+   "player": "Amen Thompson",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-09-02",
+   "team": "CLE",
+   "player": "Khalifa Diop",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-08-20",
+   "team": "DEN",
+   "player": "Peyton Watson",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-08-13",
+   "team": "LAC",
+   "player": "Bradley Beal",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-08-08",
+   "team": "PHX",
+   "player": "Dillon Brooks",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-08-02",
+   "team": "DAL",
+   "player": "Naji Marshall",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-07-31",
+   "team": "GSW",
+   "player": "De'Anthony Melton",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-31",
+   "team": "BKN",
+   "player": "Moe Wagner",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-31",
+   "team": "DEN",
+   "player": "Spencer Jones",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-29",
+   "team": "MEM",
+   "player": "Karim Lopez",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-26",
+   "team": "PHI",
+   "player": "LeBron James",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-23",
+   "team": "BOS",
+   "player": "Jordan Walsh",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-07-22",
+   "team": "HOU",
+   "player": "Isaiah Crawford",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-19",
+   "team": "DAL",
+   "player": "Moussa Cisse",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-15",
+   "team": "MIL",
+   "player": "Gary Trent Jr.",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-14",
+   "team": "PHX",
+   "player": "Luke Kennard",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-13",
+   "team": "MEM",
+   "player": "Cameron Boozer",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-12",
+   "team": "LAL",
+   "player": "Austin Reaves",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-11",
+   "team": "LAL",
+   "player": "Collin Sexton",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-11",
+   "team": "MIN",
+   "player": "Isaiah Evans",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "NOP",
+   "player": "DeAndre Jordan",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "CHI",
+   "player": "Norman Powell",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "SAS",
+   "player": "Victor Wembanyama",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "BKN",
+   "player": "Joshua Jefferson",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "MIN",
+   "player": "Jaylen Clark",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "MIN",
+   "player": "Ayo Dosunmu",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "HOU",
+   "player": "Marcus Smart",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "UTA",
+   "player": "Mo Bamba",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-10",
+   "team": "DAL",
+   "player": "Tarik Biberovic",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-09",
+   "team": "UTA",
+   "player": "Jusuf Nurkic",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-09",
+   "team": "HOU",
+   "player": "Tari Eason",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-09",
+   "team": "DET",
+   "player": "Kevin Huerter",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-09",
+   "team": "UTA",
+   "player": "Josh Okogie",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-09",
+   "team": "UTA",
+   "player": "Jaxson Hayes",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-09",
+   "team": "LAC",
+   "player": "Jordan Miller",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-09",
+   "team": "MIL",
+   "player": "Ousmane Dieng",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-09",
+   "team": "LAC",
+   "player": "Baba Miller",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-08",
+   "team": "MEM",
+   "player": "Quinten Post",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-08",
+   "team": "UTA",
+   "player": "Walker Kessler",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-08",
+   "team": "CLE",
+   "player": "Donovan Mitchell",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-07-08",
+   "team": "MIL",
+   "player": "Nate Ament",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-08",
+   "team": "MIL",
+   "player": "Pete Nance",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "HOU",
+   "player": "Bruce Thornton",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "SAC",
+   "player": "Precious Achiuwa",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "DAL",
+   "player": "Khris Middleton",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "LAC",
+   "player": "John Collins",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "IND",
+   "player": "Kelly Oubre Jr.",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "LAL",
+   "player": "Quentin Grimes",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "LAL",
+   "player": "Sandro Mamukelashvili",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "LAC",
+   "player": "Kobe Sanders",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "PHX",
+   "player": "Collin Gillespie",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "PHX",
+   "player": "Jordan Goodwin",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-07",
+   "team": "PHX",
+   "player": "Mark Williams",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "SAS",
+   "player": "Tobias Harris",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "MIA",
+   "player": "Andrew Wiggins",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "GSW",
+   "player": "Al Horford",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "CHA",
+   "player": "Coby White",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "BKN",
+   "player": "Keon Ellis",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "BOS",
+   "player": "Mitchell Robinson",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "BOS",
+   "player": "Neemias Queta",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "PHI",
+   "player": "Dean Wade",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "PHI",
+   "player": "Anfernee Simons",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "BKN",
+   "player": "Day'Ron Sharpe",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "BKN",
+   "player": "Josh Minott",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "WAS",
+   "player": "Trae Young",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "OKC",
+   "player": "Isaiah Hartenstein",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "LAC",
+   "player": "Rui Hachimura",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "NYK",
+   "player": "Landry Shamet",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "NYK",
+   "player": "Jose Alvarado",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "BOS",
+   "player": "Ron Harper",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "DET",
+   "player": "Ebuka Okorie",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "CHA",
+   "player": "Christian Anderson Jr.",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-06",
+   "team": "CHA",
+   "player": "Hannes Steinbach",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-07-05",
+   "team": "MIL",
+   "player": "Brayden Burries",
+   "kind": "multi-year"
+  },
+  {
+   "date": "2026-06-30",
+   "team": "GSW",
+   "player": "Kristaps Porzingis",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-06-30",
+   "team": "CHI",
+   "player": "Zach Collins",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-06-30",
+   "team": "POR",
+   "player": "Robert Williams",
+   "kind": "extension"
+  },
+  {
+   "date": "2026-06-29",
+   "team": "SAS",
+   "player": "Julian Champagnie",
+   "kind": "extension"
+  }
  ]
 }

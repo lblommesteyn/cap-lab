@@ -62,9 +62,18 @@ check("rosters and payroll restored after a rewind", JSON.stringify(Object.fromE
 // 6. history and intermediary trades
 const hd = TV.history("DEN", "2026-12-16"), hn = TV.history("DEN");
 check("history stops before the trade being scored", hn.list.length === hd.list.length + 1 && !hd.list.some((e) => e.date === "2026-12-16"));
-check("Denver sent a first in the Gordon trade (history sees it)", hn.H.firstsOut >= 1);
-check("Charlotte (5 firsts in) reads as selling", TV.history("CHA").lean === "selling");
-check("Miami (3 firsts out for Giannis) reads as buying", TV.history("MIA").lean === "buying");
+const gordon = hn.list.find((e) => e.date === "2026-12-16");
+check("Denver sent a first in the Gordon trade (history sees it)", gordon && gordon.sent.picks.some((r) => r.r === 1));
+check("Charlotte (4 firsts in for Ball) reads as building", TV.history("CHA").lean === "selling");
+check("Miami (Giannis for young players and 3 firsts) reads as buying", TV.history("MIA").lean === "buying");
+const mia = TV.history("MIA");
+check("Miami's biggest move is the Giannis trade", mia.big && mia.big.got.players.some((x) => x.n === "Giannis Antetokounmpo"));
+check("a move counts less the older it is", mia.big.w < 0.35 && gordon.w > 0.9, `${mia.big.w} ${gordon.w}`);
+const sig = TV.history("SAS").events.find((e) => e.kind !== "trade" && e.player.n === "Victor Wembanyama");
+check("signings are in the history (Wembanyama's extension), at half size", sig && sig.mag > 0 && sig.dir > 0);
+const all = TV.league();
+check("bigger trades are bigger: the Giannis trade outsizes any two-second-round deal", mia.big.mag > 5 * TV.history("OKC").list[0].mag);
+check("a team with under 15% playoff odds isn't nudged up to push", all.filter((p) => p.mode === "push").every((p) => p.sim.playoff >= 0.15 || p.inferred === "push"));
 const flip = TV.evaluateHistoric(DEN_TRADE, {}, { LAC: "auto" });
 check("a retooling Clippers flips Gordon by default", flip.LAC.D.plan.fl.some((p) => p.player === "Aaron Gordon"));
 check("flipping takes Gordon's later salary off the Clippers' books", flip.LAC.D.money.raw.dPay < den.LAC.D.money.raw.dPay - 40e6);
