@@ -517,6 +517,11 @@ js += "window.RULES.tpe=%s;\n" % (json.dumps(tpe, separators=(",", ":")) if tpe_
 js += "window.RULES.tpeMeta=%s;\n" % json.dumps({"asOf": tpe_src["as_of"], "source": tpe_src["source"]} if tpe_src else None)
 js += "window.RULES.cash=%s;\n" % (json.dumps(cash, separators=(",", ":")) if cash_src else "null")
 js += "window.RULES.cashMeta=%s;\n" % json.dumps({"limit": cash_src["limit"], "source": cash_src["source"]} if cash_src else None)
+# current standings for the team-value model (teamvalue.js), from tools/fetch_standings.py
+_st = os.path.join(SRC, "standings_2026-27.json")
+if os.path.exists(_st):
+    _sj = json.load(open(_st, encoding="utf-8"))
+    js += "window.STANDINGS=%s;\n" % json.dumps({"fetched": _sj["fetched"], "url": _sj["url"], "teams": _sj["teams"]}, separators=(",", ":"))
 js += "window.DATA_META=%s;\n" % json.dumps({
     "season": "2026-27",
     "value": {"model": "Cap Lab APM + BPM", "through": val["built"], "file": os.path.basename(val_file),
