@@ -132,6 +132,12 @@ def main():
         run([PY, os.path.join(REPO, "tools", "fetch_injuries.py")], REPO)
     except Exception as e:
         log(f"injuries not refreshed, keeping the old list: {e}")
+    # standings and this season's trades feed the Team value page; an old copy beats no refresh
+    for tool in ("fetch_standings.py", "fetch_trades.py"):
+        try:
+            run([PY, os.path.join(REPO, "tools", tool)], REPO)
+        except Exception as e:
+            log(f"{tool} failed, keeping the old file: {e}")
     run([PY, os.path.join(REPO, "tools", "build_data.py")], REPO)
     run(["node", os.path.join("tests", "engine.test.js")], REPO)
     run(["node", os.path.join("tests", "payroll.test.js")], REPO)
