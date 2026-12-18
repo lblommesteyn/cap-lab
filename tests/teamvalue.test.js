@@ -78,6 +78,7 @@ const flip = TV.evaluateHistoric(DEN_TRADE, {}, { LAC: "auto" });
 check("a retooling Clippers flips Gordon by default", flip.LAC.D.plan.fl.some((p) => p.player === "Aaron Gordon"));
 check("flipping takes Gordon's later salary off the Clippers' books", flip.LAC.D.money.raw.dPay < den.LAC.D.money.raw.dPay - 40e6);
 check("a flip has a resale row with a named buyer", flip.LAC.D.resale.raw.length && flip.LAC.D.resale.raw[0].r.team);
+check("a flipped player still counts toward this season's payroll lines", flip.LAC.D.tools.raw.tier1 === den.LAC.D.tools.raw.tier1, `${flip.LAC.D.tools.raw.tier1} vs ${den.LAC.D.tools.raw.tier1}`);
 check("keep and flip give Denver the same score", near(flip.DEN.S.total, den.DEN.S.total, 1e-9));
 const lev = T.map((t) => TV.leverage(t));
 check("leverage is never negative", lev.every((x) => x >= -0.05), Math.min(...lev));

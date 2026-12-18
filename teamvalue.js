@@ -440,7 +440,8 @@
       const p0 = paid(bb), p1 = paid(ba), dPay = sum(p1, (x, i) => x - p0[i]) + sum(fl, (p) => p.salary) * left / 82 * fDL;
       const rs = fl.map((p) => { const r = resale(p, parties); return { p, r, val: r.val > 0 ? A.flipShare * r.val : r.val }; });
       const dTax = sum(ba, (x) => x.tax) - sum(bb, (x) => x.tax);
-      const dSal = sum(inc, (p) => p.salary) - sum(og, (p) => p.salary);
+      // this season's lines: a flipped player is on the payroll until the deadline, so he counts
+      const dSal = sum(inc, (p) => p.salary) + sum(fl, (p) => p.salary) - sum(og, (p) => p.salary);
       const tier0 = E.tierOfTeam(t), tier1 = E.tierOfTeam(t, E.teamSalary(t) + dSal);
       const nx0 = bb[1].tier, nx1 = ba[1].tier;
       const room0 = Math.max(0, bb[1].room), room1 = Math.max(0, ba[1].room);
