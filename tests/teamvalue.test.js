@@ -89,6 +89,15 @@ check("an all-in team is never left retooling or rebuilding", all.filter((p) => 
 check("Phoenix (no picks, vets, 11% odds) is pushing, not retooling", stOf.PHX.mode === "push");
 check("Charlotte (4.5 firsts in) reads as a stash", stOf.CHA.st.stash);
 
+// fitted weights: off by default, on and off again restores the guesses exactly
+check("page starts on the hand-set weights", TV.A.fitted === 0 && TV.A.titleWE === 30);
+if (window.VALUE_WEIGHTS) {
+  TV.useFit(true);
+  const on = TV.A.titleWE === window.VALUE_WEIGHTS.titleWE && TV.A.mult.money === window.VALUE_WEIGHTS.mult.money;
+  TV.useFit(false);
+  check("the fitted weights switch on and back off cleanly", on && TV.A.titleWE === 30 && Object.values(TV.A.mult).every((x) => x === 1));
+}
+
 // 7. the score: weights scale it, and the break-even weight really flips the answer
 const lac = den.LAC;
 if (lac.S.flip && lac.S.flip.at >= 0) {

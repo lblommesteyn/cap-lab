@@ -528,6 +528,14 @@ if os.path.exists(_tr):
     _tj = json.load(open(_tr, encoding="utf-8"))
     js += "window.TRADES=%s;\n" % json.dumps({"fetched": _tj["fetched"], "missing": _tj["missing"], "trades": [
         {"date": t["date"], "src": t["src"], "moves": t["moves"]} for t in _tj["trades"]], "signings": _tj.get("signings", [])}, separators=(",", ":"))
+# team-value weights fitted to real trades (tools/fit_value_weights.js)
+_vw = os.path.join(SRC, "team_value_weights_2026-27.json")
+if os.path.exists(_vw):
+    _vj = json.load(open(_vw, encoding="utf-8"))
+    js += "window.VALUE_WEIGHTS=%s;\n" % json.dumps({**_vj["fitted"], "fitted_at": _vj["fitted_at"], "n_trades": _vj["n_trades"], "n_decoys": _vj["n_decoys"],
+        "guesses": _vj["guesses"], "metrics": _vj["metrics"],
+        "trades": [{"date": t["date"], "teams": t["teams"], "guesses": t["guesses"]["accept"], "fitted": t["fitted"]["accept"], "held_out": t["held_out"]["accept"],
+                    "beats": t["held_out"]["beats"]} for t in _vj["trades"]]}, separators=(",", ":"))
 js += "window.DATA_META=%s;\n" % json.dumps({
     "season": "2026-27",
     "value": {"model": "Cap Lab APM + BPM", "through": val["built"], "file": os.path.basename(val_file),

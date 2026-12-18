@@ -218,6 +218,41 @@ Next: score a sequence of trades as one plan (Cap Lab's Plans already chain trad
 judged by where the sequence ends; and count resale value only when the player can actually be
 moved in time (aggregation limits and trade restrictions from `rules_2026-27.json`).
 
+## Tuning against real trades (Dec 18, first pass)
+
+`tools/fit_value_weights.js` rewinds the league to the day before each of the 18 logged trades with
+details (later trades undone, records scaled back, 0-0 before opening night), scores the real
+trade for every team in it, and scores 8 random legal trades between the same teams that didn't
+happen (decoys). It fits a scale per dimension plus what a playoff berth and a title are worth,
+pulled toward the guesses (L2 on log scales), and checks each trade with weights fitted on the
+others. Results in `sources/team_value_weights_2026-27.json`; the page shows them and can switch
+them on (off by default).
+
+| | every team says yes | real trade beats its decoys |
+|---|---|---|
+| guesses | 22% | 58% |
+| fitted, in sample | 6% | 74% |
+| fitted, each trade held out | 6% | 63% |
+
+Fitted scales: wins x0.47, future x0.63, picks x0.40, money x0.23, tools x0.65, flexibility x0.55,
+resale x0.48; playoff berth 3.1 wins, title 22.3. Every scale fell, and money most: teams treat
+salary as far cheaper than the league's price of a win.
+
+What else was tried:
+- Per-mode scales (how a contender weighs things vs a rebuilder): in sample 81% of decoys beaten,
+  held out still 63%. Overfit on 18 trades, so opt-in (`FIT_PER_MODE=1`).
+- A choice model (each team picks the real trade over doing nothing and its decoys): every scale
+  shrinks toward zero and held out falls to 54%. Read: on today's inputs the value numbers barely
+  predict which trades teams choose.
+
+Why the ceiling is low, in order:
+1. Ratings. Several real trades move players our ratings call replacement level (Jalen Green,
+   Dejounte Murray, Nique Clifford), so those trades carry only money and picks. Phase 1.
+2. Zero-sum dimensions. Most of what one team gains the other gives up; only teams weighting
+   things differently makes both say yes. That needs per-team weights fitted on far more than 18
+   trades: add the 2023-24 to 2025-26 seasons (phase 6).
+3. Missing reasons (fit, context, the next trade), and 5 offseason trades with no details.
+
 ## Phases
 
 1. **Ratings.** Court-model ratings as the prior, with uncertainty, in the daily build. Re-check

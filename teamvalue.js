@@ -17,7 +17,17 @@
      roomShare / expShare: share of market value a dollar of cap room / expiring salary is worth. */
   const A = { titleWE: 30, playoffWE: 4, recK: 25, blend: 0.5, sd: 0.035, nsim: 4000,
     tools: { apron2: 4, apron1: 2 }, roomShare: 0.5, expShare: 0.1,
-    flipShare: 0.5, deadline: "2027-02-11", seasonEnd: "2027-04-12", history: 1 };
+    flipShare: 0.5, deadline: "2027-02-11", seasonEnd: "2027-04-12", history: 1,
+    // per-dimension scale, fitted to real trades by tools/fit_value_weights.js (1 = the guesses above)
+    mult: { now: 1, odds: 1, future: 1, picks: 1, money: 1, tools: 1, flex: 1, resale: 1 }, fitted: 0 };
+  const GUESS = { titleWE: A.titleWE, playoffWE: A.playoffWE };
+  /* fitted weights (window.VALUE_WEIGHTS, from sources/team_value_weights_2026-27.json): title and
+     playoff worth, and a scale per dimension. useFit(false) goes back to the guesses. */
+  function useFit(on) {
+    const F = window.VALUE_WEIGHTS;
+    if (on && F) { A.titleWE = F.titleWE; A.playoffWE = F.playoffWE; A.mult = { ...A.mult, ...F.mult }; A.fitted = 1; }
+    else { A.titleWE = GUESS.titleWE; A.playoffWE = GUESS.playoffWE; for (const k of Object.keys(A.mult)) A.mult[k] = 1; A.fitted = 0; }
+  }
 
   const DIMS = [
     { k: "now", name: "Wins this season", unit: "wins", built: true },
@@ -481,7 +491,7 @@
      U_t = sum_k w_t,k * Δ_k. Future value is discounted by the team's window first. */
   function score(D, P) {
     const rows = BUILT.map((k) => {
-      const d = D[k], we = k === "future" ? d.discFor(P.disc) : d.we;
+      const d = D[k], we = (k === "future" ? d.discFor(P.disc) : d.we) * (A.mult[k] ?? 1);
       return { k, we, w: P.w[k], val: P.w[k] * we, detail: d.detail };
     });
     const total = sum(rows, (r) => r.val);
@@ -496,9 +506,59 @@
      (players and picks back where they were), score it forward there, then restore. trade:
      {moves: [{player, from, to}], picks: [{y, r, orig, from, to, label}]} */
   function withWorld(w, fn) {
-    const R0 = window.ROSTERS, P0 = window.PICKS, A0 = window.ADJ;
-    window.ROSTERS = w.R; window.PICKS = w.P; window.ADJ = w.ADJ; window.TV.reset();
-    try { return fn(); } finally { window.ROSTERS = R0; window.PICKS = P0; window.ADJ = A0; window.TV.reset(); }
+    const R0 = window.ROSTERS, P0 = window.PICKS, A0 = window.ADJ, S0 = window.STANDINGS, a0 = _asOf;
+    window.ROSTERS = w.R; window.PICKS = w.P; window.ADJ = w.ADJ;
+    if (w.ST) window.STANDINGS = w.ST;
+    if (w.asOf) _asOf = w.asOf;
+    window.TV.reset();
+    try { return fn(); } finally { window.ROSTERS = R0; window.PICKS = P0; window.ADJ = A0; window.STANDINGS = S0; _asOf = a0; window.TV.reset(); }
+  }
+  /* The league as it stood the day before `date`: every logged trade on or after it undone, newest
+     first. Lenient: a player who is no longer on the team that got him (waived, released, traded
+     in a trade without details) is skipped and listed. Picks move back by (year, round, origin;
+     a pick whose origin the log doesn't give is taken as the sender's own). Records are scaled
+     back by days since opening night; before it every team is 0-0. */
+  function worldBefore(date) {
+    const R = {}, skipped = [];
+    for (const t of Object.keys(window.ROSTERS)) R[t] = window.ROSTERS[t].slice();
+    let picks = window.PICKS ? window.PICKS.picks.map((x) => ({ ...x })) : [];
+    const TR = ((window.TRADES && window.TRADES.trades) || []).filter((t) => t.moves && t.date >= date).sort((a, b) => (a.date < b.date ? 1 : -1));
+    for (const tr of TR) for (const m of tr.moves) {
+      for (const n of m.players) {
+        const i = (R[m.to] || []).findIndex((p) => p.player === n);
+        if (i < 0 || !R[m.from]) { skipped.push(`${n} (${m.from}→${m.to}, ${tr.date})`); continue; }
+        R[m.from].push(R[m.to].splice(i, 1)[0]);
+      }
+      for (const r of m.picks) {
+        const pk = picks.find((x) => x.y === r.y && x.r === r.r && x.orig === (r.orig || m.from) && x.holder === m.to);
+        if (pk) pk.holder = m.from;
+      }
+    }
+    const ADJ = { ...window.ADJ };
+    for (const t of Object.keys(R)) {
+      const d = R[t].reduce((a, p) => a + p.salary, 0) - window.ROSTERS[t].reduce((a, p) => a + p.salary, 0);
+      if (!d || !ADJ[t]) continue;
+      const a = (ADJ[t] = { ...ADJ[t] }), mv = (x) => (typeof x === "number" ? x + d : x);
+      a.official_salary = mv(a.official_salary); a.apron_salary = mv(a.apron_salary);
+      if (a.band) a.band = a.band.map(mv);
+      if (a.apron_band) a.apron_band = a.apron_band.map(mv);
+    }
+    const S = window.STANDINGS, open = dnum(E.REG_SEASON_OPEN), now = dnum(E.today()), at = dnum(date);
+    const f = Math.max(0, Math.min(1, (at - open) / Math.max(1, now - open)));
+    const ST = { ...S, teams: Object.fromEntries(Object.entries(S.teams).map(([t, x]) => [t, { ...x, w: Math.round(x.w * f), l: Math.round(x.l * f) }])) };
+    return { R, P: window.PICKS ? { ...window.PICKS, picks } : null, ADJ, ST, asOf: date, skipped };
+  }
+  // a logged trade as validateTrade-style sides, in world w (players found by name)
+  function logSides(tr, w) {
+    const find = (t, n) => (w.R[t] || []).find((p) => p.player === n);
+    const teamsIn = [...new Set(tr.moves.flatMap((m) => [m.from, m.to]))];
+    return teamsIn.map((t) => {
+      const outM = tr.moves.filter((m) => m.from === t), inM = tr.moves.filter((m) => m.to === t);
+      const pk = (m) => m.picks.map((r) => ({ y: r.y, r: r.r, orig: r.orig || m.from, label: `${r.y} ${r.orig || m.from} ${r.r === 1 ? "1st" : "2nd"}` }));
+      return { abbr: t, outgoing: outM.flatMap((m) => m.players.map((n) => find(t, n)).filter(Boolean)),
+        incoming: inM.flatMap((m) => m.players.map((n) => find(m.from, n)).filter(Boolean)),
+        picksOut: outM.flatMap(pk), picksIn: inM.flatMap(pk) };
+    });
   }
   function rewind(trade) {
     const R = {}, moved = [];
@@ -540,6 +600,8 @@
   }
   function league() { return teams().map((t) => profile(t)); }
 
-  window.TV = { A, DIMS, BUILT, MODES, base, simulate, sim0, profile, presetProfile, deltas, score, evaluate, history, standing, resale, buyerValue, leverage, beforeDeadline, evaluateHistoric, rewind, withWorld, league, mpgTeam, perWin, firsts2027, coreAge, pickVal,
+  // the fitted weights are a modest, noisy improvement (held out: 63% vs 58% of decoys beaten,
+  // fewer real trades accepted), so the page starts on the guesses; tick the box to use them
+  window.TV = { A, DIMS, BUILT, MODES, base, simulate, sim0, profile, presetProfile, deltas, score, evaluate, worldBefore, logSides, useFit, history, standing, resale, buyerValue, leverage, beforeDeadline, evaluateHistoric, rewind, withWorld, league, mpgTeam, perWin, firsts2027, coreAge, pickVal,
     reset() { _base = null; _sim0 = null; _lev.clear(); } };
 })();

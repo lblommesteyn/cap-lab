@@ -1,0 +1,1418 @@
+{
+ "fitted_at": "2026-12-18",
+ "model": "logistic",
+ "method": "revealed preference: logistic fit of per-dimension scales so every team in a logged trade scores it >= 0 and random legal trades between the same teams (decoys) mostly don't, with an L2 pull (lambda 1.5) toward the hand-set guesses; leave-one-trade-out for the held-out numbers",
+ "n_trades": 18,
+ "n_decoys": 144,
+ "skipped_players": [
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Kasparas Jakucionis (MIA→MIL, 2026-07-06)",
+  "Dorian Finney-Smith (HOU→CHA, 2026-07-06)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Kasparas Jakucionis (MIA→MIL, 2026-07-06)",
+  "Dorian Finney-Smith (HOU→CHA, 2026-07-06)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Kasparas Jakucionis (MIA→MIL, 2026-07-06)",
+  "Dorian Finney-Smith (HOU→CHA, 2026-07-06)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Kasparas Jakucionis (MIA→MIL, 2026-07-06)",
+  "Dorian Finney-Smith (HOU→CHA, 2026-07-06)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Kasparas Jakucionis (MIA→MIL, 2026-07-06)",
+  "Dorian Finney-Smith (HOU→CHA, 2026-07-06)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Kasparas Jakucionis (MIA→MIL, 2026-07-06)",
+  "Dorian Finney-Smith (HOU→CHA, 2026-07-06)",
+  "Alpha Kaba (ATL→SAC, 2026-06-30)",
+  "Devin Carter (SAC→ATL, 2026-06-30)",
+  "Dennis Schroder (CLE→CHA, 2026-08-20)",
+  "Ismael Kamagate (LAC→CLE, 2026-08-20)",
+  "Cam Whitmore (WAS→CLE, 2026-08-20)",
+  "Julian Reese (WAS→DEN, 2026-08-20)",
+  "Johni Broome (PHI→LAC, 2026-07-28)",
+  "Ryan Nembhard (DAL→ATL, 2026-07-19)",
+  "Nicolas Claxton (BKN→CHI, 2026-07-10)",
+  "Mouhamadou Gueye (CHI→CHA, 2026-07-10)",
+  "Josh Green (CHA→MIN, 2026-07-10)",
+  "Matteo Spagnolo (MIN→CHA, 2026-07-10)",
+  "A.J. Johnson (DAL→MEM, 2026-07-08)",
+  "Gary Harris (MIL→DET, 2026-07-08)",
+  "D'Angelo Russell (WAS→MEM, 2026-07-08)",
+  "Kasparas Jakucionis (MIA→MIL, 2026-07-06)",
+  "Dorian Finney-Smith (HOU→CHA, 2026-07-06)",
+  "Alpha Kaba (ATL→SAC, 2026-06-30)",
+  "Devin Carter (SAC→ATL, 2026-06-30)"
+ ],
+ "guesses": {
+  "now": 1,
+  "po": 4,
+  "ti": 30,
+  "future": 1,
+  "picks": 1,
+  "money": 1,
+  "tools": 1,
+  "flex": 1,
+  "resale": 1
+ },
+ "fitted": {
+  "titleWE": 22.32,
+  "playoffWE": 3.14,
+  "mult": {
+   "now": 0.472,
+   "future": 0.634,
+   "picks": 0.403,
+   "money": 0.232,
+   "tools": 0.645,
+   "flex": 0.55,
+   "resale": 0.482,
+   "odds": 1
+  },
+  "byMode": null
+ },
+ "metrics": {
+  "guesses_in_sample": {
+   "accept": 0.222,
+   "beats": 0.576
+  },
+  "fitted_in_sample": {
+   "accept": 0.056,
+   "beats": 0.743
+  },
+  "fitted_held_out": {
+   "accept": 0.056,
+   "beats": 0.625
+  }
+ },
+ "trades": [
+  {
+   "date": "2026-12-16",
+   "teams": [
+    "DEN",
+    "LAC"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -0.6237722245381838,
+    "beats": 0.25,
+    "teams": [
+     {
+      "team": "DEN",
+      "mode": "push",
+      "U": 15.41
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": -0.62
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -1.2067855458032306,
+    "beats": 0.5,
+    "teams": [
+     {
+      "team": "DEN",
+      "mode": "push",
+      "U": 6.54
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": -1.21
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -2.021368455342357,
+    "beats": 0.25,
+    "teams": [
+     {
+      "team": "DEN",
+      "mode": "push",
+      "U": 6.92
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": -2.02
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "teams": [
+    "NOP",
+    "BKN"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -13.510679515547412,
+    "beats": 0,
+    "teams": [
+     {
+      "team": "NOP",
+      "mode": "rebuild",
+      "U": 17.56
+     },
+     {
+      "team": "BKN",
+      "mode": "retool",
+      "U": -13.51
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -3.088766858846219,
+    "beats": 0.375,
+    "teams": [
+     {
+      "team": "NOP",
+      "mode": "rebuild",
+      "U": 3.46
+     },
+     {
+      "team": "BKN",
+      "mode": "retool",
+      "U": -3.09
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -3.9345784427136135,
+    "beats": 0.125,
+    "teams": [
+     {
+      "team": "NOP",
+      "mode": "rebuild",
+      "U": 4.42
+     },
+     {
+      "team": "BKN",
+      "mode": "retool",
+      "U": -3.93
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "teams": [
+    "PHX",
+    "NOP"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -2.970159044034595,
+    "beats": 0.375,
+    "teams": [
+     {
+      "team": "PHX",
+      "mode": "push",
+      "U": 2.62
+     },
+     {
+      "team": "NOP",
+      "mode": "rebuild",
+      "U": -2.97
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -0.9494461565989765,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "PHX",
+      "mode": "push",
+      "U": 0.8
+     },
+     {
+      "team": "NOP",
+      "mode": "rebuild",
+      "U": -0.95
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -0.9594707369333515,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "PHX",
+      "mode": "push",
+      "U": 0.81
+     },
+     {
+      "team": "NOP",
+      "mode": "rebuild",
+      "U": -0.96
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "teams": [
+    "SAC",
+    "OKC"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -4.980696816894689,
+    "beats": 0.375,
+    "teams": [
+     {
+      "team": "SAC",
+      "mode": "rebuild",
+      "U": 4.05
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": -4.98
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -1.2800710225966958,
+    "beats": 0.75,
+    "teams": [
+     {
+      "team": "SAC",
+      "mode": "rebuild",
+      "U": 1.3
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": -1.28
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.3342307353057958,
+    "beats": 0.75,
+    "teams": [
+     {
+      "team": "SAC",
+      "mode": "rebuild",
+      "U": 1.33
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": -1.33
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-08-20",
+   "teams": [
+    "CHA",
+    "WAS",
+    "CLE",
+    "LAC",
+    "DEN"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -6.104127935060327,
+    "beats": 0.125,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "retool",
+      "U": 2.94
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -2.59
+     },
+     {
+      "team": "CLE",
+      "mode": "contend",
+      "U": -6.1
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": -2.55
+     },
+     {
+      "team": "DEN",
+      "mode": "contend",
+      "U": 12.48
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -1.3627515873634166,
+    "beats": 0.625,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "retool",
+      "U": 0.73
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -0.54
+     },
+     {
+      "team": "CLE",
+      "mode": "contend",
+      "U": -1.36
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": -0.85
+     },
+     {
+      "team": "DEN",
+      "mode": "contend",
+      "U": 2.74
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.5931061773911555,
+    "beats": 0.5,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "retool",
+      "U": 0.81
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -0.62
+     },
+     {
+      "team": "CLE",
+      "mode": "contend",
+      "U": -1.59
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": -0.92
+     },
+     {
+      "team": "DEN",
+      "mode": "contend",
+      "U": 3.17
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-19",
+   "teams": [
+    "ATL",
+    "DAL",
+    "OKC"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -1.007865770791191,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "contend",
+      "U": -1.01
+     },
+     {
+      "team": "DAL",
+      "mode": "contend",
+      "U": 0.93
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": 10.31
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -0.9915605461358661,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "contend",
+      "U": -0.99
+     },
+     {
+      "team": "DAL",
+      "mode": "contend",
+      "U": 1.22
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": 3.8
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.0113153072800807,
+    "beats": 0.75,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "contend",
+      "U": -1.01
+     },
+     {
+      "team": "DAL",
+      "mode": "contend",
+      "U": 1.23
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": 3.81
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-13",
+   "teams": [
+    "CHA",
+    "PHX"
+   ],
+   "guesses": {
+    "accept": true,
+    "minU": 3.394866181951951,
+    "beats": 0.625,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "retool",
+      "U": 3.39
+     },
+     {
+      "team": "PHX",
+      "mode": "push",
+      "U": 11.26
+     }
+    ]
+   },
+   "fitted": {
+    "accept": true,
+    "minU": 1.2489558690584417,
+    "beats": 0.75,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "retool",
+      "U": 1.25
+     },
+     {
+      "team": "PHX",
+      "mode": "push",
+      "U": 3.15
+     }
+    ]
+   },
+   "held_out": {
+    "accept": true,
+    "minU": 1.21811037092509,
+    "beats": 0.625,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "retool",
+      "U": 1.22
+     },
+     {
+      "team": "PHX",
+      "mode": "push",
+      "U": 3.59
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-10",
+   "teams": [
+    "BKN",
+    "MIN",
+    "CHA"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -4.194936986661972,
+    "beats": 0.75,
+    "teams": [
+     {
+      "team": "BKN",
+      "mode": "retool",
+      "U": -4.19
+     },
+     {
+      "team": "MIN",
+      "mode": "contend",
+      "U": 16.68
+     },
+     {
+      "team": "CHA",
+      "mode": "push",
+      "U": 4.83
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -0.7265151759232921,
+    "beats": 0.75,
+    "teams": [
+     {
+      "team": "BKN",
+      "mode": "retool",
+      "U": -0.63
+     },
+     {
+      "team": "MIN",
+      "mode": "contend",
+      "U": 7.28
+     },
+     {
+      "team": "CHA",
+      "mode": "push",
+      "U": -0.73
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.966740036443995,
+    "beats": 0.5,
+    "teams": [
+     {
+      "team": "BKN",
+      "mode": "retool",
+      "U": -0.87
+     },
+     {
+      "team": "MIN",
+      "mode": "contend",
+      "U": 9.14
+     },
+     {
+      "team": "CHA",
+      "mode": "push",
+      "U": -1.97
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-08",
+   "teams": [
+    "LAL",
+    "UTA"
+   ],
+   "guesses": {
+    "accept": true,
+    "minU": 1.8989595901000604,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "LAL",
+      "mode": "contend",
+      "U": 1.9
+     },
+     {
+      "team": "UTA",
+      "mode": "push",
+      "U": 15.47
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -0.006036169812956738,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "LAL",
+      "mode": "contend",
+      "U": 5.18
+     },
+     {
+      "team": "UTA",
+      "mode": "push",
+      "U": -0.01
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.9552502487711174,
+    "beats": 0.5,
+    "teams": [
+     {
+      "team": "LAL",
+      "mode": "contend",
+      "U": 6.47
+     },
+     {
+      "team": "UTA",
+      "mode": "push",
+      "U": -1.96
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-08",
+   "teams": [
+    "DAL",
+    "MEM",
+    "WAS",
+    "DET",
+    "LAC",
+    "MIL"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -6.422455790294588,
+    "beats": 0.375,
+    "teams": [
+     {
+      "team": "DAL",
+      "mode": "push",
+      "U": -6.42
+     },
+     {
+      "team": "MEM",
+      "mode": "contend",
+      "U": 3.35
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -3.13
+     },
+     {
+      "team": "DET",
+      "mode": "contend",
+      "U": 0.11
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": 7.24
+     },
+     {
+      "team": "MIL",
+      "mode": "retool",
+      "U": -1.03
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -1.7370722331867943,
+    "beats": 0.5,
+    "teams": [
+     {
+      "team": "DAL",
+      "mode": "push",
+      "U": -1.74
+     },
+     {
+      "team": "MEM",
+      "mode": "contend",
+      "U": 1.27
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -1.2
+     },
+     {
+      "team": "DET",
+      "mode": "contend",
+      "U": -0.14
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": 1.9
+     },
+     {
+      "team": "MIL",
+      "mode": "retool",
+      "U": -0.31
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.9223010078581493,
+    "beats": 0.5,
+    "teams": [
+     {
+      "team": "DAL",
+      "mode": "push",
+      "U": -1.92
+     },
+     {
+      "team": "MEM",
+      "mode": "contend",
+      "U": 1.38
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -1.31
+     },
+     {
+      "team": "DET",
+      "mode": "contend",
+      "U": -0.14
+     },
+     {
+      "team": "LAC",
+      "mode": "retool",
+      "U": 2
+     },
+     {
+      "team": "MIL",
+      "mode": "retool",
+      "U": -0.33
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-07",
+   "teams": [
+    "LAL",
+    "WAS"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -1.0892873391392839,
+    "beats": 0.75,
+    "teams": [
+     {
+      "team": "LAL",
+      "mode": "contend",
+      "U": 0.43
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -1.09
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -0.6596801787571187,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "LAL",
+      "mode": "contend",
+      "U": 0.19
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -0.66
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -0.6737643516225449,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "LAL",
+      "mode": "contend",
+      "U": 0.2
+     },
+     {
+      "team": "WAS",
+      "mode": "retool",
+      "U": -0.67
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-06",
+   "teams": [
+    "CHA",
+    "HOU"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -0.509693402807597,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "push",
+      "U": 0.82
+     },
+     {
+      "team": "HOU",
+      "mode": "contend",
+      "U": -0.51
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -0.20550559523003822,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "push",
+      "U": 0.33
+     },
+     {
+      "team": "HOU",
+      "mode": "contend",
+      "U": -0.21
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -0.2048569609051942,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "push",
+      "U": 0.33
+     },
+     {
+      "team": "HOU",
+      "mode": "contend",
+      "U": -0.2
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-06",
+   "teams": [
+    "DET",
+    "OKC"
+   ],
+   "guesses": {
+    "accept": true,
+    "minU": 3.1639634034512896,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "DET",
+      "mode": "contend",
+      "U": 3.16
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": 6.23
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -0.8270933808532042,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "DET",
+      "mode": "contend",
+      "U": 2.9
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": -0.83
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.0869520380920816,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "DET",
+      "mode": "contend",
+      "U": 3.06
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": -1.09
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-06",
+   "teams": [
+    "BOS",
+    "PHI"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -11.731782836984141,
+    "beats": 0.125,
+    "teams": [
+     {
+      "team": "BOS",
+      "mode": "contend",
+      "U": 17.53
+     },
+     {
+      "team": "PHI",
+      "mode": "contend",
+      "U": -11.73
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -4.264456806176174,
+    "beats": 0.5,
+    "teams": [
+     {
+      "team": "BOS",
+      "mode": "contend",
+      "U": 6.09
+     },
+     {
+      "team": "PHI",
+      "mode": "contend",
+      "U": -4.26
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -4.805217313536803,
+    "beats": 0.5,
+    "teams": [
+     {
+      "team": "BOS",
+      "mode": "contend",
+      "U": 6.76
+     },
+     {
+      "team": "PHI",
+      "mode": "contend",
+      "U": -4.81
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-06",
+   "teams": [
+    "MIA",
+    "MIL"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -14.103979533763908,
+    "beats": 0,
+    "teams": [
+     {
+      "team": "MIA",
+      "mode": "push",
+      "U": -14.1
+     },
+     {
+      "team": "MIL",
+      "mode": "push",
+      "U": 9.5
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -2.4603810288675843,
+    "beats": 0.625,
+    "teams": [
+     {
+      "team": "MIA",
+      "mode": "push",
+      "U": -2.46
+     },
+     {
+      "team": "MIL",
+      "mode": "push",
+      "U": 1.73
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -3.9342373937856934,
+    "beats": 0.125,
+    "teams": [
+     {
+      "team": "MIA",
+      "mode": "push",
+      "U": -3.93
+     },
+     {
+      "team": "MIL",
+      "mode": "push",
+      "U": 3.08
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-07-06",
+   "teams": [
+    "ATL",
+    "OKC"
+   ],
+   "guesses": {
+    "accept": true,
+    "minU": 3.718478421239361,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "push",
+      "U": 3.72
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": 6.11
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -1.1317015930381293,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "push",
+      "U": 3.73
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": -1.13
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.603297445827462,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "push",
+      "U": 3.99
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": -1.6
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-06-30",
+   "teams": [
+    "ATL",
+    "SAC"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -0.7159384912496328,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "push",
+      "U": 0.57
+     },
+     {
+      "team": "SAC",
+      "mode": "retool",
+      "U": -0.72
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -0.2886624880406601,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "push",
+      "U": 0.23
+     },
+     {
+      "team": "SAC",
+      "mode": "retool",
+      "U": -0.29
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -0.28849193107766646,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "push",
+      "U": 0.23
+     },
+     {
+      "team": "SAC",
+      "mode": "retool",
+      "U": -0.29
+     }
+    ]
+   }
+  },
+  {
+   "date": "2026-06-29",
+   "teams": [
+    "MEM",
+    "POR"
+   ],
+   "guesses": {
+    "accept": false,
+    "minU": -2.7085014509512475,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "MEM",
+      "mode": "contend",
+      "U": 2.7
+     },
+     {
+      "team": "POR",
+      "mode": "contend",
+      "U": -2.71
+     }
+    ]
+   },
+   "fitted": {
+    "accept": false,
+    "minU": -1.3598001297955173,
+    "beats": 0.75,
+    "teams": [
+     {
+      "team": "MEM",
+      "mode": "contend",
+      "U": 1.32
+     },
+     {
+      "team": "POR",
+      "mode": "contend",
+      "U": -1.36
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -1.5101227957826102,
+    "beats": 0.625,
+    "teams": [
+     {
+      "team": "MEM",
+      "mode": "contend",
+      "U": 1.45
+     },
+     {
+      "team": "POR",
+      "mode": "contend",
+      "U": -1.51
+     }
+    ]
+   }
+  }
+ ]
+}

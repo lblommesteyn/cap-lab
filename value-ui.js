@@ -189,7 +189,24 @@
     const fields = [["titleWE", "Title worth (wins)", 1], ["playoffWE", "Playoff berth worth (wins)", 0.5], ["tools.apron2", "Under the 2nd apron (wins)", 0.5],
       ["tools.apron1", "Under the 1st apron (wins)", 0.5], ["roomShare", "Cap room, share of a win's price", 0.05], ["flipShare", "Resale: share the seller keeps", 0.05], ["history", "Use trade history (1 on, 0 off)", 1], ["blend", "Strength from roster (vs record)", 0.05]];
     const get = (k) => k.split(".").reduce((o, x) => o[x], A);
+    const VW = window.VALUE_WEIGHTS;
+    $("tvFit").innerHTML = VW ? fitHTML(VW) : "<p>No fitted weights yet (run tools/fit_value_weights.js).</p>";
     $("tvAssume").innerHTML = fields.map(([k, l, st]) => `<label>${l}<input type="number" step="${st}" value="${get(k)}" data-a="${k}"></label>`).join("");
+  }
+
+  /* ---- fitted weights ---- */
+  function fitHTML(VW) {
+    const M = VW.metrics, pc = (x) => Math.round(x * 100) + "%";
+    const names = { now: "Wins this season", odds: "Playoff and title odds", future: "Future on-court value", picks: "Draft capital", money: "Money", tools: "Access to tools", flex: "Flexibility", resale: "Resale (flip)" };
+    const rows = Object.entries(VW.mult).filter(([k]) => k !== "odds").map(([k, v]) => `<tr><td>${names[k]}</td><td>×1.00</td><td><b>×${v.toFixed(2)}</b></td></tr>`).join("") +
+      `<tr><td>Playoff berth worth</td><td>${VW.guesses.po} wins</td><td><b>${VW.playoffWE.toFixed(1)} wins</b></td></tr><tr><td>Title worth</td><td>${VW.guesses.ti} wins</td><td><b>${VW.titleWE.toFixed(1)} wins</b></td></tr>`;
+    return `<label class="tv-fit-on"><input type="checkbox" id="tvUseFit"${TV.A.fitted ? " checked" : ""}> Use the fitted weights</label>
+      <p>Fitted ${VW.fitted_at} on ${VW.n_trades} real trades and ${VW.n_decoys} decoys (random legal trades between the same teams that didn't happen).</p>
+      <div class="tv-fitgrid"><table class="tv-table"><thead><tr><th>Scale</th><th>Guess</th><th>Fitted</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="tv-table"><thead><tr><th></th><th>Every team says yes</th><th>Real trade beats its decoys</th></tr></thead><tbody>
+      <tr><td>Guesses</td><td>${pc(M.guesses_in_sample.accept)}</td><td>${pc(M.guesses_in_sample.beats)}</td></tr>
+      <tr><td>Fitted (on all trades)</td><td>${pc(M.fitted_in_sample.accept)}</td><td>${pc(M.fitted_in_sample.beats)}</td></tr>
+      <tr><td><b>Fitted, each trade held out</b></td><td><b>${pc(M.fitted_held_out.accept)}</b></td><td><b>${pc(M.fitted_held_out.beats)}</b></td></tr></tbody></table></div>`;
   }
 
   /* ---- events ---- */
@@ -209,6 +226,8 @@
       const s = state.custom.picks[el.dataset.pk]; el.checked ? s.add(el.dataset.key) : s.delete(el.dataset.key); run();
     } else if (el.type === "range" && el.dataset.t) {
       (state.w[el.dataset.t] = state.w[el.dataset.t] || {})[el.dataset.k] = parseFloat(el.value); run();
+    } else if (el.id === "tvUseFit") {
+      TV.useFit(el.checked); TV.reset(); how(); league(); run();
     } else if (el.dataset.plan) {
       state.plans[el.dataset.plan] = el.value; run();
     } else if (el.dataset.mode) {
