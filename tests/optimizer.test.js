@@ -197,7 +197,9 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
     window.CAP_TODAY = "2027-01-20";
     const tgt = L.R.BBB[0];
     const args = { acq: "AAA", targets: [{ team: "BBB", player: tgt.player, yrs: tgt.yrs }], extraTeams: ["CCC"], maxMoves: 4, alts: 0 };
-    for (let k = 1; k <= 6; k++) {
+    // up to 12: past the gain proof's last query (5 with Ubuntu's z3, 8 with the site's), so both
+    // "gain proven, moves not" and "nothing proven" are exercised whatever the z3 version
+    for (let k = 1; k <= 12; k++) {
       // the k-th query (and every one after it) comes back "unknown", as a timeout would
       const real = z3Context(); let q = 0;
       const flaky = async (txt) => (txt.trimStart().startsWith("(push)") && ++q >= k ? "unknown\n" : real(txt));
@@ -205,10 +207,20 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
       if (q >= k) check(`timeout at query ${k}: fairest claims nothing`, !(f.proven && f.gainProven), JSON.stringify({ status: f.status, proven: f.proven, gainProven: f.gainProven }));
       if (q >= k && f.status !== "sat") check(`timeout at query ${k}: no "no deal" proof`, !f.proven);
       const real2 = z3Context(); let q2 = 0;
-      const flaky2 = async (txt) => (txt.trimStart().startsWith("(push)") && ++q2 >= k ? "unknown\n" : real2(txt));
+      // which questions timed out: the best-gain search ("anything better than dv0?"), the fewest-moves
+      // ladder ("as good for you", a bound on (- gain dv0)), or the first "any deal?"
+      const hit = new Set();
+      const flaky2 = async (txt) => {
+        if (txt.trimStart().startsWith("(push)") && ++q2 >= k) { hit.add(/\(> dv0/.test(txt) ? "gain" : /dv0\)/.test(txt) ? "moves" : "first"); return "unknown\n"; }
+        return real2(txt);
+      };
       const b = await SMT.runDeal(flaky2, { ...args, mode: "best", tau: 1 });
-      // only if a timeout actually happened (best mode can finish in fewer than k queries)
-      if (q2 >= k) check(`timeout at query ${k}: best claims nothing`, !b.proven, JSON.stringify({ status: b.status, proven: b.proven }));
+      // Best mode proves two things in turn: the best gain, then the fewest moves for it. A timeout may
+      // only take away the proof it interrupted; one that hits after the gain is proven leaves that
+      // proof standing (only if a timeout actually happened: best mode can finish in fewer than k queries).
+      const st = JSON.stringify({ status: b.status, proven: b.proven, movesProven: b.movesProven, hit: [...hit] });
+      if (q2 >= k && (hit.has("gain") || hit.has("first"))) check(`timeout at query ${k} (gain search): no gain proof`, !b.proven, st);
+      if (q2 >= k && hit.has("moves")) check(`timeout at query ${k} (fewest moves): no fewest-moves proof`, !b.movesProven, st);
     }
   }
   // ---- real rosters through the website's WASM solver: the deal is engine-legal, the search
