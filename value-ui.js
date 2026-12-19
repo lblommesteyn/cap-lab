@@ -89,8 +89,14 @@
     const maxAbs = Math.max(2, ...teams.flatMap((t) => res[t].S.rows.map((r) => Math.abs(r.val))));
     const worst = teams.reduce((a, t) => (res[t].S.total < res[a].S.total ? t : a), teams[0]);
     const allYes = teams.every((t) => res[t].S.yes);
-    $("tvSummary").innerHTML = `<div class="tv-verdict ${allYes ? "yes" : "no"}"><b>${allYes ? "Every team says yes" : teams.filter((t) => !res[t].S.yes).map((t) => NAMES[t]).join(" and ") + " would say no"}</b>
-      <span>Worst-off team: ${NAMES[worst]} at ${sgn(res[worst].S.total)}. Old Cap Lab view: ${teams.map((t) => `${t} ${sgn(res[t].D.old)} wins`).join(", ")}.</span>
+    // a trade that really happened: every team said yes, so a "no" here is the model missing a reason
+    // team nicknames are plural ("the Clippers come"), so no singular verbs
+    const real = state.ex !== "custom", noes = teams.filter((t) => !res[t].S.yes).map((t) => "the " + NAMES[t]).join(" and ");
+    const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    const head = allYes ? "Every team comes out ahead" : real ? `${cap(noes)} come out behind on these weights` : `${cap(noes)} would say no`;
+    const why = !allYes && real ? `<span class="tv-real">This trade happened, so ${noes} had a reason the model doesn't capture. Try changing their mode, their plan for incoming players, or the weights.</span>` : "";
+    $("tvSummary").innerHTML = `<div class="tv-verdict ${allYes ? "yes" : "no"}"><b>${head}</b>${why}
+      <span>Worst-off team: the ${NAMES[worst]} at ${sgn(res[worst].S.total)}. Old Cap Lab view: ${teams.map((t) => `${t} ${sgn(res[t].D.old)} wins`).join(", ")}.</span>
       ${legal ? `<span class="tv-legal ${legal.legal ? "ok" : "bad"}">${legal.legal ? "Legal under the CBA" : "Not legal: " + esc((legal.findings.find((f) => f.sev === "error") || {}).msg || "see the Trade Machine")}</span>` : ""}</div>`;
     $("tvCards").innerHTML = teams.map((t) => card(t, res[t], maxAbs)).join("");
   }
@@ -117,7 +123,7 @@
       <header><div><h3>${NAMES[t]}</h3><span class="tv-rec">${P.rec.w}-${P.rec.l} · ${E.TIER_LABEL[P.tier]}</span></div>${modeSel}</header>
       <p class="tv-blurb">${esc(P.blurb)}</p>
       <ul class="tv-why">${P.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
-      <div class="tv-total ${S.yes ? "yes" : "no"}"><b>${sgn(S.total)}</b><span>${S.yes ? "says yes" : "says no"}</span></div>
+      <div class="tv-total ${S.yes ? "yes" : "no"}"><b>${sgn(S.total)}</b><span>${S.yes ? "comes out ahead" : "comes out behind"}</span></div>
       <div class="tv-dims">${rows}</div>
       ${flip ? `<p class="tv-flip">${flip}</p>` : ""}
       ${planBox(t, x)}
