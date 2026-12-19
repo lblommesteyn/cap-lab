@@ -88,8 +88,14 @@
      wins above replacement, on top of a replacement rate set so the league averages .500) and half
      record (shrunk toward .500 by recK games), re-centred on .500. A trade moves the roster half:
      +1 win above replacement adds 1/games-left to the win probability. */
-  let _base = null;
+  /* Caches. Everything below depends on the world (rosters, picks, payroll, standings, as-of date)
+     and the assumptions, never on the weights, so each world keeps its own: the base, the base
+     season, profiles, histories and each trade's effects. Moving a weight only re-adds numbers. */
+  let C = { prof: new Map(), hist: new Map(), deltas: new Map() };
+  let WC = new WeakMap();
+  const aKey = () => JSON.stringify([A.titleWE, A.playoffWE, A.recK, A.blend, A.sd, A.nsim, A.tools, A.roomShare, A.expShare, A.flipShare, A.history]);
   function base() {
+    const _base = C.base;
     if (_base && _base.src === window.ROSTERS && _base.key === A.recK + "|" + A.blend) return _base;
     const T = teams(), S = ST();
     const rec = {}, left = {}, war = {}, conf = {};
@@ -110,7 +116,7 @@
     }
     const m = sum(T, (t) => p[t]) / T.length;
     for (const t of T) p[t] = Math.min(0.85, Math.max(0.15, p[t] + 0.5 - m));
-    return (_base = { src: window.ROSTERS, key: A.recK + "|" + A.blend, T, rec, left, war, conf, r0, p });
+    return (C.base = { src: window.ROSTERS, key: A.recK + "|" + A.blend, T, rec, left, war, conf, r0, p });
   }
 
   /* 2027 firsts: who gets each team's pick, given where it lands. Protected picks stay with the
@@ -134,79 +140,98 @@
      loser vs winner), a 16-team bracket with best-of-seven series from log5 game odds, and the
      2027 lottery (2019 odds, top four drawn) for the 14 non-playoff teams. */
   const LOTTO = [140, 140, 140, 125, 105, 90, 75, 60, 45, 30, 20, 15, 10, 5];
+  /* The random numbers, drawn once: per season and team a strength shock z1, a schedule shock z2
+     and a tiebreak; then 25 uniforms for the play-in, the bracket and the lottery draw. Every call
+     reads the same numbers (common random numbers), and a shorter run reads a prefix of a longer. */
+  const NG = 25;
   let _draws = null;
   function draws(n = A.nsim) {
-    const per = 30 * 5 + 6 + 15 + 4;
-    if (_draws && _draws.n === n) return _draws;
-    if (_draws && _draws.n > n) return _draws;   // a prefix of a longer run is the same draws
-    const u = rng(2027), d = new Float64Array(n * per);
-    for (let i = 0; i < n * per; i++) d[i] = u();
-    return (_draws = { n, per, d });
+    if (_draws && _draws.n >= n) return _draws;
+    const u = rng(2027), per = 30 * 5 + NG, Z1 = new Float64Array(n * 30), Z2 = new Float64Array(n * 30), TB = new Float64Array(n * 30), G = new Float64Array(n * NG);
+    const gz = (a, b) => Math.sqrt(-2 * Math.log(Math.max(1e-12, a))) * Math.cos(2 * Math.PI * b);
+    for (let i = 0; i < n; i++) {
+      const r = new Float64Array(per);
+      for (let k = 0; k < per; k++) r[k] = u();
+      for (let t = 0; t < 30; t++) {
+        const c = t * 5;
+        Z1[i * 30 + t] = gz(r[c], r[c + 1]); Z2[i * 30 + t] = gz(r[c + 2], r[c + 3]); TB[i * 30 + t] = r[c + 4];
+      }
+      for (let k = 0; k < NG; k++) G[i * NG + k] = r[150 + k];
+    }
+    return (_draws = { n, Z1, Z2, TB, G });
   }
   function simulate(shift = {}, nsim = A.nsim) {
-    const B = base(), T = B.T, N = T.length, F1 = firsts2027(), D0 = draws(nsim), D = { ...D0, n: Math.min(nsim, D0.n) };
+    const B = base(), T = B.T, N = T.length, F1 = firsts2027(), D = draws(nsim), n = Math.min(nsim, D.n);
     const idx = Object.fromEntries(T.map((t, i) => [t, i]));
-    const p = T.map((t) => Math.min(0.9, Math.max(0.1, B.p[t] + (shift[t] || 0) / B.left[t])));
-    const acc = T.map(() => ({ w: 0, playoff: 0, r2: 0, cf: 0, finals: 0, title: 0, pick: 0, slot: 0 }));
-    const s = new Float64Array(N), fw = new Float64Array(N);
-    const g = (k) => { const a = Math.max(1e-12, D.d[k]); return Math.sqrt(-2 * Math.log(a)); };
-    for (let i = 0; i < D.n; i++) {
-      const o = i * D.per; let c = 0;
-      const nx = () => D.d[o + c++];
+    const p = new Float64Array(N), L = new Float64Array(N), W0 = new Float64Array(N);
+    T.forEach((t, j) => { p[j] = Math.min(0.9, Math.max(0.1, B.p[t] + (shift[t] || 0) / B.left[t])); L[j] = B.left[t]; W0[j] = B.rec[t].w; });
+    const confs = ["E", "W"].map((cf) => T.map((_, j) => j).filter((j) => B.conf[T[j]] === cf));
+    // who gets team j's 2027 first when it lands at slot k, and what that slot is worth
+    const owner = new Int16Array(N * 31).fill(-1), SW = new Float64Array(31);
+    for (let k = 1; k <= 30; k++) SW[k] = PE.slotWins(k);
+    T.forEach((t, j) => { for (let k = 1; k <= 30; k++) { const h = ownerOf(F1, t, k); owner[j * 31 + k] = Object.hasOwn(idx, h) ? idx[h] : -1; } });
+    const aw = new Float64Array(N), apo = new Float64Array(N), ar2 = new Float64Array(N), acf = new Float64Array(N), afi = new Float64Array(N), ati = new Float64Array(N),
+      apk = new Float64Array(N), asl = new Float64Array(N), zpo = new Float64Array(N), zti = new Float64Array(N);
+    const s = new Float64Array(N), fw = new Float64Array(N), inPO = new Uint8Array(N), slotOf = new Int16Array(N), wts = new Float64Array(14);
+    const byWins = (a, b) => fw[b] - fw[a], byLoss = (a, b) => fw[a] - fw[b];
+    for (let i = 0; i < n; i++) {
+      const o = i * 30, go = i * NG; let c = 0;
       for (let t = 0; t < N; t++) {
-        const z1 = g(o + c) * Math.cos(2 * Math.PI * D.d[o + c + 1]);
-        const z2 = g(o + c + 2) * Math.cos(2 * Math.PI * D.d[o + c + 3]);
-        const tb = D.d[o + c + 4]; c += 5;
-        s[t] = Math.min(0.95, Math.max(0.05, p[t] + A.sd * z1));
-        const L = B.left[T[t]], sd = Math.sqrt(L * s[t] * (1 - s[t]));
-        const rest = Math.min(L, Math.max(0, Math.round(s[t] * L + sd * z2)));
-        fw[t] = B.rec[T[t]].w + rest + tb * 1e-3;          // tiny tiebreak
-        acc[t].w += B.rec[T[t]].w + rest;
+        const st = Math.min(0.95, Math.max(0.05, p[t] + A.sd * D.Z1[o + t]));
+        s[t] = st;
+        const rest = Math.min(L[t], Math.max(0, Math.round(st * L[t] + Math.sqrt(L[t] * st * (1 - st)) * D.Z2[o + t])));
+        fw[t] = W0[t] + rest + D.TB[o + t] * 1e-3;     // tiny tiebreak
+        aw[t] += W0[t] + rest;
       }
-      // conference seeding, play-in, bracket
-      const game = (a, b) => (nx() < log5(s[a], s[b]) ? a : b);
-      const ser = (a, b) => (nx() < series(log5(s[a], s[b])) ? a : b);
-      const champs = [], inPO = new Set();
-      for (const cf of ["E", "W"]) {
-        const ts = T.map((_, j) => j).filter((j) => B.conf[T[j]] === cf).sort((a, b) => fw[b] - fw[a]);
+      inPO.fill(0);
+      const game = (a, b) => (D.G[go + c++] < log5(s[a], s[b]) ? a : b);
+      const ser = (a, b) => (D.G[go + c++] < series(log5(s[a], s[b])) ? a : b);
+      let ch0 = -1, ch1 = -1;
+      for (let q = 0; q < 2; q++) {
+        const ts = confs[q].slice().sort(byWins);
         const s7 = game(ts[6], ts[7]), l78 = s7 === ts[6] ? ts[7] : ts[6];
         const w910 = game(ts[8], ts[9]), s8 = game(l78, w910);
-        const seeds = [...ts.slice(0, 6), s7, s8];
-        seeds.forEach((j) => { inPO.add(j); acc[j].playoff++; });
-        const a = ser(seeds[0], seeds[7]), b = ser(seeds[3], seeds[4]), cc = ser(seeds[2], seeds[5]), d = ser(seeds[1], seeds[6]);
-        [a, b, cc, d].forEach((j) => acc[j].r2++);
-        const e = ser(a, b), f = ser(d, cc);
-        [e, f].forEach((j) => acc[j].cf++);
-        const ch = ser(e, f); acc[ch].finals++; champs.push(ch);
+        const sd8 = [ts[0], ts[1], ts[2], ts[3], ts[4], ts[5], s7, s8];
+        for (const j of sd8) { inPO[j] = 1; apo[j]++; }
+        const a1 = ser(sd8[0], sd8[7]), b1 = ser(sd8[3], sd8[4]), c1 = ser(sd8[2], sd8[5]), d1 = ser(sd8[1], sd8[6]);
+        ar2[a1]++; ar2[b1]++; ar2[c1]++; ar2[d1]++;
+        const e1 = ser(a1, b1), f1 = ser(d1, c1);
+        acf[e1]++; acf[f1]++;
+        const ch = ser(e1, f1); afi[ch]++;
+        if (q === 0) ch0 = ch; else ch1 = ch;
       }
-      acc[ser(champs[0], champs[1])].title++;
-      // 2027 draft order: lottery for the 14 non-playoff teams (worst record first), then the rest
-      const out = T.map((_, j) => j).filter((j) => !inPO.has(j)).sort((a, b) => fw[a] - fw[b]);
-      const wts = LOTTO.slice(), slotOf = new Array(N), won = [];
+      const champ = ser(ch0, ch1); ati[champ]++;
+      // score-function sums: d(odds)/d(strength) = E[outcome x z1] / sd (Stein's lemma), for leverage
+      for (let t = 0; t < N; t++) { if (inPO[t]) zpo[t] += D.Z1[o + t]; }
+      zti[champ] += D.Z1[o + champ];
+      // 2027 draft: lottery for the 14 non-playoff teams (worst record first), then the rest
+      const out = [], po = [];
+      for (let t = 0; t < N; t++) (inPO[t] ? po : out).push(t);
+      out.sort(byLoss); po.sort(byLoss);
+      slotOf.fill(0);
+      for (let k = 0; k < 14; k++) wts[k] = LOTTO[k];
       for (let k = 0; k < 4; k++) {
         let tot = 0; for (let j = 0; j < 14; j++) tot += wts[j];
-        let x = nx() * tot, j = 0;
+        let x = D.G[go + c++] * tot, j = 0;
         while (j < 13 && x >= wts[j]) { x -= wts[j]; j++; }
         while (!wts[j]) j--;
-        won.push(out[j]); wts[j] = 0;
+        slotOf[out[j]] = k + 1; wts[j] = 0;
       }
-      won.forEach((j, k) => (slotOf[j] = k + 1));
-      let n = 5;
-      for (const j of out) if (slotOf[j] === undefined) slotOf[j] = n++;
-      const po = [...inPO].sort((a, b) => fw[a] - fw[b]);
-      for (const j of po) slotOf[j] = n++;
+      let k2 = 5;
+      for (const j of out) if (!slotOf[j]) slotOf[j] = k2++;
+      for (const j of po) slotOf[j] = k2++;
       for (let j = 0; j < N; j++) {
-        acc[j].slot += slotOf[j];
-        const h = ownerOf(F1, T[j], slotOf[j]);
-        if (Object.hasOwn(idx, h)) acc[idx[h]].pick += PE.slotWins(slotOf[j]);
+        const sl = slotOf[j], h = owner[j * 31 + sl];
+        asl[j] += sl;
+        if (h >= 0) apk[h] += SW[sl];
       }
     }
     const res = {};
-    T.forEach((t, j) => { const a = acc[j]; res[t] = Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v / D.n])); res[t].p = p[j]; });
+    T.forEach((t, j) => (res[t] = { w: aw[j] / n, playoff: apo[j] / n, r2: ar2[j] / n, cf: acf[j] / n, finals: afi[j] / n, title: ati[j] / n,
+      pick: apk[j] / n, slot: asl[j] / n, p: p[j], dPlayoff: zpo[j] / n / A.sd, dTitle: zti[j] / n / A.sd }));
     return res;
   }
-  let _sim0 = null;
-  const sim0 = () => (_sim0 && _sim0.src === window.ROSTERS && _sim0.key === JSON.stringify(A) ? _sim0.r : (_sim0 = { src: window.ROSTERS, key: JSON.stringify(A), r: simulate() }).r);
+  const sim0 = () => (C.sim0 && C.sim0.src === window.ROSTERS && C.sim0.key === aKey() ? C.sim0.r : (C.sim0 = { src: window.ROSTERS, key: aKey(), r: simulate() }).r);
 
   /* ---- profiles: what each team is trying to do ---------------------------------------------- */
   function coreAge(t) {
@@ -230,12 +255,21 @@
      Ages and values are today's, for players still on a roster; others count 0.5 with no lean. */
   let _asOf = null;
   function playerIndex() {
+    if (C.pidx && C.pidx.src === window.ROSTERS) return C.pidx.m;
     const m = new Map();
     for (const t of teams()) for (const p of roster(t)) m.set(p.player, { ...p, team: t });
+    C.pidx = { src: window.ROSTERS, m };
     return m;
   }
   const DAY = 864e5, dnum = (x) => new Date(x + "T12:00:00Z").getTime();
   function history(t, asOf = _asOf) {
+    const key = t + "|" + (asOf || "") + "|" + aKey();
+    if (C.hist.has(key)) return C.hist.get(key);
+    const H = historyOf(t, asOf);
+    C.hist.set(key, H);
+    return H;
+  }
+  function historyOf(t, asOf) {
     const TR = window.TRADES || {}, idx = playerIndex(), ref = dnum(asOf || E.today());
     const left = (tm) => (base().left[tm] || 57);
     const pinfo = (n) => {
@@ -301,6 +335,13 @@
   }
 
   function profile(t) {
+    const key = t + "|" + aKey() + "|" + (_asOf || "");
+    if (C.prof.has(key)) return C.prof.get(key);
+    const P = profileOf(t);
+    C.prof.set(key, P);
+    return P;
+  }
+  function profileOf(t) {
     const S = sim0()[t], B = base(), f = firsts2027()[t], rec = B.rec[t];
     const owns = !f || (f.holder === t);
     const age = coreAge(t), rep = E.isRepeater(t), tier = E.tierOfTeam(t);
@@ -381,14 +422,12 @@
      salary and this season's tax at its money weight), before whatever it sends back. The holder
      keeps flipShare of the best buyer's surplus; with no buyer above zero, moving him costs the
      shortfall (a sweetener). Leverage: a team's odds value per win of added talent, simulated. */
-  const _lev = new Map();
+  /* Leverage: a team's odds value per win of added talent, from the base season itself:
+     +1 win above replacement is +1/games-left in win probability, and d(odds)/d(probability)
+     comes from the same simulated seasons (simulate's dPlayoff, dTitle), so no extra runs. */
   function leverage(T) {
-    if (_lev.has(T)) return _lev.get(T);
-    const n = 1500;
-    if (!_lev.has("_base")) _lev.set("_base", simulate({}, n));
-    const a = _lev.get("_base")[T], b = simulate({ [T]: 2 }, n)[T];
-    const v = (A.playoffWE * (b.playoff - a.playoff) + A.titleWE * (b.title - a.title)) / 2;
-    _lev.set(T, v); return v;
+    const S = sim0()[T], left = base().left[T];
+    return Math.max(0, (A.playoffWE * S.dPlayoff + A.titleWE * S.dTitle) / left);
   }
   function buyerValue(T, p) {
     const P = profile(T), PW = perWin(), lt = MY.longTerm(p, mpgTeam(p)), v = E.valOf(p);
@@ -422,7 +461,17 @@
     return m === "retool" || m === "rebuild" ? inc.filter((p) => (p.age || 0) >= 27) : [];
   }
 
+  const sideKey = (sides, plans) => JSON.stringify([sides.map((s) => [s.abbr, (s.outgoing || []).map((p) => p.player), (s.incoming || []).map((p) => p.player),
+    (s.picksOut || []).map((r) => [r.y, r.r, r.orig, r.anyOf, r.prot]), (s.picksIn || []).map((r) => [r.y, r.r, r.orig, r.anyOf, r.prot])]), plans, aKey(), _asOf]);
   function deltas(sides, plans = {}) {
+    const key = sideKey(sides, plans);
+    if (C.deltas.has(key)) return C.deltas.get(key);
+    const D = deltasOf(sides, plans);
+    if (C.deltas.size > 60) C.deltas.clear();
+    C.deltas.set(key, D);
+    return D;
+  }
+  function deltasOf(sides, plans) {
     const shift = {}, FL = {}, fDL = beforeDeadline();
     for (const s of sides) {
       const fl = flipped(s.abbr, s.incoming || [], plans[s.abbr] || "auto"), names = new Set(fl.map((p) => p.player));
@@ -510,8 +559,10 @@
     window.ROSTERS = w.R; window.PICKS = w.P; window.ADJ = w.ADJ;
     if (w.ST) window.STANDINGS = w.ST;
     if (w.asOf) _asOf = w.asOf;
-    window.TV.reset();
-    try { return fn(); } finally { window.ROSTERS = R0; window.PICKS = P0; window.ADJ = A0; window.STANDINGS = S0; _asOf = a0; window.TV.reset(); }
+    const C0 = C;
+    C = WC.get(w) || { prof: new Map(), hist: new Map(), deltas: new Map() };
+    WC.set(w, C);
+    try { return fn(); } finally { window.ROSTERS = R0; window.PICKS = P0; window.ADJ = A0; window.STANDINGS = S0; _asOf = a0; C = C0; }
   }
   /* The league as it stood the day before `date`: every logged trade on or after it undone, newest
      first. Lenient: a player who is no longer on the team that got him (waived, released, traded
@@ -546,6 +597,7 @@
     const S = window.STANDINGS, open = dnum(E.REG_SEASON_OPEN), now = dnum(E.today()), at = dnum(date);
     const f = Math.max(0, Math.min(1, (at - open) / Math.max(1, now - open)));
     const ST = { ...S, teams: Object.fromEntries(Object.entries(S.teams).map(([t, x]) => [t, { ...x, w: Math.round(x.w * f), l: Math.round(x.l * f) }])) };
+    if (PE.shareSim) PE.shareSim(window.ROSTERS, R);     // today's pick odds (see picks.js shareSim)
     return { R, P: window.PICKS ? { ...window.PICKS, picks } : null, ADJ, ST, asOf: date, skipped };
   }
   // a logged trade as validateTrade-style sides, in world w (players found by name)
@@ -586,22 +638,25 @@
     const sides = [...new Set(trade.moves.flatMap((m) => [m.from, m.to]))].map((t) => ({ abbr: t,
       outgoing: moved.filter((m) => m.from === t).map((m) => m.p), incoming: moved.filter((m) => m.to === t).map((m) => m.p),
       picksOut: (trade.picks || []).filter((x) => x.from === t), picksIn: (trade.picks || []).filter((x) => x.to === t) }));
+    if (PE.shareSim) PE.shareSim(window.ROSTERS, R);     // today's pick odds (see picks.js shareSim)
     return { R, P, ADJ, sides };
   }
   function evaluate(sides, modes = {}, plans = {}) {
     const D = deltas(sides, plans), out = {};
-    for (const s of sides) { const P = presetProfile(s.abbr, modes[s.abbr]); if (modes["w:" + s.abbr]) P.w = { ...P.w, ...modes["w:" + s.abbr] }; out[s.abbr] = { P, D: D[s.abbr], S: score(D[s.abbr], P) }; }
+    for (const s of sides) { const P = { ...presetProfile(s.abbr, modes[s.abbr]) }; if (modes["w:" + s.abbr]) P.w = { ...P.w, ...modes["w:" + s.abbr] }; out[s.abbr] = { P, D: D[s.abbr], S: score(D[s.abbr], P) }; }
     return out;
   }
   function evaluateHistoric(trade, modes = {}, plans = {}) {
-    const w = rewind(trade), a0 = _asOf;
-    _asOf = trade.date || null;
-    try { return withWorld(w, () => evaluate(w.sides, modes, plans)); } finally { _asOf = a0; window.TV.reset(); }
+    const k = JSON.stringify(trade);
+    let w = C.worlds && C.worlds.get(k);
+    if (!w) { w = rewind(trade); w.asOf = trade.date || null; (C.worlds = C.worlds || new Map()).set(k, w); }
+    return withWorld(w, () => evaluate(w.sides, modes, plans));
   }
   function league() { return teams().map((t) => profile(t)); }
 
-  // the fitted weights are a modest, noisy improvement (held out: 63% vs 58% of decoys beaten,
+  // the fitted weights are a modest, noisy improvement (held out: 62% vs 58% of decoys beaten,
   // fewer real trades accepted), so the page starts on the guesses; tick the box to use them
   window.TV = { A, DIMS, BUILT, MODES, base, simulate, sim0, profile, presetProfile, deltas, score, evaluate, worldBefore, logSides, useFit, history, standing, resale, buyerValue, leverage, beforeDeadline, evaluateHistoric, rewind, withWorld, league, mpgTeam, perWin, firsts2027, coreAge, pickVal,
-    reset() { _base = null; _sim0 = null; _lev.clear(); } };
+    // after an assumption changes: drop every cached world (the draws stay: they never change)
+    reset() { C = { prof: new Map(), hist: new Map(), deltas: new Map() }; WC = new WeakMap(); } };
 })();

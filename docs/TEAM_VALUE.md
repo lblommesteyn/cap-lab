@@ -231,11 +231,11 @@ them on (off by default).
 | | every team says yes | real trade beats its decoys |
 |---|---|---|
 | guesses | 22% | 58% |
-| fitted, in sample | 6% | 74% |
-| fitted, each trade held out | 6% | 63% |
+| fitted, in sample | 6% | 72% |
+| fitted, each trade held out | 6% | 62% |
 
-Fitted scales: wins x0.47, future x0.63, picks x0.40, money x0.23, tools x0.65, flexibility x0.55,
-resale x0.48; playoff berth 3.1 wins, title 22.3. Every scale fell, and money most: teams treat
+Fitted scales: wins x0.47, future x0.62, picks x0.41, money x0.23, tools x0.65, flexibility x0.55,
+resale x0.47; playoff berth 3.1 wins, title 22.4. Every scale fell, and money most: teams treat
 salary as far cheaper than the league's price of a win.
 
 What else was tried:
@@ -252,6 +252,16 @@ Why the ceiling is low, in order:
    things differently makes both say yes. That needs per-team weights fitted on far more than 18
    trades: add the 2023-24 to 2025-26 seasons (phase 6).
 3. Missing reasons (fit, context, the next trade), and 5 offseason trades with no details.
+
+## Speed (Dec 18)
+
+The page caches per world (today's league, or one rewound to before a past trade): the base
+season, profiles, histories and each trade's effects. Weights never change effects, so a slider or
+mode change only re-adds numbers (about 30 ms). Leverage (a buyer's odds per added win) comes from
+the base season by Stein's lemma, d(odds)/d(strength) = E[outcome x shock] / sd, instead of two
+extra simulations per buyer. The random draws are generated once. A rewound world reuses today's
+lottery odds for pick values (picks.js shareSim). Measured in Chrome with the machine heavily
+loaded: first result 3.8 s (one-time compile and simulation), every interaction 30-200 ms.
 
 ## Phases
 

@@ -283,6 +283,7 @@
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function gauss(u) { let a = 0; while (!a) a = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * u()); }
   let _sim = null;
+  const _simBy = new WeakMap();
   function strengths() {
     const R = window.ROSTERS, teams = Object.keys(R).sort();
     const val = (p) => (p && typeof p.v === "number" ? Math.max(0, p.v) : 0);
@@ -292,6 +293,8 @@
   }
   function simulate() {
     if (_sim && _sim.src === window.ROSTERS) return _sim;
+    // one lottery simulation per set of rosters (the team-value page switches between rewound ones)
+    if (_simBy.has(window.ROSTERS)) return (_sim = _simBy.get(window.ROSTERS));
     const { teams, z } = strengths(), N = teams.length, out = {};
     for (let y = FIRST; y <= LAST + 1; y++) {
       const k = y - FIRST, u = rng(1000 + y);
@@ -321,7 +324,9 @@
         out[y][t] = { p1: p1[i], c2: c2[i], pr: pr[i] };
       });
     }
-    return (_sim = { src: window.ROSTERS, d: out });
+    _sim = { src: window.ROSTERS, d: out };
+    _simBy.set(window.ROSTERS, _sim);
+    return _sim;
   }
   // expected slot wins for a pick (ref or published slot); protections via the slot distribution
   function pickValue(ref) {
@@ -354,9 +359,12 @@
     }
     return { value: v, unprot: u, convey: conv };
   }
+  /* reuse one set of rosters' lottery simulation for another (the team-value page's rewound worlds
+     move a few players, which barely moves any team's lottery odds) */
+  function shareSim(from, to) { const S = _simBy.get(from) || (from === window.ROSTERS ? simulate() : null); if (S) _simBy.set(to, S); }
   // probability a team's first lands in each slot (1..30) for a draft
   const slotOdds = (y, team) => { const D = simulate().d[y]; return D && D[team] ? Array.from(D[team].p1).slice(1) : null; };
 
   window.PICKS_ENG = { FIRST, LAST, DRAFT_DAY, firstYear, CLAUSE, key, label, slot, frozen, isFrozen, tradable, teamPicks, protOf, protText, sureFirsts, stepienGaps, atRisk, gaps,
-    shape, check, slotWins, pickValue, valueOf, slotOdds, simulate };
+    shape, check, slotWins, pickValue, valueOf, slotOdds, simulate, shareSim };
 })();

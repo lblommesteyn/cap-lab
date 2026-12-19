@@ -249,5 +249,6 @@
   });
 
   $("tvNote").textContent = EXAMPLES.den.note;
-  how(); league(); run();
+  // the trade first; the league table (30 profiles) right after, so the top of the page isn't held up
+  how(); run(); setTimeout(league, 60);
 })();

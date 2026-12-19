@@ -1,5 +1,5 @@
 {
- "fitted_at": "2026-12-18",
+ "fitted_at": "2026-12-19",
  "model": "logistic",
  "method": "revealed preference: logistic fit of per-dimension scales so every team in a logged trade scores it >= 0 and random legal trades between the same teams (decoys) mostly don't, with an L2 pull (lambda 1.5) toward the hand-set guesses; leave-one-trade-out for the held-out numbers",
  "n_trades": 18,
@@ -197,16 +197,16 @@
   "resale": 1
  },
  "fitted": {
-  "titleWE": 22.32,
-  "playoffWE": 3.14,
+  "titleWE": 22.37,
+  "playoffWE": 3.13,
   "mult": {
-   "now": 0.472,
-   "future": 0.634,
-   "picks": 0.403,
-   "money": 0.232,
-   "tools": 0.645,
-   "flex": 0.55,
-   "resale": 0.482,
+   "now": 0.468,
+   "future": 0.619,
+   "picks": 0.405,
+   "money": 0.233,
+   "tools": 0.651,
+   "flex": 0.548,
+   "resale": 0.473,
    "odds": 1
   },
   "byMode": null
@@ -218,11 +218,11 @@
   },
   "fitted_in_sample": {
    "accept": 0.056,
-   "beats": 0.743
+   "beats": 0.722
   },
   "fitted_held_out": {
    "accept": 0.056,
-   "beats": 0.625
+   "beats": 0.618
   }
  },
  "trades": [
@@ -234,24 +234,24 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -0.6237722245381838,
+    "minU": -0.8355276649942631,
     "beats": 0.25,
     "teams": [
      {
       "team": "DEN",
       "mode": "push",
-      "U": 15.41
+      "U": 15.42
      },
      {
       "team": "LAC",
       "mode": "retool",
-      "U": -0.62
+      "U": -0.84
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -1.2067855458032306,
+    "minU": -1.2347459118043953,
     "beats": 0.5,
     "teams": [
      {
@@ -262,24 +262,24 @@
      {
       "team": "LAC",
       "mode": "retool",
-      "U": -1.21
+      "U": -1.23
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -2.021368455342357,
+    "minU": -2.0907542701613018,
     "beats": 0.25,
     "teams": [
      {
       "team": "DEN",
       "mode": "push",
-      "U": 6.92
+      "U": 6.94
      },
      {
       "team": "LAC",
       "mode": "retool",
-      "U": -2.02
+      "U": -2.09
      }
     ]
    }
@@ -292,52 +292,52 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -13.510679515547412,
+    "minU": -13.46018564534943,
     "beats": 0,
     "teams": [
      {
       "team": "NOP",
       "mode": "rebuild",
-      "U": 17.56
+      "U": 17.2
      },
      {
       "team": "BKN",
       "mode": "retool",
-      "U": -13.51
+      "U": -13.46
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -3.088766858846219,
+    "minU": -3.1740658230521506,
     "beats": 0.375,
     "teams": [
      {
       "team": "NOP",
       "mode": "rebuild",
-      "U": 3.46
+      "U": 3.44
      },
      {
       "team": "BKN",
       "mode": "retool",
-      "U": -3.09
+      "U": -3.17
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -3.9345784427136135,
+    "minU": -4.031378260954006,
     "beats": 0.125,
     "teams": [
      {
       "team": "NOP",
       "mode": "rebuild",
-      "U": 4.42
+      "U": 4.41
      },
      {
       "team": "BKN",
       "mode": "retool",
-      "U": -3.93
+      "U": -4.03
      }
     ]
    }
@@ -350,7 +350,7 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -2.970159044034595,
+    "minU": -2.9733378398061947,
     "beats": 0.375,
     "teams": [
      {
@@ -367,24 +367,7 @@
    },
    "fitted": {
     "accept": false,
-    "minU": -0.9494461565989765,
-    "beats": 1,
-    "teams": [
-     {
-      "team": "PHX",
-      "mode": "push",
-      "U": 0.8
-     },
-     {
-      "team": "NOP",
-      "mode": "rebuild",
-      "U": -0.95
-     }
-    ]
-   },
-   "held_out": {
-    "accept": false,
-    "minU": -0.9594707369333515,
+    "minU": -0.9566313441482144,
     "beats": 1,
     "teams": [
      {
@@ -398,6 +381,23 @@
       "U": -0.96
      }
     ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -0.967344067189491,
+    "beats": 1,
+    "teams": [
+     {
+      "team": "PHX",
+      "mode": "push",
+      "U": 0.81
+     },
+     {
+      "team": "NOP",
+      "mode": "rebuild",
+      "U": -0.97
+     }
+    ]
    }
   },
   {
@@ -408,7 +408,7 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -4.980696816894689,
+    "minU": -4.979140721942822,
     "beats": 0.375,
     "teams": [
      {
@@ -425,7 +425,7 @@
    },
    "fitted": {
     "accept": false,
-    "minU": -1.2800710225966958,
+    "minU": -1.285650739830364,
     "beats": 0.75,
     "teams": [
      {
@@ -436,13 +436,13 @@
      {
       "team": "OKC",
       "mode": "contend",
-      "U": -1.28
+      "U": -1.29
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -1.3342307353057958,
+    "minU": -1.3412933480878133,
     "beats": 0.75,
     "teams": [
      {
@@ -453,7 +453,7 @@
      {
       "team": "OKC",
       "mode": "contend",
-      "U": -1.33
+      "U": -1.34
      }
     ]
    }
@@ -501,8 +501,8 @@
    },
    "fitted": {
     "accept": false,
-    "minU": -1.3627515873634166,
-    "beats": 0.625,
+    "minU": -1.3909453575829802,
+    "beats": 0.5,
     "teams": [
      {
       "team": "CHA",
@@ -512,12 +512,12 @@
      {
       "team": "WAS",
       "mode": "retool",
-      "U": -0.54
+      "U": -0.55
      },
      {
       "team": "CLE",
       "mode": "contend",
-      "U": -1.36
+      "U": -1.39
      },
      {
       "team": "LAC",
@@ -527,39 +527,39 @@
      {
       "team": "DEN",
       "mode": "contend",
-      "U": 2.74
+      "U": 2.77
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -1.5931061773911555,
-    "beats": 0.5,
+    "minU": -1.6249920731914131,
+    "beats": 0.375,
     "teams": [
      {
       "team": "CHA",
       "mode": "retool",
-      "U": 0.81
+      "U": 0.82
      },
      {
       "team": "WAS",
       "mode": "retool",
-      "U": -0.62
+      "U": -0.63
      },
      {
       "team": "CLE",
       "mode": "contend",
-      "U": -1.59
+      "U": -1.62
      },
      {
       "team": "LAC",
       "mode": "retool",
-      "U": -0.92
+      "U": -0.91
      },
      {
       "team": "DEN",
       "mode": "contend",
-      "U": 3.17
+      "U": 3.21
      }
     ]
    }
@@ -595,7 +595,29 @@
    },
    "fitted": {
     "accept": false,
-    "minU": -0.9915605461358661,
+    "minU": -0.968163305623915,
+    "beats": 0.875,
+    "teams": [
+     {
+      "team": "ATL",
+      "mode": "contend",
+      "U": -0.97
+     },
+     {
+      "team": "DAL",
+      "mode": "contend",
+      "U": 1.2
+     },
+     {
+      "team": "OKC",
+      "mode": "contend",
+      "U": 3.83
+     }
+    ]
+   },
+   "held_out": {
+    "accept": false,
+    "minU": -0.9867625932577406,
     "beats": 0.875,
     "teams": [
      {
@@ -606,34 +628,12 @@
      {
       "team": "DAL",
       "mode": "contend",
-      "U": 1.22
+      "U": 1.2
      },
      {
       "team": "OKC",
       "mode": "contend",
-      "U": 3.8
-     }
-    ]
-   },
-   "held_out": {
-    "accept": false,
-    "minU": -1.0113153072800807,
-    "beats": 0.75,
-    "teams": [
-     {
-      "team": "ATL",
-      "mode": "contend",
-      "U": -1.01
-     },
-     {
-      "team": "DAL",
-      "mode": "contend",
-      "U": 1.23
-     },
-     {
-      "team": "OKC",
-      "mode": "contend",
-      "U": 3.81
+      "U": 3.85
      }
     ]
    }
@@ -646,52 +646,52 @@
    ],
    "guesses": {
     "accept": true,
-    "minU": 3.394866181951951,
+    "minU": 3.300971309904774,
     "beats": 0.625,
     "teams": [
      {
       "team": "CHA",
       "mode": "retool",
-      "U": 3.39
+      "U": 3.3
      },
      {
       "team": "PHX",
       "mode": "push",
-      "U": 11.26
+      "U": 11.28
      }
     ]
    },
    "fitted": {
     "accept": true,
-    "minU": 1.2489558690584417,
-    "beats": 0.75,
-    "teams": [
-     {
-      "team": "CHA",
-      "mode": "retool",
-      "U": 1.25
-     },
-     {
-      "team": "PHX",
-      "mode": "push",
-      "U": 3.15
-     }
-    ]
-   },
-   "held_out": {
-    "accept": true,
-    "minU": 1.21811037092509,
+    "minU": 1.2093494630386665,
     "beats": 0.625,
     "teams": [
      {
       "team": "CHA",
       "mode": "retool",
-      "U": 1.22
+      "U": 1.21
      },
      {
       "team": "PHX",
       "mode": "push",
-      "U": 3.59
+      "U": 3.21
+     }
+    ]
+   },
+   "held_out": {
+    "accept": true,
+    "minU": 1.1773756125220314,
+    "beats": 0.625,
+    "teams": [
+     {
+      "team": "CHA",
+      "mode": "retool",
+      "U": 1.18
+     },
+     {
+      "team": "PHX",
+      "mode": "push",
+      "U": 3.66
      }
     ]
    }
@@ -705,67 +705,67 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -4.194936986661972,
+    "minU": -4.303243455736771,
     "beats": 0.75,
     "teams": [
      {
       "team": "BKN",
       "mode": "retool",
-      "U": -4.19
+      "U": -4.3
      },
      {
       "team": "MIN",
       "mode": "contend",
-      "U": 16.68
+      "U": 16.8
      },
      {
       "team": "CHA",
       "mode": "push",
-      "U": 4.83
+      "U": 4.64
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -0.7265151759232921,
+    "minU": -0.687080190607196,
     "beats": 0.75,
     "teams": [
      {
       "team": "BKN",
       "mode": "retool",
-      "U": -0.63
+      "U": -0.69
      },
      {
       "team": "MIN",
       "mode": "contend",
-      "U": 7.28
+      "U": 7.29
      },
      {
       "team": "CHA",
       "mode": "push",
-      "U": -0.73
+      "U": -0.66
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -1.966740036443995,
+    "minU": -1.9162042636476848,
     "beats": 0.5,
     "teams": [
      {
       "team": "BKN",
       "mode": "retool",
-      "U": -0.87
+      "U": -0.93
      },
      {
       "team": "MIN",
       "mode": "contend",
-      "U": 9.14
+      "U": 9.17
      },
      {
       "team": "CHA",
       "mode": "push",
-      "U": -1.97
+      "U": -1.92
      }
     ]
    }
@@ -778,52 +778,52 @@
    ],
    "guesses": {
     "accept": true,
-    "minU": 1.8989595901000604,
+    "minU": 2.5025767998034385,
     "beats": 1,
     "teams": [
      {
       "team": "LAL",
       "mode": "contend",
-      "U": 1.9
+      "U": 2.5
      },
      {
       "team": "UTA",
       "mode": "push",
-      "U": 15.47
+      "U": 14.5
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -0.006036169812956738,
-    "beats": 0.875,
+    "minU": -0.15045702668876082,
+    "beats": 0.75,
     "teams": [
      {
       "team": "LAL",
       "mode": "contend",
-      "U": 5.18
+      "U": 5.25
      },
      {
       "team": "UTA",
       "mode": "push",
-      "U": -0.01
+      "U": -0.15
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -1.9552502487711174,
+    "minU": -2.198156439645877,
     "beats": 0.5,
     "teams": [
      {
       "team": "LAL",
       "mode": "contend",
-      "U": 6.47
+      "U": 6.61
      },
      {
       "team": "UTA",
       "mode": "push",
-      "U": -1.96
+      "U": -2.2
      }
     ]
    }
@@ -840,23 +840,23 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -6.422455790294588,
+    "minU": -6.326913689656466,
     "beats": 0.375,
     "teams": [
      {
       "team": "DAL",
       "mode": "push",
-      "U": -6.42
+      "U": -6.33
      },
      {
       "team": "MEM",
       "mode": "contend",
-      "U": 3.35
+      "U": 3.28
      },
      {
       "team": "WAS",
       "mode": "retool",
-      "U": -3.13
+      "U": -3.12
      },
      {
       "team": "DET",
@@ -871,29 +871,29 @@
      {
       "team": "MIL",
       "mode": "retool",
-      "U": -1.03
+      "U": -1.02
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -1.7370722331867943,
+    "minU": -1.7230794041830446,
     "beats": 0.5,
     "teams": [
      {
       "team": "DAL",
       "mode": "push",
-      "U": -1.74
+      "U": -1.72
      },
      {
       "team": "MEM",
       "mode": "contend",
-      "U": 1.27
+      "U": 1.25
      },
      {
       "team": "WAS",
       "mode": "retool",
-      "U": -1.2
+      "U": -1.19
      },
      {
       "team": "DET",
@@ -903,7 +903,7 @@
      {
       "team": "LAC",
       "mode": "retool",
-      "U": 1.9
+      "U": 1.92
      },
      {
       "team": "MIL",
@@ -914,23 +914,23 @@
    },
    "held_out": {
     "accept": false,
-    "minU": -1.9223010078581493,
+    "minU": -1.9046528660736508,
     "beats": 0.5,
     "teams": [
      {
       "team": "DAL",
       "mode": "push",
-      "U": -1.92
+      "U": -1.9
      },
      {
       "team": "MEM",
       "mode": "contend",
-      "U": 1.38
+      "U": 1.35
      },
      {
       "team": "WAS",
       "mode": "retool",
-      "U": -1.31
+      "U": -1.3
      },
      {
       "team": "DET",
@@ -940,12 +940,12 @@
      {
       "team": "LAC",
       "mode": "retool",
-      "U": 2
+      "U": 2.01
      },
      {
       "team": "MIL",
       "mode": "retool",
-      "U": -0.33
+      "U": -0.32
      }
     ]
    }
@@ -958,7 +958,7 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -1.0892873391392839,
+    "minU": -1.085054884662091,
     "beats": 0.75,
     "teams": [
      {
@@ -975,7 +975,7 @@
    },
    "fitted": {
     "accept": false,
-    "minU": -0.6596801787571187,
+    "minU": -0.6539480807007465,
     "beats": 0.875,
     "teams": [
      {
@@ -986,13 +986,13 @@
      {
       "team": "WAS",
       "mode": "retool",
-      "U": -0.66
+      "U": -0.65
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -0.6737643516225449,
+    "minU": -0.6677555885943598,
     "beats": 0.875,
     "teams": [
      {
@@ -1016,7 +1016,7 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -0.509693402807597,
+    "minU": -0.5144362749663671,
     "beats": 1,
     "teams": [
      {
@@ -1033,7 +1033,7 @@
    },
    "fitted": {
     "accept": false,
-    "minU": -0.20550559523003822,
+    "minU": -0.20838099858154285,
     "beats": 0.875,
     "teams": [
      {
@@ -1050,7 +1050,7 @@
    },
    "held_out": {
     "accept": false,
-    "minU": -0.2048569609051942,
+    "minU": -0.20769539360234218,
     "beats": 0.875,
     "teams": [
      {
@@ -1061,7 +1061,7 @@
      {
       "team": "HOU",
       "mode": "contend",
-      "U": -0.2
+      "U": -0.21
      }
     ]
    }
@@ -1074,52 +1074,52 @@
    ],
    "guesses": {
     "accept": true,
-    "minU": 3.1639634034512896,
+    "minU": 3.1750841653958264,
     "beats": 0.875,
     "teams": [
      {
       "team": "DET",
       "mode": "contend",
-      "U": 3.16
+      "U": 3.18
      },
      {
       "team": "OKC",
       "mode": "contend",
-      "U": 6.23
+      "U": 6.22
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -0.8270933808532042,
+    "minU": -0.7712091619879762,
     "beats": 0.875,
     "teams": [
      {
       "team": "DET",
       "mode": "contend",
-      "U": 2.9
+      "U": 2.85
      },
      {
       "team": "OKC",
       "mode": "contend",
-      "U": -0.83
+      "U": -0.77
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -1.0869520380920816,
+    "minU": -1.027650872593434,
     "beats": 0.875,
     "teams": [
      {
       "team": "DET",
       "mode": "contend",
-      "U": 3.06
+      "U": 3.01
      },
      {
       "team": "OKC",
       "mode": "contend",
-      "U": -1.09
+      "U": -1.03
      }
     ]
    }
@@ -1132,52 +1132,52 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -11.731782836984141,
+    "minU": -11.999788326675755,
     "beats": 0.125,
     "teams": [
      {
       "team": "BOS",
       "mode": "contend",
-      "U": 17.53
+      "U": 17.8
      },
      {
       "team": "PHI",
       "mode": "contend",
-      "U": -11.73
+      "U": -12
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -4.264456806176174,
+    "minU": -4.381478278446171,
     "beats": 0.5,
     "teams": [
      {
       "team": "BOS",
       "mode": "contend",
-      "U": 6.09
+      "U": 6.22
      },
      {
       "team": "PHI",
       "mode": "contend",
-      "U": -4.26
+      "U": -4.38
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -4.805217313536803,
-    "beats": 0.5,
+    "minU": -4.966664503006015,
+    "beats": 0.375,
     "teams": [
      {
       "team": "BOS",
       "mode": "contend",
-      "U": 6.76
+      "U": 6.94
      },
      {
       "team": "PHI",
       "mode": "contend",
-      "U": -4.81
+      "U": -4.97
      }
     ]
    }
@@ -1190,52 +1190,52 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -14.103979533763908,
+    "minU": -13.656060429899968,
     "beats": 0,
     "teams": [
      {
       "team": "MIA",
       "mode": "push",
-      "U": -14.1
+      "U": -13.66
      },
      {
       "team": "MIL",
       "mode": "push",
-      "U": 9.5
+      "U": 9.05
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -2.4603810288675843,
+    "minU": -2.388492541619624,
     "beats": 0.625,
     "teams": [
      {
       "team": "MIA",
       "mode": "push",
-      "U": -2.46
+      "U": -2.39
      },
      {
       "team": "MIL",
       "mode": "push",
-      "U": 1.73
+      "U": 1.65
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -3.9342373937856934,
+    "minU": -3.7978778075673096,
     "beats": 0.125,
     "teams": [
      {
       "team": "MIA",
       "mode": "push",
-      "U": -3.93
+      "U": -3.8
      },
      {
       "team": "MIL",
       "mode": "push",
-      "U": 3.08
+      "U": 2.93
      }
     ]
    }
@@ -1248,13 +1248,13 @@
    ],
    "guesses": {
     "accept": true,
-    "minU": 3.718478421239361,
+    "minU": 3.727575294639708,
     "beats": 1,
     "teams": [
      {
       "team": "ATL",
       "mode": "push",
-      "U": 3.72
+      "U": 3.73
      },
      {
       "team": "OKC",
@@ -1265,35 +1265,35 @@
    },
    "fitted": {
     "accept": false,
-    "minU": -1.1317015930381293,
+    "minU": -1.0580323206137745,
     "beats": 0.875,
     "teams": [
      {
       "team": "ATL",
       "mode": "push",
-      "U": 3.73
+      "U": 3.66
      },
      {
       "team": "OKC",
       "mode": "contend",
-      "U": -1.13
+      "U": -1.06
      }
     ]
    },
    "held_out": {
     "accept": false,
-    "minU": -1.603297445827462,
+    "minU": -1.5251767628537714,
     "beats": 0.875,
     "teams": [
      {
       "team": "ATL",
       "mode": "push",
-      "U": 3.99
+      "U": 3.9
      },
      {
       "team": "OKC",
       "mode": "contend",
-      "U": -1.6
+      "U": -1.53
      }
     ]
    }
@@ -1306,7 +1306,7 @@
    ],
    "guesses": {
     "accept": false,
-    "minU": -0.7159384912496328,
+    "minU": -0.7145891530007805,
     "beats": 1,
     "teams": [
      {
@@ -1317,13 +1317,13 @@
      {
       "team": "SAC",
       "mode": "retool",
-      "U": -0.72
+      "U": -0.71
      }
     ]
    },
    "fitted": {
     "accept": false,
-    "minU": -0.2886624880406601,
+    "minU": -0.28945626217275755,
     "beats": 1,
     "teams": [
      {
@@ -1340,7 +1340,7 @@
    },
    "held_out": {
     "accept": false,
-    "minU": -0.28849193107766646,
+    "minU": -0.2894020036683163,
     "beats": 1,
     "teams": [
      {
@@ -1381,7 +1381,7 @@
    },
    "fitted": {
     "accept": false,
-    "minU": -1.3598001297955173,
+    "minU": -1.3639284012678348,
     "beats": 0.75,
     "teams": [
      {
@@ -1398,7 +1398,7 @@
    },
    "held_out": {
     "accept": false,
-    "minU": -1.5101227957826102,
+    "minU": -1.512977932621772,
     "beats": 0.625,
     "teams": [
      {
